@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { Building2, DollarSign, TrendingDown, TrendingUp, UserPlus, Clock, BarChart3, Activity, LogIn, Eye, Fingerprint } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import type { AdminActivityLog, RecentUserLogin, BreadcrumbItem } from '@/types';
-import { computed, ref } from 'vue';
 
 const activeTab = ref('revenue');
 const activityTab = ref('admin');
@@ -124,7 +124,7 @@ function timeAgo(dateStr: string): string {
                 <!-- Business stats -->
                 <div class="rounded-xl border bg-white p-3 shadow-sm dark:border-gray-800 dark:bg-gray-900">
                     <div class="flex items-center gap-2.5">
-                        <div class="rounded-lg p-1.5 text-teal-600 bg-teal-100 dark:bg-teal-900/30"><Building2 class="h-3.5 w-3.5" /></div>
+                        <div class="rounded-lg p-1.5 text-brand-600 bg-brand-100 dark:bg-brand-900/30"><Building2 class="h-3.5 w-3.5" /></div>
                         <div><p class="text-[11px] text-muted-foreground">Total Tenants</p><p class="text-base font-bold leading-tight">{{ stats.total_tenants }}</p></div>
                     </div>
                 </div>
@@ -142,7 +142,7 @@ function timeAgo(dateStr: string): string {
                 </div>
                 <div class="rounded-xl border bg-white p-3 shadow-sm dark:border-gray-800 dark:bg-gray-900">
                     <div class="flex items-center gap-2.5">
-                        <div class="rounded-lg p-1.5 text-cyan-600 bg-cyan-100 dark:bg-cyan-900/30"><BarChart3 class="h-3.5 w-3.5" /></div>
+                        <div class="rounded-lg p-1.5 text-brand-alt-600 bg-brand-alt-100 dark:bg-brand-alt-900/30"><BarChart3 class="h-3.5 w-3.5" /></div>
                         <div><p class="text-[11px] text-muted-foreground">Avg Rev/Tenant</p><p class="text-base font-bold leading-tight">₱{{ Number(stats.avg_revenue).toLocaleString('en-PH', { minimumFractionDigits: 2 }) }}</p></div>
                     </div>
                 </div>
@@ -205,7 +205,7 @@ function timeAgo(dateStr: string): string {
                                 <TabsTrigger value="logins" class="text-xs px-2.5 py-0.5">Logins</TabsTrigger>
                                 <TabsTrigger value="visits" class="text-xs px-2.5 py-0.5">Page Visits</TabsTrigger>
                             </TabsList>
-                            <Link v-if="activeTab === 'revenue'" href="/admin/reports/revenue" class="text-xs text-teal-600 hover:underline">View Report</Link>
+                            <Link v-if="activeTab === 'revenue'" href="/admin/reports/revenue" class="text-xs text-brand-600 hover:underline">View Report</Link>
                         </div>
                         <TabsContent value="revenue" class="mt-0 flex-1">
                             <apexchart type="area" height="170" :options="revenueChartOptions" :series="revenueSeries" />
@@ -223,7 +223,7 @@ function timeAgo(dateStr: string): string {
                 <div class="lg:col-span-4 rounded-xl border bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
                     <div class="mb-1 flex items-center justify-between">
                         <h2 class="text-sm font-semibold">Plan Distribution</h2>
-                        <Link href="/admin/reports/subscriptions" class="text-xs text-teal-600 hover:underline">Report</Link>
+                        <Link href="/admin/reports/subscriptions" class="text-xs text-brand-600 hover:underline">Report</Link>
                     </div>
                     <apexchart v-if="planSeries.some(v => v > 0)" type="donut" height="185" :options="planChartOptions" :series="planSeries" />
                     <div v-else class="flex h-[185px] items-center justify-center text-xs text-muted-foreground">No subscription data</div>
@@ -240,7 +240,7 @@ function timeAgo(dateStr: string): string {
                                 <TabsTrigger value="admin" class="text-xs px-2.5 py-0.5">Admin Activity</TabsTrigger>
                                 <TabsTrigger value="logins" class="text-xs px-2.5 py-0.5">User Logins</TabsTrigger>
                             </TabsList>
-                            <Link v-if="activityTab === 'admin'" href="/admin/activity-log" class="text-xs text-teal-600 hover:underline">View All</Link>
+                            <Link v-if="activityTab === 'admin'" href="/admin/activity-log" class="text-xs text-brand-600 hover:underline">View All</Link>
                         </div>
                         <TabsContent value="admin" class="mt-0">
                             <div v-if="recentActivity.length > 0" class="space-y-1.5">

@@ -1,8 +1,15 @@
+<script setup lang="ts">
+import BrandMark from '@/components/BrandMark.vue';
+import { useBrand } from '@/composables/useBrand';
+
+const brand = useBrand();
+</script>
+
 <template>
-    <img src="/images/icon.png" alt="OmniPOS" class="size-8" />
+    <BrandMark class="size-8" />
     <div class="ml-1 grid flex-1 text-left text-sm">
-        <span class="mb-0.5 truncate leading-tight font-semibold"
-            >Omni<span class="text-teal-600">POS</span></span
-        >
+        <span class="mb-0.5 truncate leading-tight font-semibold">{{
+            brand.name
+        }}</span>
     </div>
 </template>

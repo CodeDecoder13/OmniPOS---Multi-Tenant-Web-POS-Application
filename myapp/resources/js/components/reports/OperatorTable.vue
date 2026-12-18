@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import { Users, Crown } from 'lucide-vue-next';
+import { computed } from 'vue';
 import type { OperatorPerformanceItem } from '@/types';
 
 const props = defineProps<{
@@ -100,7 +100,7 @@ const chartOptions = computed(() => ({
             </div>
             <div class="flex items-center gap-6">
                 <div class="flex items-center gap-2">
-                    <span class="h-3 w-3 rounded bg-teal-500" />
+                    <span class="h-3 w-3 rounded bg-brand-500" />
                     <span class="text-sm text-muted-foreground">Revenue</span>
                 </div>
                 <div class="flex items-center gap-2">
@@ -132,7 +132,7 @@ const chartOptions = computed(() => ({
                     :class="idx === 0
                         ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white'
                         : idx < 3
-                            ? 'bg-gradient-to-br from-teal-500 to-emerald-600 text-white'
+                            ? 'bg-gradient-to-br from-brand-500 to-emerald-600 text-white'
                             : 'bg-muted text-muted-foreground'"
                 >
                     <Crown v-if="idx === 0" class="h-3.5 w-3.5" />
@@ -142,7 +142,7 @@ const chartOptions = computed(() => ({
                     <p class="text-sm font-medium">{{ item.user_name }}</p>
                     <div class="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-muted">
                         <div
-                            class="h-full rounded-full bg-gradient-to-r from-teal-500 to-emerald-500 transition-all duration-500"
+                            class="h-full rounded-full bg-gradient-to-r from-brand-500 to-emerald-500 transition-all duration-500"
                             :style="{ width: `${(item.total_revenue / maxRevenue) * 100}%` }"
                         />
                     </div>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useBrand } from '@/composables/useBrand';
 
 export interface ReceiptData {
     storeName: string;
@@ -56,6 +57,8 @@ withDefaults(defineProps<{
     thankYouMessage: '',
     width: '80mm',
 });
+
+const brand = useBrand();
 
 function formatCurrency(amount: number | string) {
     return new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(Number(amount));
@@ -170,6 +173,7 @@ function formatPaymentMethod(method: string) {
             <p v-if="thankYouMessage" class="whitespace-pre-line">{{ thankYouMessage }}</p>
             <p v-if="data.receiptFooter" class="whitespace-pre-line">{{ data.receiptFooter }}</p>
             <p v-if="!thankYouMessage && !data.receiptFooter">Thank you for your purchase!</p>
+            <p>{{ brand.footerCredit }}</p>
         </div>
     </div>
 </template>

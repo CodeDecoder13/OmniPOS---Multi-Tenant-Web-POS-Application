@@ -5,13 +5,13 @@ import { ref } from 'vue';
 import InputError from '@/components/InputError.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 import {
     InputOTP,
     InputOTPGroup,
     InputOTPSlot,
     InputOTPSeparator,
 } from '@/components/ui/input-otp';
+import { Spinner } from '@/components/ui/spinner';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { logout } from '@/routes';
 import { send, verifyOtp } from '@/routes/verification';
@@ -97,7 +97,7 @@ const submitOtp = () => {
                     <p class="text-sm text-muted-foreground mb-2">
                         Didn't receive the code?
                     </p>
-                    <Button :disabled="processing" variant="link" size="sm" class="text-teal-600 hover:text-teal-700">
+                    <Button :disabled="processing" variant="link" size="sm" class="text-brand-600 hover:text-brand-700">
                         <Spinner v-if="processing" />
                         Resend code
                     </Button>

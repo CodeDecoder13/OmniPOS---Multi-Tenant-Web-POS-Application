@@ -1,21 +1,24 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Briefcase, Crown, CreditCard, Globe, Monitor, Moon, Percent, ReceiptText, Store, Sun, Palette, TriangleAlert } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Briefcase, Crown, CreditCard, Globe, Monitor, Moon, Percent, ReceiptText, Store, Sun, Palette, TriangleAlert } from 'lucide-vue-next';
-import TenantLayout from '@/layouts/TenantLayout.vue';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { useAppearance } from '@/composables/useAppearance';
+import { useBrand } from '@/composables/useBrand';
+import { useLocale } from '@/composables/useLocale';
+import { useTenant } from '@/composables/useTenant';
+import TenantLayout from '@/layouts/TenantLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import type { TenantSettings } from '@/types/tenant';
-import { useTenant } from '@/composables/useTenant';
-import { useAppearance } from '@/composables/useAppearance';
-import { useLocale } from '@/composables/useLocale';
+
+const brand = useBrand();
 
 const { t } = useI18n();
 const { updateAppearance } = useAppearance();
@@ -428,7 +431,7 @@ const taxPreview = computed(() => {
                         <h2 class="text-base font-semibold">Plan &amp; Billing</h2>
                         <p class="text-xs text-muted-foreground">What your plan includes</p>
                     </div>
-                    <span v-if="plan" class="rounded-full bg-teal-100 px-3 py-1 text-xs font-semibold text-teal-700 dark:bg-teal-900/30 dark:text-teal-400">{{ plan.name }}</span>
+                    <span v-if="plan" class="rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold text-brand-700 dark:bg-brand-900/30 dark:text-brand-400">{{ plan.name }}</span>
                 </div>
                 <ul v-if="plan" class="grid gap-2 text-sm sm:grid-cols-3">
                     <li class="rounded-lg bg-muted/50 px-3 py-2">{{ limitText(plan.max_branches, 'branches') }}</li>
@@ -439,7 +442,7 @@ const taxPreview = computed(() => {
                 <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
                     <p class="text-xs text-muted-foreground">Online payment is coming soon. To change plans, send us a request and we will switch it for you.</p>
                     <Button as-child variant="outline" size="sm">
-                        <a href="mailto:support@omnipos.shop?subject=Change%20my%20OmniPOS%20plan">Request a plan change</a>
+                        <a :href="`mailto:${brand.supportEmail}?subject=${encodeURIComponent(`Change my ${brand.name} plan`)}`">Request a plan change</a>
                     </Button>
                 </div>
             </div>

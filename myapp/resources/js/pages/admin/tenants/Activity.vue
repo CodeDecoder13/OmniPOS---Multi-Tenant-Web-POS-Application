@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import AdminLayout from '@/layouts/AdminLayout.vue';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { LogIn, Activity, ShoppingCart, Clock } from 'lucide-vue-next';
-import type { BreadcrumbItem, PaginatedData, Tenant, TenantActivityEvent, TenantActivityStats } from '@/types';
 import { ref } from 'vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import AdminLayout from '@/layouts/AdminLayout.vue';
+import type { BreadcrumbItem, PaginatedData, Tenant, TenantActivityEvent, TenantActivityStats } from '@/types';
 
 const props = defineProps<{
     tenant: Tenant;
@@ -51,7 +51,7 @@ const badgeClasses: Record<string, string> = {
     activity: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400',
     shift_open: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
     shift_close: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
-    order: 'bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-400',
+    order: 'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400',
     product_created: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400',
 };
 
@@ -106,7 +106,7 @@ function formatTime(dateStr: string): string {
                 </div>
                 <div class="rounded-xl border bg-white p-3 shadow-sm dark:border-gray-800 dark:bg-gray-900">
                     <div class="flex items-center gap-2.5">
-                        <div class="rounded-lg p-1.5 text-teal-600 bg-teal-100 dark:bg-teal-900/30"><ShoppingCart class="h-3.5 w-3.5" /></div>
+                        <div class="rounded-lg p-1.5 text-brand-600 bg-brand-100 dark:bg-brand-900/30"><ShoppingCart class="h-3.5 w-3.5" /></div>
                         <div><p class="text-[11px] text-muted-foreground">Orders Today</p><p class="text-base font-bold leading-tight">{{ stats.orders_today }}</p></div>
                     </div>
                 </div>
@@ -150,7 +150,7 @@ function formatTime(dateStr: string): string {
                     <Label class="text-xs">To</Label>
                     <Input v-model="dateTo" type="date" class="w-40" />
                 </div>
-                <Button class="bg-teal-600 hover:bg-teal-700" @click="applyFilters">Apply</Button>
+                <Button class="bg-brand-600 hover:bg-brand-700" @click="applyFilters">Apply</Button>
                 <Button variant="outline" @click="clearFilters">Clear</Button>
             </div>
 
@@ -208,7 +208,7 @@ function formatTime(dateStr: string): string {
                         v-if="link.url"
                         :href="link.url"
                         class="rounded-lg px-3 py-1.5 text-sm"
-                        :class="link.active ? 'bg-teal-600 text-white' : 'hover:bg-gray-100 dark:hover:bg-gray-800'"
+                        :class="link.active ? 'bg-brand-600 text-white' : 'hover:bg-gray-100 dark:hover:bg-gray-800'"
                         v-html="link.label"
                     />
                     <span v-else class="rounded-lg px-3 py-1.5 text-sm text-muted-foreground" v-html="link.label" />

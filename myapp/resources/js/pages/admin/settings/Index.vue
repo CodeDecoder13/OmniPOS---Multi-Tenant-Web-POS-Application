@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3';
-import AdminLayout from '@/layouts/AdminLayout.vue';
+import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import InputError from '@/components/InputError.vue';
+import AdminLayout from '@/layouts/AdminLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 
 const props = defineProps<{
@@ -92,7 +92,7 @@ function submit() {
                     </div>
 
                     <div class="flex justify-end pt-2">
-                        <Button type="submit" :disabled="form.processing" class="bg-teal-600 hover:bg-teal-700">
+                        <Button type="submit" :disabled="form.processing" class="bg-brand-600 hover:bg-brand-700">
                             Save Settings
                         </Button>
                     </div>

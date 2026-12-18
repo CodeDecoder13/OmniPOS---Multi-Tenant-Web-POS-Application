@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import AdminLayout from '@/layouts/AdminLayout.vue';
+import { ref, watch } from 'vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import AdminLayout from '@/layouts/AdminLayout.vue';
 import type { BreadcrumbItem, PaginatedData, TenantSubscription } from '@/types';
-import { ref, watch } from 'vue';
 
 const props = defineProps<{
     subscriptions: PaginatedData<TenantSubscription & { tenant?: { id: string; name: string } }>;
@@ -98,7 +98,7 @@ function statusColor(status: string): string {
                             class="border-b last:border-0 dark:border-gray-800"
                         >
                             <td class="px-4 py-3">
-                                <Link v-if="sub.tenant" :href="`/admin/tenants/${sub.tenant.id}`" class="font-medium text-teal-600 hover:underline">
+                                <Link v-if="sub.tenant" :href="`/admin/tenants/${sub.tenant.id}`" class="font-medium text-brand-600 hover:underline">
                                     {{ sub.tenant.name }}
                                 </Link>
                                 <span v-else class="text-muted-foreground">N/A</span>
@@ -136,7 +136,7 @@ function statusColor(status: string): string {
                         v-if="link.url"
                         :href="link.url"
                         class="rounded-lg px-3 py-1.5 text-sm"
-                        :class="link.active ? 'bg-teal-600 text-white' : 'hover:bg-gray-100 dark:hover:bg-gray-800'"
+                        :class="link.active ? 'bg-brand-600 text-white' : 'hover:bg-gray-100 dark:hover:bg-gray-800'"
                         v-html="link.label"
                     />
                     <span v-else class="rounded-lg px-3 py-1.5 text-sm text-muted-foreground" v-html="link.label" />

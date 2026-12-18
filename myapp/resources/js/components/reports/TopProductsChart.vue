@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
 import { Package } from 'lucide-vue-next';
+import { ref, computed } from 'vue';
 import type { TopProducts } from '@/types';
 
 const props = defineProps<{
@@ -131,7 +131,7 @@ const chartOptions = computed(() => ({
                 <div
                     class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold"
                     :class="idx < 3
-                        ? 'bg-gradient-to-br from-teal-500 to-emerald-600 text-white'
+                        ? 'bg-gradient-to-br from-brand-500 to-emerald-600 text-white'
                         : 'bg-muted text-muted-foreground'"
                 >
                     {{ idx + 1 }}
@@ -140,7 +140,7 @@ const chartOptions = computed(() => ({
                     <p class="truncate text-sm font-medium">{{ item.product_name }}</p>
                     <div class="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-muted">
                         <div
-                            class="h-full rounded-full bg-gradient-to-r from-teal-500 to-emerald-500 transition-all duration-500"
+                            class="h-full rounded-full bg-gradient-to-r from-brand-500 to-emerald-500 transition-all duration-500"
                             :style="{ width: `${((mode === 'quantity' ? item.total_quantity : item.total_revenue) / maxValue) * 100}%` }"
                         />
                     </div>

@@ -36,7 +36,7 @@ class LoginAlertNotification extends Notification implements ShouldQueue
             ->line('If this was you, no action is needed.')
             ->line('If you did not log in, please secure your account immediately by changing your password.')
             ->action('Go to Dashboard', url('/dashboard'))
-            ->salutation('Stay secure, ' . config('app.name'));
+            ->salutation('Stay secure, '.config('brand.name'));
     }
 
     private function parseBrowser(string $userAgent): string

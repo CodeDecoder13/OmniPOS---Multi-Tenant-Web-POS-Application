@@ -111,8 +111,8 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-        'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
+        'address' => env('MAIL_FROM_ADDRESS', env('BRAND_SUPPORT_EMAIL', 'support@sociamart.com')),
+        'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'SociaMart POS')),
     ],
 
     /*
@@ -121,13 +121,13 @@ return [
     |--------------------------------------------------------------------------
     |
     | Who is emailed when a business sends a support chat message.
-    | Comma separated in SUPPORT_NOTIFY_EMAILS; the defaults match the previous behaviour.
+    | Comma separated in SUPPORT_NOTIFY_EMAILS; default is the brand support address.
     |
     */
 
     'support_recipients' => array_values(array_filter(array_map(
         'trim',
-        explode(',', env('SUPPORT_NOTIFY_EMAILS', 'rhuzzel.paramio@omnipos.shop,boyparamio@gmail.com')),
+        explode(',', env('SUPPORT_NOTIFY_EMAILS', env('BRAND_SUPPORT_EMAIL', 'support@sociamart.com'))),
     ))),
 
 ];

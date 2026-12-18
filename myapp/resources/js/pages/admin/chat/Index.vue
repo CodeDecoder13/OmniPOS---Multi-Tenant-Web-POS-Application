@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import AdminLayout from '@/layouts/AdminLayout.vue';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import type { BreadcrumbItem } from '@/types';
-import type { ChatConversation, ChatMessage } from '@/types/models';
 import { MessageSquare, Send, X, CheckCircle, Search } from 'lucide-vue-next';
 import { ref, watch, nextTick, onMounted } from 'vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { useAdminChat } from '@/composables/useAdminChat';
+import AdminLayout from '@/layouts/AdminLayout.vue';
+import type { BreadcrumbItem } from '@/types';
+import type { ChatConversation, ChatMessage } from '@/types/models';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin Dashboard', href: '/admin' },
@@ -161,7 +161,7 @@ onMounted(() => {
                             :class="[
                                 'border-b-2 px-3 py-2 text-xs font-medium transition-colors',
                                 statusFilter === tab.value
-                                    ? 'border-teal-600 text-teal-600'
+                                    ? 'border-brand-600 text-brand-600'
                                     : 'border-transparent text-muted-foreground hover:text-foreground',
                             ]"
                         >
@@ -178,7 +178,7 @@ onMounted(() => {
                             :class="[
                                 'cursor-pointer border-b px-4 py-3 transition-colors dark:border-gray-800',
                                 activeConversation?.id === conv.id
-                                    ? 'bg-teal-50 dark:bg-teal-900/20'
+                                    ? 'bg-brand-50 dark:bg-brand-900/20'
                                     : 'hover:bg-gray-50 dark:hover:bg-gray-800/50',
                             ]"
                         >
@@ -188,7 +188,7 @@ onMounted(() => {
                                         <span class="truncate text-sm font-medium">{{ conv.user?.name ?? 'Unknown' }}</span>
                                         <span
                                             v-if="(conv.unread_count ?? 0) > 0"
-                                            class="flex size-5 shrink-0 items-center justify-center rounded-full bg-teal-600 text-[10px] font-bold text-white"
+                                            class="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-600 text-[10px] font-bold text-white"
                                         >
                                             {{ conv.unread_count }}
                                         </span>
@@ -197,7 +197,7 @@ onMounted(() => {
                                         <span class="truncate">{{ conv.tenant?.name ?? 'No tenant' }}</span>
                                         <span
                                             v-if="conv.subject"
-                                            class="inline-flex shrink-0 rounded-full bg-teal-100 px-1.5 py-0.5 text-[10px] font-medium text-teal-700 dark:bg-teal-900/30 dark:text-teal-400"
+                                            class="inline-flex shrink-0 rounded-full bg-brand-100 px-1.5 py-0.5 text-[10px] font-medium text-brand-700 dark:bg-brand-900/30 dark:text-brand-400"
                                         >
                                             {{ conv.subject }}
                                         </span>
@@ -277,11 +277,11 @@ onMounted(() => {
                                         :class="[
                                             'max-w-[70%] rounded-2xl px-3.5 py-2 text-sm',
                                             msg.sender_type === 'admin'
-                                                ? 'bg-teal-600 text-white rounded-br-md'
+                                                ? 'bg-brand-600 text-white rounded-br-md'
                                                 : 'bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-gray-100 rounded-bl-md',
                                         ]"
                                     >
-                                        <div v-if="msg.sender_type === 'user'" class="mb-0.5 text-xs font-medium text-teal-600 dark:text-teal-400">
+                                        <div v-if="msg.sender_type === 'user'" class="mb-0.5 text-xs font-medium text-brand-600 dark:text-brand-400">
                                             {{ activeConversation.user?.name }}
                                         </div>
                                         <p class="whitespace-pre-wrap break-words">{{ msg.message }}</p>
@@ -300,7 +300,7 @@ onMounted(() => {
                                         <div
                                             :class="[
                                                 'mt-1 text-right text-[10px]',
-                                                msg.sender_type === 'admin' ? 'text-teal-200' : 'text-gray-400 dark:text-gray-500',
+                                                msg.sender_type === 'admin' ? 'text-brand-200' : 'text-gray-400 dark:text-gray-500',
                                             ]"
                                         >
                                             {{ formatTime(msg.created_at) }}
@@ -322,13 +322,13 @@ onMounted(() => {
                                     @keydown="handleKeydown"
                                     placeholder="Type a reply..."
                                     rows="2"
-                                    class="flex-1 resize-none rounded-xl border bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus:ring-1 focus:ring-teal-500 dark:border-gray-700"
+                                    class="flex-1 resize-none rounded-xl border bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus:ring-1 focus:ring-brand-500 dark:border-gray-700"
                                     :disabled="sending"
                                 />
                                 <Button
                                     @click="sendReply"
                                     :disabled="sending || !newMessage.trim()"
-                                    class="bg-teal-600 hover:bg-teal-700"
+                                    class="bg-brand-600 hover:bg-brand-700"
                                 >
                                     <Send class="size-4" />
                                 </Button>

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import AdminLayout from '@/layouts/AdminLayout.vue';
+import { ref } from 'vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import AdminLayout from '@/layouts/AdminLayout.vue';
 import type { BreadcrumbItem, TenantSubscription } from '@/types';
-import { ref } from 'vue';
 
 const props = defineProps<{
     subscription: TenantSubscription & { tenant?: { id: string; name: string; owner?: { name: string; email: string } } };
@@ -64,7 +64,7 @@ function statusColor(status: string): string {
                 <div>
                     <h1 class="text-2xl font-bold">Subscription Management</h1>
                     <p class="text-muted-foreground">
-                        <Link v-if="subscription.tenant" :href="`/admin/tenants/${subscription.tenant.id}`" class="text-teal-600 hover:underline">
+                        <Link v-if="subscription.tenant" :href="`/admin/tenants/${subscription.tenant.id}`" class="text-brand-600 hover:underline">
                             {{ subscription.tenant.name }}
                         </Link>
                     </p>
@@ -114,7 +114,7 @@ function statusColor(status: string): string {
                             >
                                 <option v-for="plan in plans" :key="plan.id" :value="plan.id">{{ plan.name }}</option>
                             </select>
-                            <Button type="submit" :disabled="changePlanForm.processing" class="bg-teal-600 hover:bg-teal-700">
+                            <Button type="submit" :disabled="changePlanForm.processing" class="bg-brand-600 hover:bg-brand-700">
                                 Update Plan
                             </Button>
                         </form>
@@ -126,7 +126,7 @@ function statusColor(status: string): string {
                         <div class="flex gap-3">
                             <Input v-model="extendDays" type="number" min="1" max="365" class="w-24" />
                             <span class="flex items-center text-sm text-muted-foreground">days</span>
-                            <Button class="bg-teal-600 hover:bg-teal-700" @click="extendTrial">Extend</Button>
+                            <Button class="bg-brand-600 hover:bg-brand-700" @click="extendTrial">Extend</Button>
                         </div>
                     </div>
 
@@ -143,7 +143,7 @@ function statusColor(status: string): string {
                             </Button>
                             <Button
                                 v-if="subscription.status === 'cancelled'"
-                                class="bg-teal-600 hover:bg-teal-700"
+                                class="bg-brand-600 hover:bg-brand-700"
                                 @click="reactivateSubscription"
                             >
                                 Reactivate

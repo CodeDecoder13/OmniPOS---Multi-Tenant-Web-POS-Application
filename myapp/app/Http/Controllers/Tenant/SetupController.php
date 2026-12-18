@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Tenant;
 
-use App\Support\PinGuard;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Tenant\BranchRequest;
 use App\Models\TenantUser;
 use App\Services\Tenant\BranchService;
+use App\Support\PinGuard;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -88,6 +88,6 @@ class SetupController extends Controller
         return redirect()
             ->route('tenant.dashboard', ['tenant' => $tenant->slug])
             ->with('showWelcome', true)
-            ->with('success', 'POS PIN set successfully. Welcome to OmniPOS!');
+            ->with('success', 'POS PIN set successfully. Welcome to '.config('brand.name').'!');
     }
 }

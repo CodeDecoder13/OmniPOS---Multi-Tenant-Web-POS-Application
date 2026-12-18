@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import AdminLayout from '@/layouts/AdminLayout.vue';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import type { AdminActivityLog, BreadcrumbItem, PaginatedData } from '@/types';
 import { ref, watch } from 'vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import AdminLayout from '@/layouts/AdminLayout.vue';
+import type { AdminActivityLog, BreadcrumbItem, PaginatedData } from '@/types';
 
 const props = defineProps<{
     logs: PaginatedData<AdminActivityLog>;
@@ -83,7 +83,7 @@ function toggleExpand(id: number) {
                     <Label class="text-xs">To</Label>
                     <Input v-model="dateTo" type="date" class="w-40" />
                 </div>
-                <Button class="bg-teal-600 hover:bg-teal-700" @click="applyFilters">Apply</Button>
+                <Button class="bg-brand-600 hover:bg-brand-700" @click="applyFilters">Apply</Button>
                 <Button variant="outline" @click="clearFilters">Clear</Button>
             </div>
 
@@ -143,7 +143,7 @@ function toggleExpand(id: number) {
                         v-if="link.url"
                         :href="link.url"
                         class="rounded-lg px-3 py-1.5 text-sm"
-                        :class="link.active ? 'bg-teal-600 text-white' : 'hover:bg-gray-100 dark:hover:bg-gray-800'"
+                        :class="link.active ? 'bg-brand-600 text-white' : 'hover:bg-gray-100 dark:hover:bg-gray-800'"
                         v-html="link.label"
                     />
                     <span v-else class="rounded-lg px-3 py-1.5 text-sm text-muted-foreground" v-html="link.label" />

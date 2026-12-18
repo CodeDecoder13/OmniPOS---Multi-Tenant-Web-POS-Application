@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import AdminLayout from '@/layouts/AdminLayout.vue';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import type { BreadcrumbItem, PaginatedData, Tenant } from '@/types';
 import { Plus } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import AdminLayout from '@/layouts/AdminLayout.vue';
+import type { BreadcrumbItem, PaginatedData, Tenant } from '@/types';
 
 const props = defineProps<{
     tenants: PaginatedData<Tenant>;
@@ -57,7 +57,7 @@ function deleteTenant(id: string) {
         <div class="flex flex-col gap-6 p-6">
             <div class="flex items-center justify-between">
                 <h1 class="text-2xl font-bold">Tenants</h1>
-                <Button as-child class="bg-teal-600 hover:bg-teal-700">
+                <Button as-child class="bg-brand-600 hover:bg-brand-700">
                     <Link href="/admin/tenants/create">
                         <Plus class="mr-1 size-4" />
                         Create Tenant
@@ -118,7 +118,7 @@ function deleteTenant(id: string) {
                             class="border-b last:border-0 dark:border-gray-800"
                         >
                             <td class="px-4 py-3">
-                                <Link :href="`/admin/tenants/${tenant.id}`" class="font-medium text-teal-600 hover:underline">
+                                <Link :href="`/admin/tenants/${tenant.id}`" class="font-medium text-brand-600 hover:underline">
                                     {{ tenant.name }}
                                 </Link>
                                 <div class="text-xs text-muted-foreground">{{ tenant.slug }}</div>
@@ -173,7 +173,7 @@ function deleteTenant(id: string) {
                         :href="link.url"
                         class="rounded-lg px-3 py-1.5 text-sm"
                         :class="link.active
-                            ? 'bg-teal-600 text-white'
+                            ? 'bg-brand-600 text-white'
                             : 'hover:bg-gray-100 dark:hover:bg-gray-800'"
                         v-html="link.label"
                     />

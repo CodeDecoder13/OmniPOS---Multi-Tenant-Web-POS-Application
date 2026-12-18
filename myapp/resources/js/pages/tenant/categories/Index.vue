@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { CheckCircle, Edit, FolderOpen, Package, Plus, Trash2, XCircle } from 'lucide-vue-next';
-import TenantLayout from '@/layouts/TenantLayout.vue';
+import { computed, ref } from 'vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -12,9 +11,10 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import type { BreadcrumbItem, Category } from '@/types';
-import { useTenant } from '@/composables/useTenant';
 import { usePermissions } from '@/composables/usePermissions';
+import { useTenant } from '@/composables/useTenant';
+import TenantLayout from '@/layouts/TenantLayout.vue';
+import type { BreadcrumbItem, Category } from '@/types';
 
 const props = defineProps<{
     categories: Category[];
@@ -67,7 +67,7 @@ function deleteCategory() {
             <!-- Page Header -->
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-green-600 text-white shadow-md">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white">
                         <FolderOpen class="h-5 w-5" />
                     </div>
                     <div>

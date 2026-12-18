@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** Written only by OmniPOS; SociaMart reads it. */
+/** Written only by SociaMart POS; SociaMart reads it. */
 return new class extends Migration
 {
     public function up(): void

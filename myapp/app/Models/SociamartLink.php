@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Links one SociaMart seller to one OmniPOS store and the branch sold online. */
+/** Links one SociaMart seller to one SociaMart POS store and the branch sold online. */
 class SociamartLink extends Model
 {
     protected $fillable = [

@@ -3,9 +3,10 @@ Allow: /
 Disallow: /dashboard
 Disallow: /login
 Disallow: /register
+Disallow: /auth/
 Disallow: /forgot-password
 Disallow: /reset-password
 Disallow: /email/verify
 Disallow: /settings/
 
-Sitemap: https://omnipos.shop/sitemap.xml
+Sitemap: https://pos.sociamart.com/sitemap.xml

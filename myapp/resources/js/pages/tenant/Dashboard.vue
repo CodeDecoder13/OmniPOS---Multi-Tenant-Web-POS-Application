@@ -1,23 +1,24 @@
 <script setup lang="ts">
-import InfoTip from '@/components/InfoTip.vue';
-import StatusBadge from '@/components/StatusBadge.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import {
     Package, Plus, ShoppingCart, UserPlus,
     TrendingUp, TrendingDown, DollarSign,
     ArrowUpRight, Sparkles, Crown,
 } from 'lucide-vue-next';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import TenantLayout from '@/layouts/TenantLayout.vue';
-import WelcomeBackModal from '@/components/WelcomeBackModal.vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import InfoTip from '@/components/InfoTip.vue';
 import PinSetupModal from '@/components/PinSetupModal.vue';
-import type { BreadcrumbItem } from '@/types';
-import type { AIInsightsSummary, ReleaseNote } from '@/types/models';
-import { useTenant } from '@/composables/useTenant';
+import StatusBadge from '@/components/StatusBadge.vue';
+import { Card } from '@/components/ui/card';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import WelcomeBackModal from '@/components/WelcomeBackModal.vue';
 import { useCurrency } from '@/composables/useCurrency';
 import { useFlash } from '@/composables/useFlash';
 import { usePermissions } from '@/composables/usePermissions';
+import { useTenant } from '@/composables/useTenant';
+import TenantLayout from '@/layouts/TenantLayout.vue';
+import type { BreadcrumbItem } from '@/types';
+import type { AIInsightsSummary, ReleaseNote } from '@/types/models';
 
 const props = defineProps<{
     stats: {
@@ -342,7 +343,7 @@ const topProductsBarSeries = computed(() => [{ name: 'Revenue', data: props.topP
                     <span
                         class="rounded-full px-3 py-1 text-xs font-semibold"
                         :class="stats.subscription_status === 'active'
-                            ? 'bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-400'
+                            ? 'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400'
                             : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'"
                     >
                         {{ stats.plan_name }} Plan
@@ -360,7 +361,7 @@ const topProductsBarSeries = computed(() => [{ name: 'Revenue', data: props.topP
                     <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" :aria-valuenow="u.used" aria-valuemin="0" :aria-valuemax="u.max ?? 0" :aria-label="`${u.label} used`">
                         <div
                             class="h-full rounded-full transition-[width] duration-300 ease-out"
-                            :class="u.pct >= 100 ? 'bg-red-500' : u.pct >= 80 ? 'bg-amber-500' : 'bg-teal-500'"
+                            :class="u.pct >= 100 ? 'bg-red-500' : u.pct >= 80 ? 'bg-amber-500' : 'bg-brand-500'"
                             :style="{ width: u.pct + '%' }"
                         ></div>
                     </div>
@@ -370,16 +371,16 @@ const topProductsBarSeries = computed(() => [{ name: 'Revenue', data: props.topP
             <!-- Row 1: Key Metrics + Quick Actions -->
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <!-- Today Revenue -->
-                <div class="glass-card rounded-xl p-5">
+                <Card class="gap-0 rounded-xl p-5">
                     <div class="flex items-center justify-between">
                         <p class="text-sm font-medium text-muted-foreground">{{ $t('dashboard.todayRevenue') }}</p>
-                        <div class="rounded-lg bg-gradient-to-br from-teal-400/90 to-teal-600/90 p-2 shadow-md shadow-teal-500/20">
+                        <div class="rounded-lg bg-brand-600 p-2">
                             <DollarSign class="h-4 w-4 text-white" />
                         </div>
                     </div>
                     <p class="mt-2 text-2xl font-bold">{{ formatCurrency(todayRevenue) }}</p>
                     <div class="mt-1 flex items-center gap-1 text-xs">
-                        <span v-if="revenueChange >= 0" class="flex items-center text-teal-600">
+                        <span v-if="revenueChange >= 0" class="flex items-center text-brand-600">
                             <TrendingUp class="mr-0.5 h-3 w-3" /> +{{ revenueChange }}%
                         </span>
                         <span v-else class="flex items-center text-red-500">
@@ -388,25 +389,25 @@ const topProductsBarSeries = computed(() => [{ name: 'Revenue', data: props.topP
                         <span class="text-muted-foreground">{{ $t('common.vsYesterday') }}</span>
                         <InfoTip text="Compared with revenue at this time yesterday." />
                     </div>
-                </div>
+                </Card>
 
                 <!-- Today Orders -->
-                <div class="glass-card rounded-xl p-5">
+                <Card class="gap-0 rounded-xl p-5">
                     <div class="flex items-center justify-between">
                         <p class="text-sm font-medium text-muted-foreground">{{ $t('dashboard.todayOrders') }}</p>
-                        <div class="rounded-lg bg-gradient-to-br from-sky-400/90 to-blue-600/90 p-2 shadow-md shadow-blue-500/20">
+                        <div class="rounded-lg bg-brand-600 p-2">
                             <ShoppingCart class="h-4 w-4 text-white" />
                         </div>
                     </div>
                     <p class="mt-2 text-2xl font-bold">{{ todayOrderCount }}</p>
                     <p class="mt-1 text-xs text-muted-foreground">Completed orders</p>
-                </div>
+                </Card>
 
                 <!-- Quick Actions -->
-                <div class="glass-card rounded-xl p-5 sm:col-span-2 lg:col-span-1">
+                <Card class="gap-0 rounded-xl p-5 sm:col-span-2 lg:col-span-1">
                     <div class="flex items-center justify-between mb-3">
                         <p class="text-sm font-medium text-muted-foreground">{{ $t('dashboard.quickActions') }}</p>
-                        <div class="rounded-lg bg-gradient-to-br from-emerald-400/90 to-teal-600/90 p-2 shadow-md shadow-teal-500/20">
+                        <div class="rounded-lg bg-brand-600 p-2">
                             <Plus class="h-4 w-4 text-white" />
                         </div>
                     </div>
@@ -414,9 +415,9 @@ const topProductsBarSeries = computed(() => [{ name: 'Revenue', data: props.topP
                         <Link
                             v-if="can('branches.create')"
                             :href="tenantUrl('branches/create')"
-                            class="flex items-center gap-2 rounded-lg bg-white/50 dark:bg-white/[0.04] p-2.5 border border-white/20 dark:border-white/[0.06] transition hover:bg-teal-50/80 dark:hover:bg-teal-900/20 hover:border-teal-200/50 dark:hover:border-teal-800/30"
+                            class="flex items-center gap-2 rounded-lg bg-white/50 dark:bg-white/[0.04] p-2.5 border border-white/20 dark:border-white/[0.06] transition hover:bg-brand-50/80 dark:hover:bg-brand-900/20 hover:border-brand-200/50 dark:hover:border-brand-800/30"
                         >
-                            <Plus class="h-3.5 w-3.5 text-teal-500 shrink-0" />
+                            <Plus class="h-3.5 w-3.5 text-brand-500 shrink-0" />
                             <span class="text-xs font-medium">{{ $t('dashboard.addBranch') }}</span>
                         </Link>
                         <Link
@@ -439,17 +440,17 @@ const topProductsBarSeries = computed(() => [{ name: 'Revenue', data: props.topP
                             v-if="can('pos.access')"
                             :href="tenantUrl('pos')"
                             target="_blank"
-                            class="flex items-center gap-2 rounded-lg bg-gradient-to-r from-teal-500/10 to-emerald-500/10 p-2.5 border border-teal-200/30 dark:border-teal-800/30 transition hover:from-teal-500/20 hover:to-emerald-500/20"
+                            class="flex items-center gap-2 rounded-lg bg-gradient-to-r from-brand-500/10 to-emerald-500/10 p-2.5 border border-brand-200/30 dark:border-brand-800/30 transition hover:from-brand-500/20 hover:to-emerald-500/20"
                         >
-                            <ShoppingCart class="h-3.5 w-3.5 text-teal-500 shrink-0" />
-                            <span class="text-xs font-medium text-teal-700 dark:text-teal-400">{{ $t('dashboard.openPos') }}</span>
+                            <ShoppingCart class="h-3.5 w-3.5 text-brand-500 shrink-0" />
+                            <span class="text-xs font-medium text-brand-700 dark:text-brand-400">{{ $t('dashboard.openPos') }}</span>
                         </a>
                     </div>
-                </div>
+                </Card>
             </div>
 
             <!-- Row 2: AI Insights -->
-            <div v-if="aiInsights" class="relative overflow-hidden glass-card rounded-xl p-5 border border-violet-200/30 dark:border-violet-500/10">
+            <Card v-if="aiInsights" class="gap-0 relative overflow-hidden rounded-xl p-5 border border-violet-200/30 dark:border-violet-500/10">
                 <div class="absolute inset-0 bg-gradient-to-r from-violet-500/[0.03] via-purple-500/[0.05] to-fuchsia-500/[0.03] dark:from-violet-500/[0.06] dark:via-purple-500/[0.08] dark:to-fuchsia-500/[0.06]"></div>
                 <div class="relative">
                     <div class="mb-4 flex items-center justify-between">
@@ -481,10 +482,10 @@ const topProductsBarSeries = computed(() => [{ name: 'Revenue', data: props.topP
                         </div>
                     </div>
                 </div>
-            </div>
+            </Card>
 
             <!-- Row 2: AI Insights Upgrade Prompt -->
-            <div v-else class="relative overflow-hidden glass-card rounded-xl p-5 border border-amber-200/30 dark:border-amber-500/10">
+            <Card v-else class="gap-0 relative overflow-hidden rounded-xl p-5 border border-amber-200/30 dark:border-amber-500/10">
                 <div class="absolute inset-0 bg-gradient-to-r from-amber-500/[0.03] via-yellow-500/[0.05] to-orange-500/[0.03] dark:from-amber-500/[0.06] dark:via-yellow-500/[0.08] dark:to-orange-500/[0.06]"></div>
                 <div class="relative flex flex-col items-center justify-center py-6 text-center">
                     <div class="rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 p-3 shadow-md shadow-amber-500/20 mb-4">
@@ -502,20 +503,20 @@ const topProductsBarSeries = computed(() => [{ name: 'Revenue', data: props.topP
                         Upgrade Plan
                     </Link>
                 </div>
-            </div>
+            </Card>
 
             <!-- Row 3: Charts -->
             <div class="grid gap-4 lg:grid-cols-3">
                 <!-- Sales Trend / Top Products (tabbed) -->
-                <div class="glass-card rounded-xl p-5 lg:col-span-2">
+                <Card class="gap-0 rounded-xl p-5 lg:col-span-2">
                     <Tabs v-model="salesTab" default-value="trend">
                         <div class="mb-4 flex items-center justify-between">
                             <TabsList class="h-8 bg-white/30 dark:bg-white/[0.04]">
                                 <TabsTrigger value="trend" class="text-xs px-3 py-1">{{ $t('dashboard.salesTrend') }}</TabsTrigger>
                                 <TabsTrigger value="products" class="text-xs px-3 py-1">{{ $t('dashboard.topProducts') }}</TabsTrigger>
                             </TabsList>
-                            <div class="rounded-lg bg-gradient-to-br from-teal-400/20 to-teal-600/20 p-2 dark:from-teal-400/10 dark:to-teal-600/10">
-                                <TrendingUp class="h-4 w-4 text-teal-500" />
+                            <div class="rounded-lg bg-brand-600/10 p-2">
+                                <TrendingUp class="h-4 w-4 text-brand-500" />
                             </div>
                         </div>
                         <TabsContent value="trend" class="mt-0">
@@ -531,10 +532,10 @@ const topProductsBarSeries = computed(() => [{ name: 'Revenue', data: props.topP
                             <div v-else class="flex h-64 items-center justify-center text-sm text-muted-foreground">No product data yet</div>
                         </TabsContent>
                     </Tabs>
-                </div>
+                </Card>
 
                 <!-- Order Status / Payment Methods (tabbed) -->
-                <div class="glass-card rounded-xl p-5">
+                <Card class="gap-0 rounded-xl p-5">
                     <Tabs v-model="ordersTab" default-value="status">
                         <div class="mb-4">
                             <TabsList class="h-8 bg-white/30 dark:bg-white/[0.04]">
@@ -555,18 +556,18 @@ const topProductsBarSeries = computed(() => [{ name: 'Revenue', data: props.topP
                             <div v-else class="flex h-56 items-center justify-center text-sm text-muted-foreground">No payments yet</div>
                         </TabsContent>
                     </Tabs>
-                </div>
+                </Card>
             </div>
 
             <!-- Row 4: Recent Orders -->
             <div>
-                <div class="glass-card rounded-xl p-5">
+                <Card class="gap-0 rounded-xl p-5">
                     <div class="mb-4 flex items-center justify-between">
                         <div>
                             <h3 class="font-semibold">{{ $t('dashboard.recentOrders') }}</h3>
                             <p class="text-xs text-muted-foreground">Latest 10 orders across all branches</p>
                         </div>
-                        <Link :href="tenantUrl('orders')" class="flex items-center gap-1 text-xs font-medium text-teal-600 hover:text-teal-700">
+                        <Link :href="tenantUrl('orders')" class="flex items-center gap-1 text-xs font-medium text-brand-600 hover:text-brand-700">
                             View all <ArrowUpRight class="h-3 w-3" />
                         </Link>
                     </div>
@@ -600,7 +601,7 @@ const topProductsBarSeries = computed(() => [{ name: 'Revenue', data: props.topP
                         </table>
                     </div>
                     <div v-else class="flex h-40 items-center justify-center text-sm text-muted-foreground">{{ $t('dashboard.noOrdersYet') }}</div>
-                </div>
+                </Card>
 
             </div>
         </div>

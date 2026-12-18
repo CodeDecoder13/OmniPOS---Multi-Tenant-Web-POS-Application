@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { ref, watch, onMounted, onUnmounted } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { ArrowLeft, Clock, Lock, Square, User } from 'lucide-vue-next';
-import { Button } from '@/components/ui/button';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import FlashMessage from '@/components/FlashMessage.vue';
+import { ref, watch, onMounted, onUnmounted } from 'vue';
+import BrandFooterCredit from '@/components/BrandFooterCredit.vue';
 import EndShiftDialog from '@/components/EndShiftDialog.vue';
+import FlashMessage from '@/components/FlashMessage.vue';
 import ShiftSummaryDialog from '@/components/ShiftSummaryDialog.vue';
-import { useTenant } from '@/composables/useTenant';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 import { usePosAuth } from '@/composables/usePosAuth';
 import { usePosShift } from '@/composables/usePosShift';
+import { useTenant } from '@/composables/useTenant';
 import type { Shift, ShiftSummary } from '@/types/models';
 
 const { tenant, tenantUrl } = useTenant();
@@ -99,6 +100,7 @@ onUnmounted(() => {
         <main class="flex-1 overflow-hidden">
             <slot />
         </main>
+        <BrandFooterCredit class="shrink-0 border-t bg-card py-0.5 text-[10px]" />
 
         <EndShiftDialog v-model:open="showEndShift" @shift-ended="handleShiftEnded" />
         <ShiftSummaryDialog v-model:open="showShiftSummary" :shift="closedShift" :summary="closedSummary" />

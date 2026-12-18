@@ -186,6 +186,7 @@
         @else
             Thank you for your purchase!
         @endif
+        <div style="margin-top: 4px; font-size: 9px;">{{ config('brand.footer_credit') }}</div>
     </div>
 </body>
 </html>

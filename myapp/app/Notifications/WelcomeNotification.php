@@ -23,7 +23,7 @@ class WelcomeNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Welcome to ' . config('app.name') . '!')
+            ->subject('Welcome to '.config('brand.name').'!')
             ->greeting("Welcome, {$notifiable->name}!")
             ->line("Your account and store **{$this->storeName}** have been created successfully.")
             ->line('Here\'s what you can do next:')
@@ -32,6 +32,6 @@ class WelcomeNotification extends Notification implements ShouldQueue
             ->line('3. Add your products and start selling')
             ->action('Get Started', url('/dashboard'))
             ->line('If you have any questions, feel free to reach out to our support team.')
-            ->salutation('Welcome aboard, ' . config('app.name'));
+            ->salutation('Welcome aboard, '.config('brand.name'));
     }
 }

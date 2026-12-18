@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import { CreditCard, Banknote, Wallet, Building2, MoreHorizontal } from 'lucide-vue-next';
+import { computed } from 'vue';
 import type { PaymentBreakdownItem } from '@/types';
 
 const props = defineProps<{
@@ -14,7 +14,7 @@ function formatCurrency(amount: number) {
 const totalAmount = computed(() => props.data.reduce((a, b) => a + b.total_amount, 0));
 
 const colorMap: Record<string, { color: string; icon: any; iconClass: string }> = {
-    cash: { color: '#14b8a6', icon: Banknote, iconClass: 'text-teal-500' },
+    cash: { color: '#14b8a6', icon: Banknote, iconClass: 'text-brand-500' },
     card: { color: '#6366f1', icon: CreditCard, iconClass: 'text-indigo-500' },
     e_wallet: { color: '#f59e0b', icon: Wallet, iconClass: 'text-amber-500' },
     bank_transfer: { color: '#f43f5e', icon: Building2, iconClass: 'text-rose-500' },

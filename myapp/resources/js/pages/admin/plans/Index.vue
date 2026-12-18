@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import AdminLayout from '@/layouts/AdminLayout.vue';
-import { Button } from '@/components/ui/button';
-import type { BreadcrumbItem, Plan } from '@/types';
 import { Plus } from 'lucide-vue-next';
+import { Button } from '@/components/ui/button';
+import AdminLayout from '@/layouts/AdminLayout.vue';
+import type { BreadcrumbItem, Plan } from '@/types';
 
 defineProps<{
     plans: Plan[];
@@ -31,7 +31,7 @@ function deletePlan(id: number) {
         <div class="flex flex-col gap-6 p-6">
             <div class="flex items-center justify-between">
                 <h1 class="text-2xl font-bold">Plans</h1>
-                <Button as-child class="bg-teal-600 hover:bg-teal-700">
+                <Button as-child class="bg-brand-600 hover:bg-brand-700">
                     <Link href="/admin/plans/create">
                         <Plus class="mr-1 size-4" />
                         Create Plan
@@ -57,7 +57,7 @@ function deletePlan(id: number) {
                             {{ plan.is_active ? 'Active' : 'Inactive' }}
                         </span>
                     </div>
-                    <p class="mb-4 text-2xl font-bold text-teal-600">
+                    <p class="mb-4 text-2xl font-bold text-brand-600">
                         &#8369;{{ Number(plan.price).toLocaleString('en-PH', { minimumFractionDigits: 2 }) }}
                         <span class="text-sm font-normal text-muted-foreground">/month</span>
                     </p>

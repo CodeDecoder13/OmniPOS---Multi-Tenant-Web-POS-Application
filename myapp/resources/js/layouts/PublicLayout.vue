@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { onMounted, onUnmounted, ref } from 'vue';
 import { Menu, X } from 'lucide-vue-next';
+import { onMounted, onUnmounted, ref } from 'vue';
+import BrandMark from '@/components/BrandMark.vue';
+import { useBrand } from '@/composables/useBrand';
 
-withDefaults(defineProps<{ canRegister?: boolean }>(), { canRegister: true });
+const brand = useBrand();
 
 const page = usePage();
 const mobileMenuOpen = ref(false);
@@ -46,12 +48,8 @@ onUnmounted(() => {
         >
             <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
                 <Link href="/" class="flex items-center gap-2">
-                    <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-600">
-                        <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                        </svg>
-                    </div>
-                    <span class="text-xl font-bold">OmniPOS</span>
+                    <BrandMark class="h-9 w-9 text-base" />
+                    <span class="text-xl font-bold">{{ brand.name }}</span>
                 </Link>
 
                 <div class="hidden items-center gap-8 md:flex">
@@ -59,20 +57,20 @@ onUnmounted(() => {
                         v-for="l in links"
                         :key="l.href"
                         :href="l.href"
-                        class="text-sm transition hover:text-teal-600 dark:hover:text-teal-400"
-                        :class="isActive(l.href) ? 'font-medium text-teal-600 dark:text-teal-400' : 'text-gray-600 dark:text-gray-400'"
+                        class="text-sm transition hover:text-brand-600 dark:hover:text-brand-400"
+                        :class="isActive(l.href) ? 'font-medium text-brand-600 dark:text-brand-400' : 'text-gray-600 dark:text-gray-400'"
                     >
                         {{ l.label }}
                     </Link>
                 </div>
 
                 <div class="hidden items-center gap-3 md:flex">
-                    <Link v-if="$page.props.auth.user" href="/dashboard" class="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-teal-700">
+                    <Link v-if="$page.props.auth.user" href="/dashboard" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700">
                         Dashboard
                     </Link>
                     <template v-else>
-                        <Link href="/login" class="rounded-lg px-4 py-2 text-sm font-medium text-gray-700 transition hover:text-teal-600 dark:text-gray-300 dark:hover:text-teal-400">Log in</Link>
-                        <Link v-if="canRegister" href="/register" class="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-teal-700">Get Started</Link>
+                        <Link href="/login" class="rounded-lg px-4 py-2 text-sm font-medium text-gray-700 transition hover:text-brand-600 dark:text-gray-300 dark:hover:text-brand-400">Log in</Link>
+                        <a :href="brand.signInUrl" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700">Get Started</a>
                     </template>
                 </div>
 
@@ -89,15 +87,15 @@ onUnmounted(() => {
                         :key="l.href"
                         :href="l.href"
                         class="text-sm"
-                        :class="isActive(l.href) ? 'font-medium text-teal-600' : 'text-gray-600 dark:text-gray-400'"
+                        :class="isActive(l.href) ? 'font-medium text-brand-600' : 'text-gray-600 dark:text-gray-400'"
                     >
                         {{ l.label }}
                     </Link>
                     <hr class="border-gray-200 dark:border-gray-800" />
-                    <Link v-if="$page.props.auth.user" href="/dashboard" class="text-sm font-medium text-teal-600">Dashboard</Link>
+                    <Link v-if="$page.props.auth.user" href="/dashboard" class="text-sm font-medium text-brand-600">Dashboard</Link>
                     <template v-else>
                         <Link href="/login" class="text-sm text-gray-700 dark:text-gray-300">Log in</Link>
-                        <Link v-if="canRegister" href="/register" class="rounded-lg bg-teal-600 px-4 py-2 text-center text-sm font-medium text-white">Get Started</Link>
+                        <a :href="brand.signInUrl" class="rounded-lg bg-brand-600 px-4 py-2 text-center text-sm font-medium text-white">Get Started</a>
                     </template>
                 </div>
             </div>
@@ -109,15 +107,16 @@ onUnmounted(() => {
             <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
                 <div class="flex flex-col items-center justify-between gap-6 sm:flex-row">
                     <p class="max-w-sm text-sm text-gray-500 dark:text-gray-400">
-                        The all-in-one point-of-sale system built for Filipino businesses. Manage, sell, and grow.
+                        {{ brand.tagline }}. Manage, sell, and grow.
                     </p>
                     <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-gray-500 dark:text-gray-400">
-                        <Link v-for="l in links" :key="l.href" :href="l.href" class="hover:text-teal-600">{{ l.label }}</Link>
-                        <Link href="/privacy" class="hover:text-teal-600">Privacy</Link>
-                        <Link href="/terms" class="hover:text-teal-600">Terms</Link>
+                        <Link v-for="l in links" :key="l.href" :href="l.href" class="hover:text-brand-600">{{ l.label }}</Link>
+                        <Link href="/privacy" class="hover:text-brand-600">Privacy</Link>
+                        <Link href="/terms" class="hover:text-brand-600">Terms</Link>
                     </div>
                 </div>
-                <p class="mt-8 text-center text-sm text-gray-500 dark:text-gray-400">&copy; {{ new Date().getFullYear() }} OmniPOS. All rights reserved.</p>
+                <p class="mt-8 text-center text-sm text-gray-500 dark:text-gray-400">&copy; {{ new Date().getFullYear() }} {{ brand.name }}. All rights reserved.</p>
+                <p class="mt-1 text-center text-xs text-gray-500 dark:text-gray-400">{{ brand.footerCredit }}</p>
             </div>
         </footer>
     </div>

@@ -7,11 +7,60 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+  ==========================================================================
+  SOCIAMART THEME: the one place to change the look of the whole app.
+
+  Everything below marked PLACEHOLDER stands in for SociaMart's real brand
+  values, which are not in the repository yet. Swap them here only (and, for
+  emails, the matching hex values in config/brand.php). See docs/branding.md.
+  Components use the classes bg-brand-600, text-brand-600, from-brand-600,
+  bg-brand-alt-600 ... and the shadcn tokens (bg-primary, bg-card ...), never
+  a hard-coded colour name.
+  ==========================================================================
+*/
+@theme {
+    /* PLACEHOLDER primary palette (indigo). Replace with SociaMart's main colour scale. */
+    --color-brand-50: #eef2ff;
+    --color-brand-100: #e0e7ff;
+    --color-brand-200: #c7d2fe;
+    --color-brand-300: #a5b4fc;
+    --color-brand-400: #818cf8;
+    --color-brand-500: #6366f1;
+    --color-brand-600: #4f46e5;
+    --color-brand-700: #4338ca;
+    --color-brand-800: #3730a3;
+    --color-brand-900: #312e81;
+    --color-brand-950: #1e1b4b;
+
+    /* PLACEHOLDER secondary / accent palette (sky). Used for gradients and highlights. */
+    --color-brand-alt-50: #f0f9ff;
+    --color-brand-alt-100: #e0f2fe;
+    --color-brand-alt-200: #bae6fd;
+    --color-brand-alt-300: #7dd3fc;
+    --color-brand-alt-400: #38bdf8;
+    --color-brand-alt-500: #0ea5e9;
+    --color-brand-alt-600: #0284c7;
+    --color-brand-alt-700: #0369a1;
+    --color-brand-alt-800: #075985;
+    --color-brand-alt-900: #0c4a6e;
+    --color-brand-alt-950: #082f49;
+
+    /* PLACEHOLDER fonts. If you change the family, also change the <link> in resources/views/app.blade.php. */
+    --font-brand-sans: 'Instrument Sans';
+    --font-brand-display: 'Instrument Sans';
+
+    /* PLACEHOLDER corner radius used by cards, inputs and buttons (see --radius in :root below). */
+    --brand-radius: 0.5rem;
+}
+
 @theme inline {
     --font-sans:
-        Instrument Sans, ui-sans-serif, system-ui, sans-serif,
+        var(--font-brand-sans), ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
+    --font-display:
+        var(--font-brand-display), ui-sans-serif, system-ui, sans-serif;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -83,24 +132,11 @@
     body,
     html {
         --font-sans:
-            'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+            var(--font-brand-sans), ui-sans-serif, system-ui, sans-serif,
             'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
             'Noto Color Emoji';
     }
 
-    .glass-card {
-        backdrop-filter: blur(24px);
-        -webkit-backdrop-filter: blur(24px);
-        background: rgba(255, 255, 255, 0.6);
-        border: 1px solid rgba(255, 255, 255, 0.3);
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.03);
-    }
-
-    .dark .glass-card {
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-    }
 }
 
 :root {
@@ -110,7 +146,7 @@
     --card-foreground: hsl(222 47% 11%);
     --popover: hsl(0 0% 100%);
     --popover-foreground: hsl(222 47% 11%);
-    --primary: hsl(168 76% 30%);
+    --primary: var(--color-brand-600);
     --primary-foreground: hsl(0 0% 98%);
     --secondary: hsl(210 20% 93%);
     --secondary-foreground: hsl(222 47% 11%);
@@ -122,21 +158,21 @@
     --destructive-foreground: hsl(0 0% 98%);
     --border: hsl(214 20% 90%);
     --input: hsl(214 20% 88%);
-    --ring: hsl(168 76% 30%);
-    --chart-1: hsl(168 76% 30%);
-    --chart-2: hsl(199 89% 48%);
+    --ring: var(--color-brand-600);
+    --chart-1: var(--color-brand-600);
+    --chart-2: var(--color-brand-alt-500);
     --chart-3: hsl(38 92% 50%);
     --chart-4: hsl(263 70% 50%);
     --chart-5: hsl(350 89% 60%);
-    --radius: 0.5rem;
+    --radius: var(--brand-radius);
     --sidebar-background: hsl(210 30% 97%);
     --sidebar-foreground: hsl(222 47% 20%);
-    --sidebar-primary: hsl(168 76% 30%);
+    --sidebar-primary: var(--color-brand-600);
     --sidebar-primary-foreground: hsl(0 0% 98%);
-    --sidebar-accent: hsl(168 70% 95%);
-    --sidebar-accent-foreground: hsl(168 80% 25%);
+    --sidebar-accent: var(--color-brand-50);
+    --sidebar-accent-foreground: var(--color-brand-800);
     --sidebar-border: hsl(214 20% 90%);
-    --sidebar-ring: hsl(168 76% 30%);
+    --sidebar-ring: var(--color-brand-600);
     --sidebar: hsl(210 30% 97%);
 }
 
@@ -147,7 +183,7 @@
     --card-foreground: hsl(210 20% 95%);
     --popover: hsl(222 40% 12%);
     --popover-foreground: hsl(210 20% 95%);
-    --primary: hsl(168 76% 50%);
+    --primary: var(--color-brand-400);
     --primary-foreground: hsl(222 47% 7%);
     --secondary: hsl(222 30% 14%);
     --secondary-foreground: hsl(210 20% 95%);
@@ -159,20 +195,20 @@
     --destructive-foreground: hsl(0 0% 98%);
     --border: hsl(220 30% 18%);
     --input: hsl(220 30% 18%);
-    --ring: hsl(168 76% 50%);
-    --chart-1: hsl(168 64% 52%);
-    --chart-2: hsl(198 93% 60%);
+    --ring: var(--color-brand-400);
+    --chart-1: var(--color-brand-400);
+    --chart-2: var(--color-brand-alt-400);
     --chart-3: hsl(38 92% 56%);
     --chart-4: hsl(263 70% 68%);
     --chart-5: hsl(350 89% 64%);
     --sidebar-background: hsl(222 44% 7%);
     --sidebar-foreground: hsl(210 20% 90%);
-    --sidebar-primary: hsl(168 76% 50%);
+    --sidebar-primary: var(--color-brand-400);
     --sidebar-primary-foreground: hsl(222 47% 7%);
-    --sidebar-accent: hsl(168 70% 15%);
-    --sidebar-accent-foreground: hsl(168 60% 70%);
+    --sidebar-accent: var(--color-brand-950);
+    --sidebar-accent-foreground: var(--color-brand-300);
     --sidebar-border: hsl(220 30% 16%);
-    --sidebar-ring: hsl(168 76% 50%);
+    --sidebar-ring: var(--color-brand-400);
     --sidebar: hsl(222 44% 7%);
 }
 

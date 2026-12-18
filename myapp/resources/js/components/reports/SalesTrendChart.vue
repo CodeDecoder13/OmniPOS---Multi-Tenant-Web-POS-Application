@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import { TrendingUp, BarChart3 } from 'lucide-vue-next';
+import { computed } from 'vue';
 import type { SalesTrend } from '@/types';
 
 const props = defineProps<{
@@ -127,7 +127,7 @@ const chartOptions = computed(() => ({
             </div>
             <div class="flex items-center gap-6">
                 <div class="flex items-center gap-2">
-                    <span class="h-3 w-3 rounded-full bg-teal-500" />
+                    <span class="h-3 w-3 rounded-full bg-brand-500" />
                     <span class="text-sm text-muted-foreground">Revenue</span>
                 </div>
                 <div class="flex items-center gap-2">
@@ -140,8 +140,8 @@ const chartOptions = computed(() => ({
         <!-- Quick stats row -->
         <div class="grid grid-cols-2 gap-4 border-b px-5 py-3">
             <div class="flex items-center gap-3">
-                <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-500/10">
-                    <TrendingUp class="h-4 w-4 text-teal-500" />
+                <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-500/10">
+                    <TrendingUp class="h-4 w-4 text-brand-500" />
                 </div>
                 <div>
                     <p class="text-xs text-muted-foreground">Period Revenue</p>

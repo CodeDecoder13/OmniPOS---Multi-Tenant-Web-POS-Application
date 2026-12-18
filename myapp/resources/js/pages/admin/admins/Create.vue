@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import AdminLayout from '@/layouts/AdminLayout.vue';
+import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import InputError from '@/components/InputError.vue';
+import AdminLayout from '@/layouts/AdminLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -64,7 +64,7 @@ function submit() {
                             id="is_active"
                             v-model="form.is_active"
                             type="checkbox"
-                            class="rounded border-gray-300 text-teal-600 focus:ring-teal-500"
+                            class="rounded border-gray-300 text-brand-600 focus:ring-brand-500"
                         />
                         <Label for="is_active" class="cursor-pointer">Active</Label>
                     </div>
@@ -73,7 +73,7 @@ function submit() {
                         <Button type="button" variant="outline" as-child>
                             <Link href="/admin/admins">Cancel</Link>
                         </Button>
-                        <Button type="submit" :disabled="form.processing" class="bg-teal-600 hover:bg-teal-700">
+                        <Button type="submit" :disabled="form.processing" class="bg-brand-600 hover:bg-brand-700">
                             Create Admin
                         </Button>
                     </div>

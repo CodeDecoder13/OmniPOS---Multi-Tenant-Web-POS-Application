@@ -5,7 +5,7 @@ import { computed } from 'vue';
 const props = defineProps<{ status: string; label?: string }>();
 
 const tones: Record<string, string> = {
-    success: 'bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-400',
+    success: 'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400',
     warning: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
     danger: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
     info: 'bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-400',

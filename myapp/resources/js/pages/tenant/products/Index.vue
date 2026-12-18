@@ -1,18 +1,11 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { Barcode, CheckCircle, Edit, Layers, Package, Plus, Search, Trash2, XCircle } from 'lucide-vue-next';
-import TenantLayout from '@/layouts/TenantLayout.vue';
+import { computed, ref, watch } from 'vue';
+import BarcodeLabel from '@/components/BarcodeLabel.vue';
+import Pagination from '@/components/Pagination.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import {
     Dialog,
     DialogContent,
@@ -21,14 +14,21 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import UpgradePlanModal from '@/components/UpgradePlanModal.vue';
-import Pagination from '@/components/Pagination.vue';
-import BarcodeLabel from '@/components/BarcodeLabel.vue';
-import type { BreadcrumbItem, Category, PaginatedData, Product } from '@/types';
-import { useTenant } from '@/composables/useTenant';
+import { useCurrency } from '@/composables/useCurrency';
 import { usePermissions } from '@/composables/usePermissions';
 import { usePlanLimits } from '@/composables/usePlanLimits';
-import { useCurrency } from '@/composables/useCurrency';
+import { useTenant } from '@/composables/useTenant';
+import TenantLayout from '@/layouts/TenantLayout.vue';
+import type { BreadcrumbItem, Category, PaginatedData, Product } from '@/types';
 
 const props = defineProps<{
     products: PaginatedData<Product>;
@@ -142,7 +142,7 @@ function handleAddProduct() {
             <!-- Page Header -->
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-cyan-600 text-white shadow-md">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white">
                         <Package class="h-5 w-5" />
                     </div>
                     <div>

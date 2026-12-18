@@ -1,6 +1,6 @@
-# SociaMart API client: contract OmniPOS assumes
+# SociaMart API client: contract SociaMart POS assumes
 
-OmniPOS calls a private SociaMart API and exposes no API of its own. This page is what the OmniPOS client
+SociaMart POS calls a private SociaMart API and exposes no API of its own. This page is what the SociaMart POS client
 (`app/Services/SociaMart/SociaMartApiClient.php`) sends and expects. Paths and field names are proposals to be fixed
 jointly with the SociaMart API ticket; change them in one place (the client, `PullSociaMartOrders`, `SyncSociaMartSeller`).
 
@@ -19,7 +19,7 @@ jointly with the SociaMart API ticket; change them in one place (the client, `Pu
 | `SOCIAMART_ALERT_FAILURES` | Failed order pulls in a row before an alert, default 5. |
 
 Secrets live only in Railway variables, never in git or logs. A store is called only when it has a `sociamart_links` row
-with `sync_enabled` (orders and stock also need `online_branch_id`). `{slug}` is the OmniPOS store slug.
+with `sync_enabled` (orders and stock also need `online_branch_id`). `{slug}` is the SociaMart POS store slug.
 
 ### Switching a store on
 
@@ -72,7 +72,7 @@ Authorization is `Bearer {token}`. Writes also carry `Idempotency-Key`.
 
 A slug or seller id that is not exactly ours at any depth (an array, a number, null) counts as another seller.
 
-Every read answer must carry top-level `"store_slug": "{slug}"`. OmniPOS drops the whole answer, logs
+Every read answer must carry top-level `"store_slug": "{slug}"`. SociaMart POS drops the whole answer, logs
 `store` and `endpoint` only, and treats it as an error if `store_slug` or `seller_slug` anywhere in it differs from the
 slug asked about, or `seller_id` anywhere differs from the linked seller id. Answers to writes may omit `store_slug`, but it is
 checked if present.
@@ -113,7 +113,7 @@ owner is never touched; people never join a store through this list. A missing o
 
 * `status`: `placed` (deduct `lines`), `cancelled` (restock everything still outstanding), `returned` (restock `lines`, or everything outstanding when `lines` is absent; needs `return_id`, which must not be `cancel`).
 * `quantity`: integer 1 to 100000. `variant_id` is looked up in `sociamart_item_links`; only goods that track stock, only the link's online branch.
-* `next_cursor` is required whenever `orders` is not empty. OmniPOS saves it only after every order of the page is applied and reported, so a crash re-delivers the page; repeats are harmless.
+* `next_cursor` is required whenever `orders` is not empty. SociaMart POS saves it only after every order of the page is applied and reported, so a crash re-delivers the page; repeats are harmless.
 * The same order number twice, or a repeated cancel or `return_id`, returns the first result and never deducts or restocks twice.
 
 ### Stock result: `POST /sellers/{slug}/orders/{orderNo}/stock-result` (scope `pos:stock:write`)
@@ -128,7 +128,7 @@ Sent after every order event. `Idempotency-Key`: `{orderNo}` for `placed`, `{ord
 `status`: `deducted | failed | restocked | skipped`. `reason` (only with `failed` or `skipped`): `insufficient_stock`,
 `unknown_variant` (also untracked goods), `invalid_order`, `order_number_reused`, `no_deduction`, `nothing_to_restock`,
 `exceeds_deducted`, `restock_key_conflict`. A failed order is never retried or half applied; SociaMart decides what to do
-with it (for example cancel it). Answer: any 2xx. A 5xx or timeout makes OmniPOS keep the cursor and report again next minute;
+with it (for example cancel it). Answer: any 2xx. A 5xx or timeout makes SociaMart POS keep the cursor and report again next minute;
 a 4xx is logged and skipped.
 
 ### Stock push: `PUT /sellers/{slug}/stock` (scope `pos:stock:write`)
@@ -173,7 +173,7 @@ The answer is stored in `sociamart_coupon_redemptions`. Checkout receives only t
 amount, makes no API call, recalculates the discount from the stored answer (percent and cap against the real order, never more
 than the order) and marks it used by that order, so one redemption pays for one sale. The discount is saved as the order's promotion
 line (`promotion_discount`, promotion code `SOCIAMART`, an inactive promotion row created per store), so reports, receipts and
-refunds treat it like a preset. A refund returns what the customer paid (`total`). OmniPOS does not tell SociaMart to un-redeem
+refunds treat it like a preset. A refund returns what the customer paid (`total`). SociaMart POS does not tell SociaMart to un-redeem
 (the contract has no such call), so a cart abandoned after redeeming keeps the coupon used.
 
 ## Logging

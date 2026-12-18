@@ -2,7 +2,7 @@
 {{-- Header --}}
 <x-slot:header>
 <x-mail::header :url="config('app.url')">
-{{ config('app.name') }}
+{{ config('brand.name') }}
 </x-mail::header>
 </x-slot:header>
 
@@ -21,9 +21,11 @@
 {{-- Footer --}}
 <x-slot:footer>
 <x-mail::footer>
-&copy; {{ date('Y') }} {{ config('app.name') }}. {{ __('All rights reserved.') }}
+&copy; {{ date('Y') }} {{ config('brand.name') }}. {{ __('All rights reserved.') }}
 
-[omnipos.shop]({{ config('app.url') }})
+{{ config('brand.footer_credit') }}
+
+[{{ config('brand.domain') }}]({{ config('app.url') }})
 </x-mail::footer>
 </x-slot:footer>
 </x-mail::layout>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import { Check, Crown, Sparkles } from 'lucide-vue-next';
+import { computed } from 'vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -9,6 +9,8 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { useBrand } from '@/composables/useBrand';
+
 
 interface PlanData {
     name: string;
@@ -39,7 +41,8 @@ const resourceLabel = computed(() => {
     return props.resource ? labels[props.resource] : '';
 });
 
-const upgradeMailto = 'mailto:support@omnipos.shop?subject=Upgrade%20my%20OmniPOS%20plan';
+const brand = useBrand();
+const upgradeMailto = `mailto:${brand.supportEmail}?subject=${encodeURIComponent(`Upgrade my ${brand.name} plan`)}`;
 
 const currentPlan = computed(() => props.plans.find((p) => p.slug === props.currentPlanSlug));
 

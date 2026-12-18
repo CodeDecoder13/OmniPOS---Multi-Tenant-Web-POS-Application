@@ -23,12 +23,12 @@ class VerifyEmailOtpNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Your Verification Code - ' . config('app.name'))
+            ->subject('Your Verification Code - '.config('brand.name'))
             ->greeting("Hello {$notifiable->name}!")
             ->line('Use the following code to verify your email address:')
             ->line("# {$this->code}")
             ->line('This code will expire in **15 minutes**.')
             ->line('If you did not create an account, no further action is required.')
-            ->salutation('Regards, ' . config('app.name') . ' Team');
+            ->salutation('Regards, '.config('brand.name').' Team');
     }
 }

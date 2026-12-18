@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import { TrendingUp, TrendingDown, Calendar, Target } from 'lucide-vue-next';
+import { computed } from 'vue';
 import type { ForecastData } from '@/types';
 
 const props = defineProps<{
@@ -131,7 +131,7 @@ const isPositiveGrowth = computed(() => props.data.growth_rate >= 0);
         <!-- Projection Cards -->
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div class="group relative overflow-hidden rounded-2xl border bg-card p-5 transition-all hover:shadow-lg hover:-translate-y-0.5">
-                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r opacity-80" :class="isPositiveGrowth ? 'from-emerald-500 to-teal-600' : 'from-red-500 to-rose-600'" />
+                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r opacity-80" :class="isPositiveGrowth ? 'from-emerald-500 to-brand-600' : 'from-red-500 to-rose-600'" />
                 <div class="flex items-start justify-between">
                     <div class="space-y-2">
                         <p class="text-sm font-medium text-muted-foreground">Growth Rate</p>

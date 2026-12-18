@@ -3,6 +3,7 @@ import AppContent from '@/components/AppContent.vue';
 import AppShell from '@/components/AppShell.vue';
 import AppSidebar from '@/components/AppSidebar.vue';
 import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
+import BrandFooterCredit from '@/components/BrandFooterCredit.vue';
 import type { BreadcrumbItem } from '@/types';
 
 type Props = {
@@ -20,6 +21,7 @@ withDefaults(defineProps<Props>(), {
         <AppContent variant="sidebar" class="overflow-x-hidden">
             <AppSidebarHeader :breadcrumbs="breadcrumbs" />
             <slot />
+            <BrandFooterCredit class="py-4" />
         </AppContent>
     </AppShell>
 </template>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, watch, nextTick } from 'vue';
 import { MessageSquare, X, Send, AlertTriangle, CreditCard, Lightbulb, HelpCircle, ArrowLeft, Upload, CheckCircle } from 'lucide-vue-next';
+import { ref, watch, nextTick } from 'vue';
 import { useOmniChat } from '@/composables/useOmniChat';
 
 const {
@@ -71,7 +71,7 @@ const templateStarters = [
     { label: 'Report an Issue', body: "I'd like to report an issue.", icon: AlertTriangle, color: 'text-amber-500' },
     { label: 'Billing & Subscription', body: 'I have a question about billing or my subscription.', icon: CreditCard, color: 'text-blue-500' },
     { label: 'Feature Request', body: "I'd like to suggest a feature.", icon: Lightbulb, color: 'text-yellow-500' },
-    { label: 'General Inquiry', body: 'I have a general question.', icon: HelpCircle, color: 'text-teal-500' },
+    { label: 'General Inquiry', body: 'I have a general question.', icon: HelpCircle, color: 'text-brand-500' },
 ];
 
 const messagesContainer = ref<HTMLDivElement | null>(null);
@@ -138,7 +138,7 @@ function shouldShowDate(index: number): boolean {
                 class="mb-4 flex h-[min(500px,calc(100dvh-8rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-900"
             >
                 <!-- Header -->
-                <div class="flex items-center justify-between bg-teal-600 px-4 py-3 text-white">
+                <div class="flex items-center justify-between bg-brand-600 px-4 py-3 text-white">
                     <div class="flex items-center gap-2">
                         <MessageSquare class="size-5" />
                         <span class="font-semibold">OmniChat</span>
@@ -146,7 +146,7 @@ function shouldShowDate(index: number): boolean {
                     <button
                         @click="toggleChat"
                         aria-label="Close chat"
-                        class="rounded-full p-2 transition-colors hover:bg-teal-700"
+                        class="rounded-full p-2 transition-colors hover:bg-brand-700"
                     >
                         <X class="size-5" />
                     </button>
@@ -176,7 +176,7 @@ function shouldShowDate(index: number): boolean {
                                     v-model="reportName"
                                     type="text"
                                     placeholder="Brief title of the issue"
-                                    class="w-full rounded-lg border bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus:ring-1 focus:ring-teal-500 dark:border-gray-700"
+                                    class="w-full rounded-lg border bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus:ring-1 focus:ring-brand-500 dark:border-gray-700"
                                 />
                             </div>
 
@@ -186,7 +186,7 @@ function shouldShowDate(index: number): boolean {
                                     v-model="reportDescription"
                                     placeholder="Describe the issue in detail..."
                                     rows="4"
-                                    class="w-full resize-none rounded-lg border bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus:ring-1 focus:ring-teal-500 dark:border-gray-700"
+                                    class="w-full resize-none rounded-lg border bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus:ring-1 focus:ring-brand-500 dark:border-gray-700"
                                 />
                             </div>
 
@@ -203,7 +203,7 @@ function shouldShowDate(index: number): boolean {
                                     <button
                                         @click="reportFileInput?.click()"
                                         type="button"
-                                        class="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-gray-300 px-3 py-3 text-xs text-muted-foreground transition-colors hover:border-teal-400 hover:bg-teal-50 dark:border-gray-600 dark:hover:border-teal-600 dark:hover:bg-teal-900/20"
+                                        class="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-gray-300 px-3 py-3 text-xs text-muted-foreground transition-colors hover:border-brand-400 hover:bg-brand-50 dark:border-gray-600 dark:hover:border-brand-600 dark:hover:bg-brand-900/20"
                                     >
                                         <Upload class="size-4" />
                                         <span>Click to upload image</span>
@@ -231,7 +231,7 @@ function shouldShowDate(index: number): boolean {
                                 <button
                                     @click="handleSubmitReport"
                                     :disabled="sending || !reportName.trim() || !reportDescription.trim()"
-                                    class="flex-1 rounded-lg bg-teal-600 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                    class="flex-1 rounded-lg bg-brand-600 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                     {{ sending ? 'Sending...' : 'Submit Report' }}
                                 </button>
@@ -253,7 +253,7 @@ function shouldShowDate(index: number): boolean {
                                 :key="starter.label"
                                 @click="starter.label === 'Report an Issue' ? openReportForm() : sendTemplateMessage(starter.label, starter.body)"
                                 :disabled="sending"
-                                class="flex flex-col items-center gap-1.5 rounded-xl border border-gray-200 px-3 py-3 text-center transition-colors hover:border-teal-400 hover:bg-teal-50 disabled:opacity-50 dark:border-gray-700 dark:hover:border-teal-600 dark:hover:bg-teal-900/20"
+                                class="flex flex-col items-center gap-1.5 rounded-xl border border-gray-200 px-3 py-3 text-center transition-colors hover:border-brand-400 hover:bg-brand-50 disabled:opacity-50 dark:border-gray-700 dark:hover:border-brand-600 dark:hover:bg-brand-900/20"
                             >
                                 <component :is="starter.icon" :class="['size-5', starter.color]" />
                                 <span class="text-xs font-medium text-gray-700 dark:text-gray-300">{{ starter.label }}</span>
@@ -280,11 +280,11 @@ function shouldShowDate(index: number): boolean {
                                 :class="[
                                     'max-w-[80%] rounded-2xl px-3.5 py-2 text-sm',
                                     msg.sender_type === 'user'
-                                        ? 'bg-teal-600 text-white rounded-br-md'
+                                        ? 'bg-brand-600 text-white rounded-br-md'
                                         : 'bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-gray-100 rounded-bl-md',
                                 ]"
                             >
-                                <div v-if="msg.sender_type === 'admin'" class="mb-0.5 text-xs font-medium text-teal-600 dark:text-teal-400">
+                                <div v-if="msg.sender_type === 'admin'" class="mb-0.5 text-xs font-medium text-brand-600 dark:text-brand-400">
                                     Support
                                 </div>
                                 <p class="whitespace-pre-wrap break-words">{{ msg.message }}</p>
@@ -303,7 +303,7 @@ function shouldShowDate(index: number): boolean {
                                 <div
                                     :class="[
                                         'mt-1 text-right text-[10px]',
-                                        msg.sender_type === 'user' ? 'text-teal-200' : 'text-gray-400 dark:text-gray-500',
+                                        msg.sender_type === 'user' ? 'text-brand-200' : 'text-gray-400 dark:text-gray-500',
                                     ]"
                                 >
                                     {{ formatTime(msg.created_at) }}
@@ -346,14 +346,14 @@ function shouldShowDate(index: number): boolean {
                             @keydown="handleKeydown"
                             placeholder="Type a message..."
                             rows="1"
-                            class="flex-1 resize-none rounded-xl border bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus:ring-1 focus:ring-teal-500 dark:border-gray-700"
+                            class="flex-1 resize-none rounded-xl border bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus:ring-1 focus:ring-brand-500 dark:border-gray-700"
                             :disabled="sending"
                         />
                         <button
                             @click="sendMessage()"
                             :disabled="sending || !newMessage.trim()"
                             aria-label="Send message"
-                            class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-teal-600 text-white transition-colors hover:bg-teal-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                            class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white transition-colors hover:bg-brand-700 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             <Send class="size-4" />
                         </button>
@@ -366,7 +366,7 @@ function shouldShowDate(index: number): boolean {
         <button
             @click="toggleChat"
             :aria-label="isOpen ? 'Close chat' : 'Open chat'"
-            class="relative flex size-14 items-center justify-center rounded-full bg-teal-600 text-white shadow-lg transition-all hover:bg-teal-700 hover:shadow-xl hover:scale-105 active:scale-95"
+            class="relative flex size-14 items-center justify-center rounded-full bg-brand-600 text-white shadow-lg transition-all hover:bg-brand-700 hover:shadow-xl hover:scale-105 active:scale-95"
         >
             <MessageSquare v-if="!isOpen" class="size-6" />
             <X v-else class="size-6" />

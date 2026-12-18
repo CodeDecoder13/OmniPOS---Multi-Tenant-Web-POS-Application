@@ -1,14 +1,11 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { ref, onMounted, onUnmounted } from 'vue';
 import { Menu, X } from 'lucide-vue-next';
+import { ref, onMounted, onUnmounted } from 'vue';
+import BrandMark from '@/components/BrandMark.vue';
+import { useBrand } from '@/composables/useBrand';
 
-withDefaults(
-    defineProps<{
-        canRegister: boolean;
-    }>(),
-    { canRegister: true },
-);
+const brand = useBrand();
 
 const mobileMenuOpen = ref(false);
 const scrolled = ref(false);
@@ -24,7 +21,8 @@ onMounted(() => {
 </script>
 
 <template>
-    <Head title="Privacy Policy - OmniPOS">
+    <!-- TODO(legal): only the product/company names were changed to SociaMart. The legal wording itself still needs review before launch. -->
+    <Head title="Privacy Policy">
         <link rel="preconnect" href="https://rsms.me/" />
         <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
     </Head>
@@ -39,18 +37,14 @@ onMounted(() => {
         >
             <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
                 <Link href="/" class="flex items-center gap-2">
-                    <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-600">
-                        <svg class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                        </svg>
-                    </div>
-                    <span class="text-lg font-bold">OmniPOS</span>
+                    <BrandMark class="h-8 w-8 text-base" />
+                    <span class="text-lg font-bold">{{ brand.name }}</span>
                 </Link>
 
                 <div class="hidden items-center gap-6 md:flex">
-                    <Link href="/" class="text-sm font-medium text-gray-600 hover:text-teal-600 dark:text-gray-300">Home</Link>
-                    <Link href="/about" class="text-sm font-medium text-gray-600 hover:text-teal-600 dark:text-gray-300">About</Link>
-                    <Link href="/login" class="rounded-lg bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700">Sign In</Link>
+                    <Link href="/" class="text-sm font-medium text-gray-600 hover:text-brand-600 dark:text-gray-300">Home</Link>
+                    <Link href="/about" class="text-sm font-medium text-gray-600 hover:text-brand-600 dark:text-gray-300">About</Link>
+                    <Link href="/login" class="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700">Sign In</Link>
                 </div>
 
                 <button class="md:hidden" @click="mobileMenuOpen = !mobileMenuOpen">
@@ -62,7 +56,7 @@ onMounted(() => {
             <div v-if="mobileMenuOpen" class="border-t border-gray-200 bg-white px-4 pb-4 pt-2 dark:border-gray-800 dark:bg-gray-950 md:hidden">
                 <Link href="/" class="block py-2 text-sm text-gray-600 dark:text-gray-300">Home</Link>
                 <Link href="/about" class="block py-2 text-sm text-gray-600 dark:text-gray-300">About</Link>
-                <Link href="/login" class="mt-2 block rounded-lg bg-teal-600 px-4 py-2.5 text-center text-sm font-semibold text-white">Sign In</Link>
+                <Link href="/login" class="mt-2 block rounded-lg bg-brand-600 px-4 py-2.5 text-center text-sm font-semibold text-white">Sign In</Link>
             </div>
         </nav>
 
@@ -71,17 +65,17 @@ onMounted(() => {
             <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Privacy Policy</h1>
             <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Last updated: April 5, 2026</p>
 
-            <div class="prose prose-gray mt-10 max-w-none dark:prose-invert prose-headings:font-semibold prose-headings:tracking-tight prose-a:text-teal-600">
+            <div class="prose prose-gray mt-10 max-w-none dark:prose-invert prose-headings:font-semibold prose-headings:tracking-tight prose-a:text-brand-600">
                 <h2>1. Introduction</h2>
                 <p>
-                    Welcome to OmniPOS ("we," "our," or "us"). We are committed to protecting your privacy and ensuring the security of your personal information.
+                    Welcome to {{ brand.name }} ("we," "our," or "us"). We are committed to protecting your privacy and ensuring the security of your personal information.
                     This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our multi-tenant web-based point-of-sale application and related services.
                 </p>
 
                 <h2>2. Information We Collect</h2>
 
                 <h3>2.1 Account Information</h3>
-                <p>When you register and use OmniPOS, we collect:</p>
+                <p>When you register and use {{ brand.name }}, we collect:</p>
                 <ul>
                     <li><strong>Personal details:</strong> Name, email address, and password (hashed)</li>
                     <li><strong>Business details:</strong> Business name, branch information, and business type</li>
@@ -109,7 +103,7 @@ onMounted(() => {
                 <h2>3. How We Use Your Information</h2>
                 <p>We use collected information to:</p>
                 <ul>
-                    <li>Provide, maintain, and improve the OmniPOS platform</li>
+                    <li>Provide, maintain, and improve the {{ brand.name }} platform</li>
                     <li>Authenticate your identity and manage your account (including two-factor authentication)</li>
                     <li>Process transactions and generate business reports</li>
                     <li>Send essential communications such as email verification OTPs, login alerts, and welcome notifications</li>
@@ -120,7 +114,7 @@ onMounted(() => {
 
                 <h2>4. Data Isolation & Multi-Tenancy</h2>
                 <p>
-                    OmniPOS operates as a multi-tenant application. All tenant data is logically isolated using tenant-scoped identifiers.
+                    {{ brand.name }} operates as a multi-tenant application. All tenant data is logically isolated using tenant-scoped identifiers.
                     Your business data is only accessible to authorized users within your tenant. Other tenants cannot view, access, or modify your data.
                 </p>
 
@@ -175,13 +169,13 @@ onMounted(() => {
 
                 <h2>10. Children's Privacy</h2>
                 <p>
-                    OmniPOS is not intended for use by individuals under the age of 18. We do not knowingly collect personal information from children.
+                    {{ brand.name }} is not intended for use by individuals under the age of 18. We do not knowingly collect personal information from children.
                 </p>
 
                 <h2>11. Changes to This Policy</h2>
                 <p>
                     We may update this Privacy Policy from time to time. We will notify registered users of significant changes via email or in-app notification.
-                    Continued use of OmniPOS after changes constitutes acceptance of the updated policy.
+                    Continued use of {{ brand.name }} after changes constitutes acceptance of the updated policy.
                 </p>
 
                 <h2>12. Contact Us</h2>
@@ -189,8 +183,9 @@ onMounted(() => {
                     If you have questions or concerns about this Privacy Policy or our data practices, please contact us at:
                 </p>
                 <ul>
-                    <li><strong>Email:</strong> rhuzzel.paramio@omnipos.shop</li>
+                    <li><strong>Email:</strong> {{ brand.supportEmail }}</li>
                 </ul>
+                <p>{{ brand.footerCredit }}</p>
             </div>
         </main>
 
@@ -200,44 +195,41 @@ onMounted(() => {
                 <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
                     <div>
                         <Link href="/" class="flex items-center gap-2">
-                            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-600">
-                                <svg class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                                </svg>
-                            </div>
-                            <span class="font-bold">OmniPOS</span>
+                            <BrandMark class="h-8 w-8 text-base" />
+                            <span class="font-bold">{{ brand.name }}</span>
                         </Link>
                         <p class="mt-4 text-sm text-gray-500 dark:text-gray-400">
-                            The all-in-one point-of-sale system built for Filipino businesses.
+                            {{ brand.tagline }}.
                         </p>
                     </div>
                     <div>
                         <h4 class="text-sm font-semibold text-gray-900 dark:text-gray-100">Product</h4>
                         <ul class="mt-4 space-y-3">
-                            <li><Link href="/" class="text-sm text-gray-500 hover:text-teal-600 dark:text-gray-400">Home</Link></li>
-                            <li><Link href="/about" class="text-sm text-gray-500 hover:text-teal-600 dark:text-gray-400">About</Link></li>
+                            <li><Link href="/" class="text-sm text-gray-500 hover:text-brand-600 dark:text-gray-400">Home</Link></li>
+                            <li><Link href="/about" class="text-sm text-gray-500 hover:text-brand-600 dark:text-gray-400">About</Link></li>
                         </ul>
                     </div>
                     <div>
                         <h4 class="text-sm font-semibold text-gray-900 dark:text-gray-100">Legal</h4>
                         <ul class="mt-4 space-y-3">
-                            <li><span class="text-sm font-medium text-teal-600">Privacy Policy</span></li>
-                            <li><Link href="/terms" class="text-sm text-gray-500 hover:text-teal-600 dark:text-gray-400">Terms of Use</Link></li>
+                            <li><span class="text-sm font-medium text-brand-600">Privacy Policy</span></li>
+                            <li><Link href="/terms" class="text-sm text-gray-500 hover:text-brand-600 dark:text-gray-400">Terms of Use</Link></li>
                         </ul>
                     </div>
                     <div>
                         <h4 class="text-sm font-semibold text-gray-900 dark:text-gray-100">Get Started</h4>
                         <ul class="mt-4 space-y-3">
-                            <li v-if="canRegister"><Link href="/register" class="text-sm text-gray-500 hover:text-teal-600 dark:text-gray-400">Create Account</Link></li>
-                            <li><Link href="/login" class="text-sm text-gray-500 hover:text-teal-600 dark:text-gray-400">Sign In</Link></li>
+                            <li><a :href="brand.signInUrl" class="text-sm text-gray-500 hover:text-brand-600 dark:text-gray-400">Create Account</a></li>
+                            <li><Link href="/login" class="text-sm text-gray-500 hover:text-brand-600 dark:text-gray-400">Sign In</Link></li>
                         </ul>
                     </div>
                 </div>
 
                 <div class="mt-12 border-t border-gray-200 pt-8 text-center dark:border-gray-800">
                     <p class="text-sm text-gray-500 dark:text-gray-400">
-                        &copy; {{ new Date().getFullYear() }} OmniPOS. All rights reserved.
+                        &copy; {{ new Date().getFullYear() }} {{ brand.name }}. All rights reserved.
                     </p>
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ brand.footerCredit }}</p>
                 </div>
             </div>
         </footer>

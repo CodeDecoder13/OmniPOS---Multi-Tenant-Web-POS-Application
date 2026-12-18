@@ -214,7 +214,7 @@ class SociaMartSignInTest extends TestCase
         $this->assertSame($tenant->id, $fresh->tenants()->first()->id);
     }
 
-    public function test_unverified_omnipos_account_loses_its_password_when_linked(): void
+    public function test_unverified_local_account_loses_its_password_when_linked(): void
     {
         $user = User::factory()->unverified()->create(['email' => 'ana@example.com', 'remember_token' => 'pre-hijack']);
 

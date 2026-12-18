@@ -1,3 +1,4 @@
+/* PLACEHOLDER brand colours: keep in step with config/brand.php (see docs/branding.md). */
 /* Base */
 
 body,
@@ -10,7 +11,7 @@ body *:not(html):not(style):not(br):not(tr):not(code) {
 
 body {
     -webkit-text-size-adjust: none;
-    background-color: #f0fdfa;
+    background-color: #eef2ff;
     color: #374151;
     height: 100%;
     line-height: 1.4;
@@ -28,7 +29,7 @@ blockquote {
 }
 
 a {
-    color: #0d9488;
+    color: #4f46e5;
 }
 
 a img {
@@ -81,7 +82,7 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 100%;
-    background-color: #f0fdfa;
+    background-color: #eef2ff;
     margin: 0;
     padding: 0;
     width: 100%;
@@ -99,7 +100,7 @@ img {
 /* Header */
 
 .header {
-    background: linear-gradient(135deg, #0d9488 0%, #14b8a6 50%, #2dd4bf 100%);
+    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 50%, #818cf8 100%);
     border-radius: 8px 8px 0 0;
     padding: 30px 0;
     text-align: center;
@@ -128,9 +129,9 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 100%;
-    background-color: #f0fdfa;
-    border-bottom: 1px solid #f0fdfa;
-    border-top: 1px solid #f0fdfa;
+    background-color: #eef2ff;
+    border-bottom: 1px solid #eef2ff;
+    border-top: 1px solid #eef2ff;
     margin: 0;
     padding: 0;
     width: 100%;
@@ -141,7 +142,7 @@ img {
     -premailer-cellspacing: 0;
     -premailer-width: 570px;
     background-color: #ffffff;
-    border-color: #ccfbf1;
+    border-color: #eef2ff;
     border-radius: 0 0 8px 8px;
     border-width: 1px;
     box-shadow: 0 2px 8px 0 rgba(13, 148, 136, 0.08);
@@ -185,7 +186,7 @@ img {
 }
 
 .footer a {
-    color: #0d9488;
+    color: #4f46e5;
     text-decoration: underline;
 }
 
@@ -242,11 +243,11 @@ img {
 
 .button-blue,
 .button-primary {
-    background-color: #0d9488;
-    border-bottom: 8px solid #0d9488;
-    border-left: 18px solid #0d9488;
-    border-right: 18px solid #0d9488;
-    border-top: 8px solid #0d9488;
+    background-color: #4f46e5;
+    border-bottom: 8px solid #4f46e5;
+    border-left: 18px solid #4f46e5;
+    border-right: 18px solid #4f46e5;
+    border-top: 8px solid #4f46e5;
 }
 
 .button-green,
@@ -270,12 +271,12 @@ img {
 /* Panels */
 
 .panel {
-    border-left: #0d9488 solid 4px;
+    border-left: #4f46e5 solid 4px;
     margin: 21px 0;
 }
 
 .panel-content {
-    background-color: #f0fdfa;
+    background-color: #eef2ff;
     color: #374151;
     padding: 16px;
 }

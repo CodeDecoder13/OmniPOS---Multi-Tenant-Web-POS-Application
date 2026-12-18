@@ -5,7 +5,9 @@ namespace App\Http\Middleware;
 use App\Models\Permission;
 use App\Models\Plan;
 use App\Models\Tenant;
+use App\Models\Tenant\Branch;
 use App\Models\TenantUser;
+use App\Support\UploadStorage;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -73,6 +75,19 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'brand' => fn () => [
+                'name' => config('brand.name'),
+                'company' => config('brand.company'),
+                'tagline' => config('brand.tagline'),
+                'description' => config('brand.description'),
+                'domain' => config('brand.domain'),
+                'url' => 'https://'.config('brand.domain'),
+                'supportEmail' => config('brand.support_email'),
+                'footerCredit' => config('brand.footer_credit'),
+                // Where Get started / Subscribe go: SociaMart sign-in when the link is on, else the login page.
+                'signInUrl' => config('sociamart.enabled') ? '/auth/sociamart/redirect' : '/login',
+                'sociamartEnabled' => (bool) config('sociamart.enabled'),
+            ],
             'auth' => [
                 'user' => $request->user(),
             ],
@@ -97,8 +112,9 @@ class HandleInertiaRequests extends Middleware
                     'settings' => (function () use ($tenant) {
                         $settings = $tenant->data ?? [];
                         if (! empty($settings['receipt_logo'])) {
-                            $settings['receipt_logo_url'] = \App\Support\UploadStorage::url($settings['receipt_logo']);
+                            $settings['receipt_logo_url'] = UploadStorage::url($settings['receipt_logo']);
                         }
+
                         return $settings;
                     })(),
                     'subscription' => $tenant->subscription ? [
@@ -146,7 +162,7 @@ class HandleInertiaRequests extends Middleware
                 }
 
                 $tenant = $request->attributes->get('current_tenant');
-                $branch = $tenant ? \App\Models\Tenant\Branch::forTenant($tenant)->find($tenantUser->branch_id) : null;
+                $branch = $tenant ? Branch::forTenant($tenant)->find($tenantUser->branch_id) : null;
 
                 return $branch?->getSettings();
             },

@@ -1,18 +1,15 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { ref, onMounted, onUnmounted } from 'vue';
 import {
     Menu, X, Check, ArrowRight,
     Monitor, DollarSign, Zap, Shield, Clock, Users,
     BarChart3, Package, CreditCard, Building2, Smartphone, CloudOff,
 } from 'lucide-vue-next';
+import { ref, onMounted, onUnmounted } from 'vue';
+import BrandMark from '@/components/BrandMark.vue';
+import { useBrand } from '@/composables/useBrand';
 
-withDefaults(
-    defineProps<{
-        canRegister: boolean;
-    }>(),
-    { canRegister: true },
-);
+const brand = useBrand();
 
 const mobileMenuOpen = ref(false);
 const scrolled = ref(false);
@@ -43,7 +40,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <Head title="About OmniPOS - Simple, Cost-Saving POS">
+    <Head title="About">
         <link rel="preconnect" href="https://rsms.me/" />
         <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
     </Head>
@@ -58,40 +55,35 @@ onMounted(() => {
         >
             <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
                 <Link href="/" class="flex items-center gap-2">
-                    <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-600">
-                        <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                        </svg>
-                    </div>
-                    <span class="text-xl font-bold">OmniPOS</span>
+                    <BrandMark class="h-9 w-9 text-base" />
+                    <span class="text-xl font-bold">{{ brand.name }}</span>
                 </Link>
 
                 <div class="hidden items-center gap-8 md:flex">
-                    <Link href="/features" class="text-sm text-gray-600 transition hover:text-teal-600 dark:text-gray-400 dark:hover:text-teal-400">Features</Link>
-                    <Link href="/how-it-works" class="text-sm text-gray-600 transition hover:text-teal-600 dark:text-gray-400 dark:hover:text-teal-400">How It Works</Link>
-                    <Link href="/pricing" class="text-sm text-gray-600 transition hover:text-teal-600 dark:text-gray-400 dark:hover:text-teal-400">Pricing</Link>
-                    <span class="text-sm font-medium text-teal-600 dark:text-teal-400">About</span>
+                    <Link href="/features" class="text-sm text-gray-600 transition hover:text-brand-600 dark:text-gray-400 dark:hover:text-brand-400">Features</Link>
+                    <Link href="/how-it-works" class="text-sm text-gray-600 transition hover:text-brand-600 dark:text-gray-400 dark:hover:text-brand-400">How It Works</Link>
+                    <Link href="/pricing" class="text-sm text-gray-600 transition hover:text-brand-600 dark:text-gray-400 dark:hover:text-brand-400">Pricing</Link>
+                    <span class="text-sm font-medium text-brand-600 dark:text-brand-400">About</span>
                 </div>
 
                 <div class="hidden items-center gap-3 md:flex">
                     <Link
                         v-if="$page.props.auth.user"
                         href="/dashboard"
-                        class="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-teal-700"
+                        class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700"
                     >
                         Dashboard
                     </Link>
                     <template v-else>
-                        <Link href="/login" class="rounded-lg px-4 py-2 text-sm font-medium text-gray-700 transition hover:text-teal-600 dark:text-gray-300 dark:hover:text-teal-400">
+                        <Link href="/login" class="rounded-lg px-4 py-2 text-sm font-medium text-gray-700 transition hover:text-brand-600 dark:text-gray-300 dark:hover:text-brand-400">
                             Log in
                         </Link>
-                        <Link
-                            v-if="canRegister"
-                            href="/register"
-                            class="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-teal-700"
+                        <a
+                            :href="brand.signInUrl"
+                            class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700"
                         >
                             Get Started
-                        </Link>
+                        </a>
                     </template>
                 </div>
 
@@ -111,15 +103,15 @@ onMounted(() => {
             >
                 <div v-if="mobileMenuOpen" class="border-t border-gray-200 px-4 py-4 md:hidden dark:border-gray-800">
                     <div class="flex flex-col gap-3">
-                        <Link href="/features" class="text-left text-sm text-gray-600 hover:text-teal-600 dark:text-gray-400">Features</Link>
-                        <Link href="/how-it-works" class="text-left text-sm text-gray-600 hover:text-teal-600 dark:text-gray-400">How It Works</Link>
-                        <Link href="/pricing" class="text-left text-sm text-gray-600 hover:text-teal-600 dark:text-gray-400">Pricing</Link>
-                        <span class="text-left text-sm font-medium text-teal-600">About</span>
+                        <Link href="/features" class="text-left text-sm text-gray-600 hover:text-brand-600 dark:text-gray-400">Features</Link>
+                        <Link href="/how-it-works" class="text-left text-sm text-gray-600 hover:text-brand-600 dark:text-gray-400">How It Works</Link>
+                        <Link href="/pricing" class="text-left text-sm text-gray-600 hover:text-brand-600 dark:text-gray-400">Pricing</Link>
+                        <span class="text-left text-sm font-medium text-brand-600">About</span>
                         <hr class="border-gray-200 dark:border-gray-800" />
-                        <Link v-if="$page.props.auth.user" href="/dashboard" class="text-sm font-medium text-teal-600">Dashboard</Link>
+                        <Link v-if="$page.props.auth.user" href="/dashboard" class="text-sm font-medium text-brand-600">Dashboard</Link>
                         <template v-else>
                             <Link href="/login" class="text-sm text-gray-700 dark:text-gray-300">Log in</Link>
-                            <Link v-if="canRegister" href="/register" class="rounded-lg bg-teal-600 px-4 py-2 text-center text-sm font-medium text-white">Get Started</Link>
+                            <a :href="brand.signInUrl" class="rounded-lg bg-brand-600 px-4 py-2 text-center text-sm font-medium text-white">Get Started</a>
                         </template>
                     </div>
                 </div>
@@ -132,20 +124,20 @@ onMounted(() => {
             <div class="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,0.03)_1px,transparent_1px)] bg-[size:4rem_4rem] dark:bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)]"></div>
 
             <div class="relative mx-auto max-w-4xl px-4 py-20 text-center sm:px-6 sm:py-28 lg:px-8 lg:py-36" data-animate>
-                <span class="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-4 py-1.5 text-sm font-medium text-teal-700 dark:border-teal-800 dark:bg-teal-900/30 dark:text-teal-300">
+                <span class="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-4 py-1.5 text-sm font-medium text-brand-700 dark:border-brand-800 dark:bg-brand-900/30 dark:text-brand-300">
                     <Zap class="h-4 w-4" />
                     Simple. Affordable. All-in-One.
                 </span>
 
                 <h1 class="mt-6 text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
                     Stop Overpaying for
-                    <span class="bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent dark:from-teal-400 dark:to-cyan-400">
+                    <span class="bg-gradient-to-r from-brand-600 to-brand-alt-600 bg-clip-text text-transparent dark:from-brand-400 dark:to-brand-alt-400">
                         Business Software
                     </span>
                 </h1>
 
                 <p class="mx-auto mt-6 max-w-2xl text-lg text-gray-600 dark:text-gray-400">
-                    OmniPOS replaces multiple expensive tools with one simple web app. Manage your POS, inventory, staff,
+                    {{ brand.name }} replaces multiple expensive tools with one simple web app. Manage your POS, inventory, staff,
                     branches, and reports — all from a single platform, at a fraction of the cost.
                 </p>
             </div>
@@ -187,49 +179,49 @@ onMounted(() => {
                 <div class="mx-auto max-w-3xl text-center" data-animate>
                     <h2 class="text-3xl font-bold sm:text-4xl">One App. Everything You Need.</h2>
                     <p class="mt-4 text-gray-600 dark:text-gray-400">
-                        OmniPOS consolidates all your business operations into a single, easy-to-use web application.
+                        {{ brand.name }} consolidates all your business operations into a single, easy-to-use web application.
                         No extra hardware. No separate subscriptions. Just one tool that does it all.
                     </p>
                 </div>
 
                 <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-animate>
-                    <div class="rounded-xl border border-gray-200 bg-white p-6 transition hover:border-teal-300 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900 dark:hover:border-teal-700">
-                        <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-teal-100 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400">
+                    <div class="rounded-xl border border-gray-200 bg-white p-6 transition hover:border-brand-300 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900 dark:hover:border-brand-700">
+                        <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
                             <Monitor class="h-5 w-5" />
                         </div>
                         <h3 class="mt-4 font-semibold">Point of Sale</h3>
                         <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Fast checkout, multiple payment methods, order types, discounts, and receipt printing — all built in.</p>
                     </div>
-                    <div class="rounded-xl border border-gray-200 bg-white p-6 transition hover:border-teal-300 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900 dark:hover:border-teal-700">
-                        <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-teal-100 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400">
+                    <div class="rounded-xl border border-gray-200 bg-white p-6 transition hover:border-brand-300 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900 dark:hover:border-brand-700">
+                        <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
                             <Package class="h-5 w-5" />
                         </div>
                         <h3 class="mt-4 font-semibold">Inventory Management</h3>
                         <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Track stock per branch, get low-stock alerts, log adjustments, and maintain a full audit trail.</p>
                     </div>
-                    <div class="rounded-xl border border-gray-200 bg-white p-6 transition hover:border-teal-300 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900 dark:hover:border-teal-700">
-                        <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-teal-100 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400">
+                    <div class="rounded-xl border border-gray-200 bg-white p-6 transition hover:border-brand-300 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900 dark:hover:border-brand-700">
+                        <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
                             <BarChart3 class="h-5 w-5" />
                         </div>
                         <h3 class="mt-4 font-semibold">Reports & Analytics</h3>
                         <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Sales trends, product performance, operator tracking, and branch comparisons — all in one dashboard.</p>
                     </div>
-                    <div class="rounded-xl border border-gray-200 bg-white p-6 transition hover:border-teal-300 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900 dark:hover:border-teal-700">
-                        <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-teal-100 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400">
+                    <div class="rounded-xl border border-gray-200 bg-white p-6 transition hover:border-brand-300 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900 dark:hover:border-brand-700">
+                        <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
                             <Users class="h-5 w-5" />
                         </div>
                         <h3 class="mt-4 font-semibold">Staff & Roles</h3>
                         <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">27 granular permissions, custom roles, PIN-based POS login, and 2FA — control who can do what.</p>
                     </div>
-                    <div class="rounded-xl border border-gray-200 bg-white p-6 transition hover:border-teal-300 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900 dark:hover:border-teal-700">
-                        <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-teal-100 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400">
+                    <div class="rounded-xl border border-gray-200 bg-white p-6 transition hover:border-brand-300 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900 dark:hover:border-brand-700">
+                        <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
                             <Building2 class="h-5 w-5" />
                         </div>
                         <h3 class="mt-4 font-semibold">Multi-Branch</h3>
                         <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Manage all locations from one account. Separate data per branch, unified oversight for you.</p>
                     </div>
-                    <div class="rounded-xl border border-gray-200 bg-white p-6 transition hover:border-teal-300 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900 dark:hover:border-teal-700">
-                        <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-teal-100 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400">
+                    <div class="rounded-xl border border-gray-200 bg-white p-6 transition hover:border-brand-300 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900 dark:hover:border-brand-700">
+                        <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
                             <CreditCard class="h-5 w-5" />
                         </div>
                         <h3 class="mt-4 font-semibold">Shift & Payments</h3>
@@ -245,14 +237,14 @@ onMounted(() => {
                 <div class="mx-auto max-w-3xl text-center" data-animate>
                     <h2 class="text-3xl font-bold sm:text-4xl">Save Thousands Every Year</h2>
                     <p class="mt-4 text-gray-600 dark:text-gray-400">
-                        See how OmniPOS compares to paying for separate tools.
+                        See how {{ brand.name }} compares to paying for separate tools.
                     </p>
                 </div>
 
                 <div class="mt-14 grid items-start gap-8 lg:grid-cols-2" data-animate>
                     <!-- Traditional way -->
                     <div class="rounded-2xl border border-red-200 bg-white p-8 dark:border-red-900/50 dark:bg-gray-900">
-                        <h3 class="text-lg font-bold text-red-600">Without OmniPOS</h3>
+                        <h3 class="text-lg font-bold text-red-600">Without {{ brand.name }}</h3>
                         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Typical monthly costs with separate tools</p>
                         <div class="mt-6 space-y-4">
                             <div class="flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-800">
@@ -278,39 +270,38 @@ onMounted(() => {
                         </div>
                     </div>
 
-                    <!-- OmniPOS way -->
-                    <div class="rounded-2xl border-2 border-teal-600 bg-white p-8 shadow-lg shadow-teal-600/10 dark:bg-gray-900">
+                    <!-- {{ brand.name }} way -->
+                    <div class="rounded-2xl border-2 border-brand-600 bg-white p-8 shadow-lg shadow-brand-600/10 dark:bg-gray-900">
                         <div class="flex items-center justify-between">
-                            <h3 class="text-lg font-bold text-teal-600">With OmniPOS</h3>
-                            <span class="rounded-full bg-teal-100 px-3 py-1 text-xs font-semibold text-teal-700 dark:bg-teal-900/30 dark:text-teal-300">All-in-One</span>
+                            <h3 class="text-lg font-bold text-brand-600">With {{ brand.name }}</h3>
+                            <span class="rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold text-brand-700 dark:bg-brand-900/30 dark:text-brand-300">All-in-One</span>
                         </div>
                         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Everything included in one plan</p>
                         <div class="mt-6 space-y-4">
                             <div class="flex items-center gap-3 border-b border-gray-100 pb-3 dark:border-gray-800">
-                                <Check class="h-4 w-4 shrink-0 text-teal-600" />
+                                <Check class="h-4 w-4 shrink-0 text-brand-600" />
                                 <span class="text-sm text-gray-700 dark:text-gray-300">Full POS System</span>
                             </div>
                             <div class="flex items-center gap-3 border-b border-gray-100 pb-3 dark:border-gray-800">
-                                <Check class="h-4 w-4 shrink-0 text-teal-600" />
+                                <Check class="h-4 w-4 shrink-0 text-brand-600" />
                                 <span class="text-sm text-gray-700 dark:text-gray-300">Inventory Management</span>
                             </div>
                             <div class="flex items-center gap-3 border-b border-gray-100 pb-3 dark:border-gray-800">
-                                <Check class="h-4 w-4 shrink-0 text-teal-600" />
+                                <Check class="h-4 w-4 shrink-0 text-brand-600" />
                                 <span class="text-sm text-gray-700 dark:text-gray-300">6 Report Categories</span>
                             </div>
                             <div class="flex items-center gap-3 border-b border-gray-100 pb-3 dark:border-gray-800">
-                                <Check class="h-4 w-4 shrink-0 text-teal-600" />
+                                <Check class="h-4 w-4 shrink-0 text-brand-600" />
                                 <span class="text-sm text-gray-700 dark:text-gray-300">Staff, Roles & Permissions</span>
                             </div>
                             <div class="flex items-center gap-3 border-b border-gray-100 pb-3 dark:border-gray-800">
-                                <Check class="h-4 w-4 shrink-0 text-teal-600" />
+                                <Check class="h-4 w-4 shrink-0 text-brand-600" />
                                 <span class="text-sm text-gray-700 dark:text-gray-300">Multi-Branch + Shifts + Customers</span>
                             </div>
                             <div class="flex items-center justify-between pt-2">
-                                <span class="font-bold text-gray-900 dark:text-gray-100">Starting at</span>
+                                <span class="font-bold text-gray-900 dark:text-gray-100">Plans</span>
                                 <div class="text-right">
-                                    <span class="text-xl font-extrabold text-teal-600">₱0/mo</span>
-                                    <span class="ml-1 text-sm text-gray-500">free forever</span>
+                                    <span class="text-xl font-extrabold text-brand-600">Micro to Enterprise</span>
                                 </div>
                             </div>
                         </div>
@@ -331,28 +322,28 @@ onMounted(() => {
 
                 <div class="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-4" data-animate>
                     <div class="text-center">
-                        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-100 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400">
+                        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
                             <Smartphone class="h-7 w-7" />
                         </div>
                         <h3 class="mt-4 font-semibold">Any Device</h3>
                         <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Works on laptops, tablets, and phones. Use whatever hardware you already own.</p>
                     </div>
                     <div class="text-center">
-                        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-100 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400">
+                        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
                             <Zap class="h-7 w-7" />
                         </div>
                         <h3 class="mt-4 font-semibold">Instant Updates</h3>
                         <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Always on the latest version. No manual updates, no downtime, no IT needed.</p>
                     </div>
                     <div class="text-center">
-                        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-100 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400">
+                        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
                             <Shield class="h-7 w-7" />
                         </div>
                         <h3 class="mt-4 font-semibold">Secure by Default</h3>
                         <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Your data is isolated per tenant with enterprise-grade security, 2FA, and encrypted connections.</p>
                     </div>
                     <div class="text-center">
-                        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-100 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400">
+                        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
                             <DollarSign class="h-7 w-7" />
                         </div>
                         <h3 class="mt-4 font-semibold">Zero Hardware Cost</h3>
@@ -369,12 +360,12 @@ onMounted(() => {
                     <div>
                         <h2 class="text-3xl font-bold sm:text-4xl">Less Hassle, More Selling</h2>
                         <p class="mt-4 text-gray-600 dark:text-gray-400">
-                            We built OmniPOS to eliminate the busywork so you can focus on what matters — serving customers and growing your business.
+                            We built {{ brand.name }} to eliminate the busywork so you can focus on what matters — serving customers and growing your business.
                         </p>
 
                         <div class="mt-8 space-y-5">
                             <div class="flex gap-4">
-                                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-teal-100 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400">
+                                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
                                     <Zap class="h-5 w-5" />
                                 </div>
                                 <div>
@@ -383,7 +374,7 @@ onMounted(() => {
                                 </div>
                             </div>
                             <div class="flex gap-4">
-                                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-teal-100 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400">
+                                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
                                     <Monitor class="h-5 w-5" />
                                 </div>
                                 <div>
@@ -392,7 +383,7 @@ onMounted(() => {
                                 </div>
                             </div>
                             <div class="flex gap-4">
-                                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-teal-100 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400">
+                                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
                                     <Shield class="h-5 w-5" />
                                 </div>
                                 <div>
@@ -401,7 +392,7 @@ onMounted(() => {
                                 </div>
                             </div>
                             <div class="flex gap-4">
-                                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-teal-100 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400">
+                                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
                                     <Building2 class="h-5 w-5" />
                                 </div>
                                 <div>
@@ -416,32 +407,32 @@ onMounted(() => {
                     <div class="hidden lg:block">
                         <div class="rounded-2xl border border-gray-200 bg-white p-8 shadow-xl dark:border-gray-700 dark:bg-gray-900">
                             <div class="mb-6 text-center">
-                                <div class="text-sm font-semibold text-gray-500 dark:text-gray-400">Your typical day with OmniPOS</div>
+                                <div class="text-sm font-semibold text-gray-500 dark:text-gray-400">Your typical day with {{ brand.name }}</div>
                             </div>
                             <div class="space-y-4">
-                                <div class="flex items-center gap-4 rounded-xl bg-teal-50 p-4 dark:bg-teal-900/20">
-                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-600 text-sm font-bold text-white">1</div>
+                                <div class="flex items-center gap-4 rounded-xl bg-brand-50 p-4 dark:bg-brand-900/20">
+                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">1</div>
                                     <div>
                                         <div class="text-sm font-semibold">Open browser, start shift</div>
                                         <div class="text-xs text-gray-500 dark:text-gray-400">30 seconds</div>
                                     </div>
                                 </div>
-                                <div class="flex items-center gap-4 rounded-xl bg-teal-50 p-4 dark:bg-teal-900/20">
-                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-600 text-sm font-bold text-white">2</div>
+                                <div class="flex items-center gap-4 rounded-xl bg-brand-50 p-4 dark:bg-brand-900/20">
+                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">2</div>
                                     <div>
                                         <div class="text-sm font-semibold">Process sales all day</div>
                                         <div class="text-xs text-gray-500 dark:text-gray-400">Fast checkout, any payment method</div>
                                     </div>
                                 </div>
-                                <div class="flex items-center gap-4 rounded-xl bg-teal-50 p-4 dark:bg-teal-900/20">
-                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-600 text-sm font-bold text-white">3</div>
+                                <div class="flex items-center gap-4 rounded-xl bg-brand-50 p-4 dark:bg-brand-900/20">
+                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">3</div>
                                     <div>
                                         <div class="text-sm font-semibold">Check stock, adjust inventory</div>
                                         <div class="text-xs text-gray-500 dark:text-gray-400">Same app, no switching</div>
                                     </div>
                                 </div>
-                                <div class="flex items-center gap-4 rounded-xl bg-teal-50 p-4 dark:bg-teal-900/20">
-                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-600 text-sm font-bold text-white">4</div>
+                                <div class="flex items-center gap-4 rounded-xl bg-brand-50 p-4 dark:bg-brand-900/20">
+                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">4</div>
                                     <div>
                                         <div class="text-sm font-semibold">End shift, review reports</div>
                                         <div class="text-xs text-gray-500 dark:text-gray-400">Cash reconciliation + daily summary</div>
@@ -457,41 +448,39 @@ onMounted(() => {
         <!-- ==================== CTA ==================== -->
         <section class="py-20">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" data-animate>
-                <div class="rounded-3xl bg-gradient-to-r from-teal-600 to-cyan-600 px-8 py-16 text-center text-white shadow-2xl sm:px-16">
+                <div class="rounded-3xl bg-gradient-to-r from-brand-600 to-brand-alt-600 px-8 py-16 text-center text-white shadow-2xl sm:px-16">
                     <h2 class="text-3xl font-bold sm:text-4xl">Ready to Simplify Your Business?</h2>
-                    <p class="mx-auto mt-4 max-w-2xl text-lg text-teal-100">
-                        Join Filipino business owners who switched to OmniPOS and never looked back.
-                        One app, everything managed, less hassle.
+                    <p class="mx-auto mt-4 max-w-2xl text-lg text-brand-100">
+                        Run your SociaMart store in person and online from one app, with stock kept in step.
                     </p>
 
                     <div class="mt-10 flex flex-wrap justify-center gap-6">
                         <div class="flex items-center gap-2 text-sm font-medium">
                             <Check class="h-5 w-5" />
-                            Free plan forever
+                            Sign in with your SociaMart account
                         </div>
                         <div class="flex items-center gap-2 text-sm font-medium">
                             <Check class="h-5 w-5" />
-                            No credit card required
+                            Plans billed on SociaMart
                         </div>
                         <div class="flex items-center gap-2 text-sm font-medium">
                             <Check class="h-5 w-5" />
-                            Setup in 5 minutes
+                            Guided setup
                         </div>
                         <div class="flex items-center gap-2 text-sm font-medium">
                             <Check class="h-5 w-5" />
-                            Cancel anytime
+                            Online and in-store stock in step
                         </div>
                     </div>
 
                     <div class="mt-10">
-                        <Link
-                            v-if="canRegister"
-                            href="/register"
-                            class="inline-flex items-center gap-2 rounded-lg bg-white px-8 py-4 text-base font-bold text-teal-700 shadow-lg transition hover:bg-teal-50 hover:shadow-xl"
+                        <a
+                            :href="brand.signInUrl"
+                            class="inline-flex items-center gap-2 rounded-lg bg-white px-8 py-4 text-base font-bold text-brand-700 shadow-lg transition hover:bg-brand-50 hover:shadow-xl"
                         >
-                            Get Started for Free
+                            Get started
                             <ArrowRight class="h-5 w-5" />
-                        </Link>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -503,44 +492,41 @@ onMounted(() => {
                 <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
                     <div>
                         <Link href="/" class="flex items-center gap-2">
-                            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-600">
-                                <svg class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                                </svg>
-                            </div>
-                            <span class="font-bold">OmniPOS</span>
+                            <BrandMark class="h-8 w-8 text-base" />
+                            <span class="font-bold">{{ brand.name }}</span>
                         </Link>
                         <p class="mt-4 text-sm text-gray-500 dark:text-gray-400">
-                            The all-in-one point-of-sale system built for Filipino businesses. Simple, affordable, complete.
+                            {{ brand.tagline }}. Simple, affordable, complete.
                         </p>
                     </div>
                     <div>
                         <h4 class="text-sm font-semibold text-gray-900 dark:text-gray-100">Product</h4>
                         <ul class="mt-4 space-y-3">
-                            <li><Link href="/" class="text-sm text-gray-500 hover:text-teal-600 dark:text-gray-400">Home</Link></li>
-                            <li><span class="text-sm font-medium text-teal-600">About</span></li>
+                            <li><Link href="/" class="text-sm text-gray-500 hover:text-brand-600 dark:text-gray-400">Home</Link></li>
+                            <li><span class="text-sm font-medium text-brand-600">About</span></li>
                         </ul>
                     </div>
                     <div>
                         <h4 class="text-sm font-semibold text-gray-900 dark:text-gray-100">Legal</h4>
                         <ul class="mt-4 space-y-3">
-                            <li><Link href="/privacy" class="text-sm text-gray-500 hover:text-teal-600 dark:text-gray-400">Privacy Policy</Link></li>
-                            <li><Link href="/terms" class="text-sm text-gray-500 hover:text-teal-600 dark:text-gray-400">Terms of Use</Link></li>
+                            <li><Link href="/privacy" class="text-sm text-gray-500 hover:text-brand-600 dark:text-gray-400">Privacy Policy</Link></li>
+                            <li><Link href="/terms" class="text-sm text-gray-500 hover:text-brand-600 dark:text-gray-400">Terms of Use</Link></li>
                         </ul>
                     </div>
                     <div>
                         <h4 class="text-sm font-semibold text-gray-900 dark:text-gray-100">Get Started</h4>
                         <ul class="mt-4 space-y-3">
-                            <li v-if="canRegister"><Link href="/register" class="text-sm text-gray-500 hover:text-teal-600 dark:text-gray-400">Create Account</Link></li>
-                            <li><Link href="/login" class="text-sm text-gray-500 hover:text-teal-600 dark:text-gray-400">Sign In</Link></li>
+                            <li><a :href="brand.signInUrl" class="text-sm text-gray-500 hover:text-brand-600 dark:text-gray-400">Create Account</a></li>
+                            <li><Link href="/login" class="text-sm text-gray-500 hover:text-brand-600 dark:text-gray-400">Sign In</Link></li>
                         </ul>
                     </div>
                 </div>
 
                 <div class="mt-12 border-t border-gray-200 pt-8 text-center dark:border-gray-800">
                     <p class="text-sm text-gray-500 dark:text-gray-400">
-                        &copy; {{ new Date().getFullYear() }} OmniPOS. All rights reserved.
+                        &copy; {{ new Date().getFullYear() }} {{ brand.name }}. All rights reserved.
                     </p>
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ brand.footerCredit }}</p>
                 </div>
             </div>
         </footer>

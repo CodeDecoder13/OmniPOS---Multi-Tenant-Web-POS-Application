@@ -1,15 +1,5 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
-import AdminLayout from '@/layouts/AdminLayout.vue';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
-import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Separator } from '@/components/ui/separator';
-import InputError from '@/components/InputError.vue';
 import {
     Plus,
     Trash2,
@@ -21,6 +11,16 @@ import {
     FileText,
     ListChecks,
 } from 'lucide-vue-next';
+import { ref } from 'vue';
+import InputError from '@/components/InputError.vue';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
+import { Switch } from '@/components/ui/switch';
+import AdminLayout from '@/layouts/AdminLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import type { ReleaseNoteItemType } from '@/types/models';
 
@@ -141,7 +141,7 @@ function applyTemplate(key: string) {
 
 // --- Type badge map (same colors as WelcomeBackModal) ---
 const typeBadge: Record<ReleaseNoteItemType, { label: string; class: string }> = {
-    feature: { label: 'NEW', class: 'bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-400' },
+    feature: { label: 'NEW', class: 'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400' },
     fix: { label: 'FIX', class: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' },
     improvement: { label: 'IMP', class: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' },
 };
@@ -347,7 +347,7 @@ function submit() {
                                 <Button type="button" variant="outline" as-child>
                                     <Link href="/admin/release-notes">Cancel</Link>
                                 </Button>
-                                <Button type="submit" :disabled="form.processing" class="bg-teal-600 hover:bg-teal-700">
+                                <Button type="submit" :disabled="form.processing" class="bg-brand-600 hover:bg-brand-700">
                                     Create Release Note
                                 </Button>
                             </div>

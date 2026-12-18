@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import { DollarSign, Hash, ShoppingBag, TrendingUp } from 'lucide-vue-next';
+import { computed } from 'vue';
 import type { ReportSummary } from '@/types';
 
 const props = defineProps<{
@@ -22,11 +22,11 @@ const cards = computed(() => [
         title: 'Total Revenue',
         value: formatCurrency(props.summary.total_revenue),
         icon: DollarSign,
-        gradient: 'from-teal-500 to-emerald-600',
-        shadow: 'shadow-teal-500/20',
-        bg: 'bg-teal-50 dark:bg-teal-950/30',
-        iconBg: 'bg-teal-500/10',
-        iconColor: 'text-teal-600 dark:text-teal-400',
+        gradient: 'from-brand-500 to-emerald-600',
+        shadow: 'shadow-brand-500/20',
+        bg: 'bg-brand-50 dark:bg-brand-950/30',
+        iconBg: 'bg-brand-500/10',
+        iconColor: 'text-brand-600 dark:text-brand-400',
     },
     {
         title: 'Total Orders',

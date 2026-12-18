@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import AdminLayout from '@/layouts/AdminLayout.vue';
+import { computed, ref } from 'vue';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Button } from '@/components/ui/button';
+import AdminLayout from '@/layouts/AdminLayout.vue';
 import type { BreadcrumbItem } from '@/types';
-import { computed, ref } from 'vue';
 
 const props = defineProps<{
     report: {
@@ -84,7 +84,7 @@ const verifiedSeries = computed(() => [props.report.verified_users, props.report
                     <Label class="text-xs">To</Label>
                     <Input v-model="dateTo" type="date" class="w-40" />
                 </div>
-                <Button class="bg-teal-600 hover:bg-teal-700" @click="applyFilters">Apply</Button>
+                <Button class="bg-brand-600 hover:bg-brand-700" @click="applyFilters">Apply</Button>
             </div>
 
             <div class="grid gap-6 lg:grid-cols-3">

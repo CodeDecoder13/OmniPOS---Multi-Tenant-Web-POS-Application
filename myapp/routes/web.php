@@ -5,59 +5,48 @@ use App\Http\Controllers\Auth\VerifyEmailOtpController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Middleware\TrackPageVisit;
 use App\Models\Plan;
-use App\Models\PromoCode;
 use App\Models\User;
 use App\Notifications\LoginAlertNotification;
 use App\Notifications\VerifyEmailOtpNotification;
 use App\Notifications\WelcomeNotification;
 use App\Services\Central\DashboardService;
 use Illuminate\Auth\Notifications\ResetPassword;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Laravel\Fortify\Features;
 
-Route::middleware(TrackPageVisit::class)->group(function () {
-    Route::get('/', function () {
-        $publicStats = app(DashboardService::class)->getPublicStats();
+// The four SociaMart plans, in tier order; limits come from the plans table (see PlanSeeder).
+$sociamartPlans = fn () => Plan::active()
+    ->whereIn('slug', array_values(config('sociamart.plan_map')))
+    ->get(['id', 'name', 'slug', 'price', 'features', 'max_branches', 'max_users', 'max_products'])
+    ->sortBy(fn (Plan $plan) => array_search($plan->slug, array_values(config('sociamart.plan_map'))))
+    ->values();
 
-        return inertia('Welcome', [
-            'canRegister' => Features::enabled(Features::registration()),
-            'plans' => Plan::active()->orderBy('price')->get(['name', 'slug', 'price', 'features', 'max_branches', 'max_users', 'max_products']),
-            'siteStats' => $publicStats,
-        ]);
-    })->name('home');
+Route::middleware(TrackPageVisit::class)->group(function () use ($sociamartPlans) {
+    Route::get('/', fn () => inertia('Welcome', [
+        'plans' => $sociamartPlans(),
+        'siteStats' => app(DashboardService::class)->getPublicStats(),
+    ]))->name('home');
 
-    Route::get('/features', fn () => inertia('Features', [
-        'canRegister' => Features::enabled(Features::registration()),
-    ]))->name('features');
+    Route::get('/features', fn () => inertia('Features'))->name('features');
 
-    Route::get('/how-it-works', fn () => inertia('HowItWorks', [
-        'canRegister' => Features::enabled(Features::registration()),
-    ]))->name('how-it-works');
+    Route::get('/how-it-works', fn () => inertia('HowItWorks'))->name('how-it-works');
 
-    Route::get('/pricing', fn () => inertia('Pricing', [
-        'canRegister' => Features::enabled(Features::registration()),
-        'plans' => Plan::active()->orderBy('price')->get(['id', 'name', 'slug', 'price', 'features', 'max_branches', 'max_users', 'max_products']),
-    ]))->name('pricing');
+    Route::get('/pricing', fn () => inertia('Pricing', ['plans' => $sociamartPlans()]))->name('pricing');
 
-    Route::get('/about', function () {
-        return inertia('About', [
-            'canRegister' => Features::enabled(Features::registration()),
-        ]);
-    })->name('about');
+    Route::get('/about', fn () => inertia('About'))->name('about');
 
-    Route::get('/privacy', function () {
-        return inertia('PrivacyPolicy', [
-            'canRegister' => Features::enabled(Features::registration()),
-        ]);
-    })->name('privacy');
+    Route::get('/privacy', fn () => inertia('PrivacyPolicy'))->name('privacy');
 
-    Route::get('/terms', function () {
-        return inertia('TermsOfUse', [
-            'canRegister' => Features::enabled(Features::registration()),
-        ]);
-    })->name('terms');
+    Route::get('/terms', fn () => inertia('TermsOfUse'))->name('terms');
 });
+
+// Stores are created from SociaMart now, so there is no public sign-up and no plan can be picked here.
+// CreateNewUser/RegisterService stay for internal use (seeders, tests) but no route reaches them.
+// Flag on: go to SociaMart sign-in. Flag off: the login page (never a dead end).
+Route::match(['get', 'post'], '/register', function () {
+    return config('sociamart.enabled')
+        ? redirect()->route('sociamart.redirect')
+        : redirect()->route('login')->with('status', 'Sign-up is not open here. Sign in with your '.config('brand.company').' account or ask your store owner for access.');
+})->name('register');
 
 // 404 unless SOCIAMART_LINK_ENABLED, so with the flag off sign-in behaves exactly as before.
 Route::middleware(['sociamart.enabled', 'throttle:10,1'])->group(function () {
@@ -87,33 +76,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         return inertia('Dashboard');
     })->name('dashboard');
 });
-
-Route::post('/promo-codes/validate', function (Request $request) {
-    $request->validate([
-        'code' => ['required', 'string'],
-        'plan' => ['required', 'string'],
-    ]);
-
-    $promo = PromoCode::where('code', strtoupper($request->code))->first();
-
-    if (! $promo || ! $promo->isValidForPlan($request->plan)) {
-        return response()->json([
-            'valid' => false,
-            'message' => 'Invalid or expired promo code.',
-        ], 422);
-    }
-
-    $message = $promo->discount_type->value === 'percentage'
-        ? "{$promo->discount_value}% discount applied!"
-        : '₱'.number_format($promo->discount_value, 2).' discount applied!';
-
-    return response()->json([
-        'valid' => true,
-        'message' => $message,
-        'discount_type' => $promo->discount_type->value,
-        'discount_value' => $promo->discount_value,
-    ]);
-})->middleware('throttle:10,1');
 
 // Mail preview routes (local only)
 if (app()->isLocal()) {

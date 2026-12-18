@@ -160,7 +160,7 @@ function confirmUndo() {
                             <td class="px-4 py-3 text-right font-semibold tabular-nums">{{ formatCurrency(r.due) }}</td>
                             <td class="px-4 py-3 text-right">
                                 <template v-if="r.payout_id">
-                                    <span class="inline-flex items-center gap-1 text-xs font-medium text-teal-700 dark:text-teal-400">
+                                    <span class="inline-flex items-center gap-1 text-xs font-medium text-brand-700 dark:text-brand-400">
                                         <Check class="size-3.5" /> Paid {{ formatCurrency(r.paid_amount ?? 0) }}
                                     </span>
                                     <Button v-if="can('staff.manage')" variant="link" size="sm" class="h-auto px-2 text-xs" @click="undoing = r">Undo</Button>
