@@ -95,8 +95,8 @@ class SociaMartApiClient
         $max = $discount['max_amount'] ?? null;
         $valid = ($data['status'] ?? null) === 'redeemed' && ($data['redemption_id'] ?? null) === $redemptionId
             && in_array($type, ['amount', 'percent'], true)
-            && is_numeric($value) && $value > 0 && ($type === 'amount' || $value <= 100)
-            && ($max === null || (is_numeric($max) && $max > 0));
+            && is_numeric($value) && $value > 0 && $value < 1e8 && ($type === 'amount' || $value <= 100)
+            && ($max === null || (is_numeric($max) && $max > 0 && $max < 1e8)); // < 1e8: fits the decimal(10,2) columns (also stops INF)
         if (! $valid) {
             throw new SociaMartApiException('SociaMart returned an unusable coupon answer.', 200);
         }

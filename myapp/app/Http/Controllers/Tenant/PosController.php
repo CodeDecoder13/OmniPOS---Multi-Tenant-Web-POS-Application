@@ -14,6 +14,7 @@ use App\Models\Tenant\Order;
 use App\Models\Tenant\Product;
 use App\Models\Tenant\StaffMember;
 use App\Models\TenantUser;
+use App\Services\SociaMart\RedeemSociaMartCoupon;
 use App\Services\Tenant\CustomerService;
 use App\Services\Tenant\HeldOrderService;
 use App\Services\Tenant\PosService;
@@ -22,6 +23,7 @@ use App\Services\Tenant\ShiftService;
 use App\Services\Tenant\TableService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -40,6 +42,8 @@ class PosController extends Controller
         $branchId = $tenantUser->branch_id ?? null;
 
         $branch = $branchId ? Branch::forTenant($tenant)->find($branchId) : null;
+        // Made before any coupon request, so two first redeem requests at once share one id (see RedeemSociaMartCoupon).
+        $request->session()->put('pos_coupon_attempt', $request->session()->get('pos_coupon_attempt') ?? (string) Str::uuid());
 
         return Inertia::render('tenant/pos/Index', [
             'categories' => Category::forTenant($tenant)
@@ -49,7 +53,7 @@ class PosController extends Controller
                 ->get(['id', 'name']),
             'tables' => app(TableService::class)->getAvailableForBranch($tenant, $branchId),
             'presetDiscounts' => $this->promotionService->getPresetDiscounts($tenant),
-            'sharedCouponsEnabled' => \App\Services\SociaMart\RedeemSociaMartCoupon::enabled($tenant),
+            'sharedCouponsEnabled' => RedeemSociaMartCoupon::enabled($tenant),
             'branchSettings' => $branch?->getSettings(),
             // Who can be picked on a sale line (only when this branch tracks staff).
             'staff' => $branch?->getSetting('staff_tracking')

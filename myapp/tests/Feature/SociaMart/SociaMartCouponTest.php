@@ -178,14 +178,54 @@ class SociaMartCouponTest extends SociaMartApiTestCase
         $this->assertSame(1, $this->redemptionCalls());
         $this->assertSame(1, SociamartCouponRedemption::count());
 
-        // A different code in the same sale is refused without a second redemption.
-        $this->redeem('OTHER')->assertStatus(422);
-        $this->assertSame(1, $this->redemptionCalls());
+        // A different code (the first was dropped from the cart) gets its own redemption; the sale still takes only one id.
+        $other = $this->redeem('OTHER')->assertOk()->json('coupon.redemption_id');
+        $this->assertNotSame($a, $other);
+        $this->assertSame(2, $this->redemptionCalls());
 
         // The checkout uses it once; a second checkout with the same id is refused.
         $this->sell(['coupon_redemption_id' => $a]);
         $this->expectExceptionMessage('no longer available');
         $this->sell(['coupon_redemption_id' => $a]);
+    }
+
+    public function test_a_retry_after_a_5xx_sends_the_same_redemption_id_first_sale_and_next_sale(): void
+    {
+        config(['sociamart.api_retries' => 0]);
+        Http::swap(new Factory);
+        Http::preventStrayRequests();
+        $statuses = [503, 200, 503, 200];
+        Http::fake([
+            'sm.test/oauth/token' => $this->token(),
+            'sm.test/api/pos/v1/sellers/a/coupons/redeem' => function ($request) use (&$statuses) {
+                $status = array_shift($statuses);
+                $body = json_decode($request->body(), true);
+
+                return $status !== 200 ? Http::response('', $status) : Http::response(['store_slug' => 'a', 'redemption_id' => $body['redemption_id'],
+                    'status' => 'redeemed', 'discount' => ['type' => 'amount', 'value' => 50, 'max_amount' => null], 'label' => '']);
+            },
+        ]);
+
+        $this->redeem()->assertStatus(503); // SociaMart may have redeemed before failing
+        $a = $this->redeem()->assertOk()->json('coupon.redemption_id');
+        $this->sell(['coupon_redemption_id' => $a]);
+        $this->redeem()->assertStatus(503);
+        $this->redeem()->assertOk();
+
+        $keys = array_map(fn ($r) => $r->header('Idempotency-Key')[0], $this->apiRequests('/coupons/redeem'));
+        $this->assertSame($keys[0], $keys[1]);
+        $this->assertSame($keys[2], $keys[3]);
+        $this->assertNotSame($keys[0], $keys[2]);
+    }
+
+    public function test_an_answer_too_large_for_the_columns_grants_nothing(): void
+    {
+        foreach ([['discount' => ['type' => 'amount', 'value' => 1e12]], ['discount' => ['type' => 'amount', 'value' => 50, 'max_amount' => 1e12]]] as $bad) {
+            $this->fakeRedeem($bad);
+            $this->actingAs($this->owner)->flushSession();
+            $this->redeem()->assertStatus(503);
+        }
+        $this->assertSame(0, SociamartCouponRedemption::count());
     }
 
     public function test_the_next_sale_gets_a_new_redemption(): void

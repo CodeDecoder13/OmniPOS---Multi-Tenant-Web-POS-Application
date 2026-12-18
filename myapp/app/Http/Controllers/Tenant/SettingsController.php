@@ -6,6 +6,7 @@ use App\Enums\BusinessType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Tenant\ChangeBusinessTypeRequest;
 use App\Http\Requests\Tenant\SettingsRequest;
+use App\Models\Tenant;
 use App\Models\Tenant\Branch;
 use App\Services\SociaMart\LinkSociaMartStore;
 use App\Services\SociaMart\SociaMartHealth;
@@ -32,7 +33,7 @@ class SettingsController extends Controller
     }
 
     /** Link state and last-success times for the SociaMart card; null when the store is not linked or the link is switched off. */
-    private function sociamart(\App\Models\Tenant $tenant): ?array
+    private function sociamart(Tenant $tenant): ?array
     {
         $link = config('sociamart.enabled') ? $tenant->sociamartLink : null;
         if (! $link) {

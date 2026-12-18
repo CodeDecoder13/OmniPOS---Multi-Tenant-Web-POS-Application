@@ -49,12 +49,17 @@ class RedeemSociaMartCoupon
         if (! preg_match('/^[A-Za-z0-9_-]{1,64}$/', $code)) {
             throw new CouponException(self::REASONS['invalid_code']);
         }
-        $hash = hash('sha256', $tenant->id.'|'.strtoupper($code));
+        $hash = hash_hmac('sha256', $tenant->id.'|'.strtoupper($code), (string) config('app.key')); // keyed: short codes cannot be brute-forced from the hash
 
+        // A sold cart, or one whose other code was dropped, moves to the next id. The next id is derived (not random), so a retry
+        // after a timeout or 5xx, or a concurrent double submit, sends SociaMart the same idempotency key.
         $attemptId = $attemptId && Str::isUuid($attemptId) ? $attemptId : (string) Str::uuid();
-        $used = SociamartCouponRedemption::where('tenant_id', $tenant->id)->where('attempt_id', $attemptId)->whereNotNull('order_id')->exists();
-        if ($used) {
-            $attemptId = (string) Str::uuid(); // that cart was sold: this is a new sale
+        for ($i = 0; ($row = SociamartCouponRedemption::where('tenant_id', $tenant->id)->where('attempt_id', $attemptId)->first())
+            && ($row->order_id || ! hash_equals($row->code_hash, $hash)); $i++) {
+            if ($i >= 20) {
+                throw new CouponException('Shared coupons are busy. Try again in a moment.', unavailable: true);
+            }
+            $attemptId = Uuid::uuid5(Uuid::NAMESPACE_URL, "sociamart-attempt:{$attemptId}:{$hash}")->toString();
         }
 
         try {
@@ -66,8 +71,8 @@ class RedeemSociaMartCoupon
 
         try {
             if ($row = SociamartCouponRedemption::where('tenant_id', $tenant->id)->where('attempt_id', $attemptId)->first()) {
-                if (! hash_equals($row->code_hash, $hash)) {
-                    throw new CouponException('One shared coupon per sale. Start a new sale to use a different code.');
+                if ($row->order_id || ! hash_equals($row->code_hash, $hash)) { // changed by a concurrent request since the check above
+                    throw new CouponException('Shared coupons are busy. Try again in a moment.', unavailable: true);
                 }
 
                 return $row;
