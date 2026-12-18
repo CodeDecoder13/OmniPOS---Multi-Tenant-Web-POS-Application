@@ -228,7 +228,7 @@ class PosService
             if ($promotionId) {
                 $promotion = Promotion::forTenant($tenant)->where('id', $promotionId)->lockForUpdate()->first();
                 if ($promotion && $promotion->isValid($afterDiscount)) {
-                    if ($promotion->type->value === 'percentage') {
+                    if ($promotion->type->isPercentage()) {
                         $promotionDiscount = round($afterDiscount * (floatval($promotion->value) / 100), 2);
                     } else {
                         $promotionDiscount = floatval($promotion->value);

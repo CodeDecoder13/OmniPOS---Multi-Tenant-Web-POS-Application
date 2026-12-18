@@ -82,7 +82,7 @@ class PromotionService
 
         // Calculate discount
         $discount = 0;
-        if ($promotion->type->value === 'percentage') {
+        if ($promotion->type->isPercentage()) {
             $discount = round($subtotal * (floatval($promotion->value) / 100), 2);
         } else {
             $discount = floatval($promotion->value);
