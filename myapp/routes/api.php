@@ -13,7 +13,7 @@ Route::post('sociamart/plan-sync', SociaMartPlanSyncController::class)
 
 // Stock service for SociaMart (static service token). Isolation is by store slug: every call is confined to that store's link.
 Route::prefix('v1/stores/{slug}/stock')
-    ->middleware(['throttle:120,1', 'sociamart.enabled', 'sociamart.token'])
+    ->middleware(['throttle:sociamart-stock', 'sociamart.enabled', 'sociamart.token'])
     ->group(function () {
         Route::get('/', [SociaMartStockController::class, 'index'])->name('api.stock.index');
         Route::post('deductions', [SociaMartStockController::class, 'deduct'])->name('api.stock.deduct');

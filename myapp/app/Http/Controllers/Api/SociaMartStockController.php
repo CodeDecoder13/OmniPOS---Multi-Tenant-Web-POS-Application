@@ -42,7 +42,8 @@ class SociaMartStockController extends Controller
         [$tenant] = $this->stock->resolve($slug);
         $data = $request->validate([
             'order_number' => ['required', 'string', 'max:100'],
-            'restock_id' => ['nullable', 'string', 'max:100'],
+            // "cancel" is the key of a plain full cancel; a partial return under it would block that cancel with 409.
+            'restock_id' => ['nullable', 'required_with:items', 'string', 'max:100', 'not_in:cancel'],
             ...$this->itemRules(false),
         ]);
 
@@ -66,7 +67,7 @@ class SociaMartStockController extends Controller
     {
         $lines = [];
         foreach ($items as $i) {
-            $lines[$i['variant_id']] = ($lines[$i['variant_id']] ?? 0) + $i['quantity'];
+            $lines[$i['variant_id']] = ($lines[$i['variant_id']] ?? 0) + (int) $i['quantity']; // integer:strict lets 3.0 through
         }
 
         return $lines;

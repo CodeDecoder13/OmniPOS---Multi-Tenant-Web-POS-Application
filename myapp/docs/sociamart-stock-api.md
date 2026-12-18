@@ -14,7 +14,7 @@ Base: `/api/v1/stores/{slug}/stock`. Server-to-server only.
 ## POST /stock/deductions
 Body `{"order_number": "ORD-1", "items": [{"variant_id": "v1", "quantity": 3}]}`.
 
-- `order_number` (max 100 chars) is the idempotency key, unique per store.
+- `order_number` (max 100 chars) is the idempotency key, unique per store. It is case-sensitive; surrounding spaces are trimmed.
 - First call: 201 `{order_number, items, replayed: false}`. All lines deduct in one transaction, rows locked in product id order.
 - Same order number and same body (line order ignored): 200 with the first result, `replayed: true`, nothing deducted.
 - Same order number, different body: 409.
@@ -24,7 +24,7 @@ Body `{"order_number": "ORD-1", "items": [{"variant_id": "v1", "quantity": 3}]}`
 Body `{"order_number": "ORD-1", "restock_id"?: "r1", "items"?: [...]}` for cancelled or returned orders.
 
 - No `items`: restores everything still outstanding (deducted minus already restocked). Without `restock_id` the key is `cancel`, so a second cancel is a replay (200, `replayed: true`, nothing restored).
-- With `items`: partial return, each line limited to deducted minus already restocked, otherwise 422. Send a unique `restock_id` per return; retrying the same `restock_id` and body is a replay, a different body is 409.
+- With `items`: partial return, each line limited to deducted minus already restocked, otherwise 422. `restock_id` is required (and may not be `cancel`); send a unique one per return; retrying the same `restock_id` and body is a replay, a different body is 409.
 - Order never deducted (or its deduction failed): 404. Nothing left to restock: 422.
 - Stock goes back to the branch the deduction took it from.
 

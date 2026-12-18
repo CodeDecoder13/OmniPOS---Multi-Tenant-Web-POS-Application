@@ -242,6 +242,9 @@ class SociaMartStockApiTest extends TestCase
         $this->restock('a', ['order_number' => 'ORD-1', 'restock_id' => 'r1', 'items' => [$this->line('v1', 3)]])->assertStatus(409);
         $this->assertSame(7, $this->on($p, $online));
 
+        // a partial return needs its own restock_id, so it can never take the plain cancel's key
+        $this->restock('a', ['order_number' => 'ORD-1', 'items' => [$this->line('v1', 1)]])->assertStatus(422);
+        $this->restock('a', ['order_number' => 'ORD-1', 'restock_id' => 'cancel', 'items' => [$this->line('v1', 1)]])->assertStatus(422);
         $this->restock('a', ['order_number' => 'ORD-1', 'restock_id' => 'r2', 'items' => [$this->line('v1', 4)]])->assertStatus(422);
         $this->restock('a', ['order_number' => 'ORD-1', 'restock_id' => 'r2', 'items' => [$this->line('other', 1)]])->assertStatus(422);
         $this->assertSame(7, $this->on($p, $online));
