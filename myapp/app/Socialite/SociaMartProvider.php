@@ -10,7 +10,7 @@ use Laravel\Socialite\Two\User;
 /**
  * Authorization code + PKCE against SociaMart, with a plain user-info endpoint (not OIDC).
  * HTTP goes through the Http facade so tests can fake it.
- * Assumed user-info JSON: { id, email, email_verified, name, pos_role }.
+ * Assumed user-info JSON: { id, email, email_verified, name, pos_role } plus optional { seller_id, store_name }.
  */
 class SociaMartProvider extends AbstractProvider implements ProviderInterface
 {
@@ -53,6 +53,9 @@ class SociaMartProvider extends AbstractProvider implements ProviderInterface
             'id' => isset($user['id']) ? (string) $user['id'] : null,
             'name' => $user['name'] ?? null,
             'email' => isset($user['email']) ? strtolower(trim($user['email'])) : null,
+            'pos_role' => isset($user['pos_role']) ? strtolower(trim((string) $user['pos_role'])) : null,
+            'seller_id' => isset($user['seller_id']) ? (string) $user['seller_id'] : null,
+            'store_name' => isset($user['store_name']) ? trim((string) $user['store_name']) : null,
         ]);
     }
 }

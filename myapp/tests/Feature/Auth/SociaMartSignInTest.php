@@ -2,10 +2,19 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\Plan;
 use App\Models\Role;
+use App\Models\SociamartLink;
 use App\Models\Tenant;
+use App\Models\Tenant\Category;
+use App\Models\Tenant\Promotion;
+use App\Models\TenantSubscription;
+use App\Models\TenantUser;
 use App\Models\User;
+use App\Services\Central\ProvisionSociaMartStore;
+use App\Services\Tenant\PromotionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Http;
 use Laravel\Socialite\Facades\Socialite;
 use Tests\TestCase;
@@ -19,6 +28,7 @@ class SociaMartSignInTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Plan::create(['name' => 'Free', 'slug' => 'free', 'price' => 0, 'features' => [], 'max_branches' => 1, 'max_users' => 3, 'max_products' => 100]);
         config([
             'sociamart.enabled' => true, 'sociamart.base_url' => 'https://sm.test',
             'sociamart.client_id' => 'cid', 'sociamart.client_secret' => 'sec',
@@ -28,6 +38,7 @@ class SociaMartSignInTest extends TestCase
 
     private function fakeSociaMart(array $info): void
     {
+        Http::swap(new Factory); // a second fake in one test would never win over the first
         Http::fake([
             'sm.test/oauth/token' => Http::response(['access_token' => 'tok', 'token_type' => 'Bearer']),
             'sm.test/api/oauth/userinfo' => Http::response($info + ['id' => 'sm-1', 'name' => 'Ana', 'email' => 'ana@example.com', 'email_verified' => true, 'pos_role' => 'manager']),
@@ -62,7 +73,7 @@ class SociaMartSignInTest extends TestCase
 
     public function test_callback_creates_a_verified_user_and_signs_in(): void
     {
-        $this->smCallback()->assertRedirect('/dashboard');
+        $this->smCallback(['pos_role' => 'main'])->assertRedirectContains('/setup');
 
         $user = User::where('sociamart_user_id', 'sm-1')->firstOrFail();
         $this->assertSame('ana@example.com', $user->email);
@@ -76,7 +87,7 @@ class SociaMartSignInTest extends TestCase
     {
         $user = User::factory()->create(['email' => 'old@example.com', 'sociamart_user_id' => 'sm-1']);
 
-        $this->smCallback()->assertRedirect('/dashboard');
+        $this->smCallback(['pos_role' => 'main'])->assertRedirectContains('/setup');
 
         $this->assertAuthenticatedAs($user);
         $this->assertSame(1, User::count());
@@ -207,7 +218,7 @@ class SociaMartSignInTest extends TestCase
     {
         $user = User::factory()->unverified()->create(['email' => 'ana@example.com', 'remember_token' => 'pre-hijack']);
 
-        $this->smCallback()->assertRedirect('/dashboard');
+        $this->smCallback(['pos_role' => 'main'])->assertRedirectContains('/setup');
 
         $fresh = $user->fresh();
         $this->assertNull($fresh->password);
@@ -224,5 +235,175 @@ class SociaMartSignInTest extends TestCase
 
         $this->assertGuest();
         $this->assertSame('sm-other', $victim->fresh()->sociamart_user_id);
+    }
+
+    // --- Step 4: store provisioning ---
+
+    private function mainCallback(array $info = [])
+    {
+        return $this->smCallback($info + ['pos_role' => 'main', 'store_name' => 'Ana Bakery']);
+    }
+
+    public function test_new_main_account_gets_a_working_store_and_lands_on_setup(): void
+    {
+        $this->mainCallback()->assertRedirect('/ana-bakery/setup');
+
+        $user = User::where('sociamart_user_id', 'sm-1')->firstOrFail();
+        $tenant = Tenant::where('slug', 'ana-bakery')->firstOrFail();
+        $this->assertAuthenticatedAs($user);
+        $this->assertSame('user:sm-1', $tenant->sociamart_seller_id);
+        $this->assertSame($user->id, $tenant->owner_id);
+        $this->assertSame(4, Role::where('tenant_id', $tenant->id)->where('is_system', true)->count());
+        $this->assertSame('owner', TenantUser::where('user_id', $user->id)->first()->role->slug);
+        $this->assertSame('free', $tenant->subscription->plan->slug);
+        $this->assertSame(3, Promotion::where('tenant_id', $tenant->id)->count());
+        $this->assertTrue(Category::where('tenant_id', $tenant->id)->exists());
+        $this->assertSame($tenant->id, SociamartLink::where('sociamart_seller_id', 'user:sm-1')->value('tenant_id'));
+
+        $this->get('/ana-bakery/setup')->assertOk();
+    }
+
+    public function test_seller_id_from_sociamart_is_used_when_given(): void
+    {
+        $this->mainCallback(['seller_id' => 'seller-9']);
+
+        $this->assertSame('seller-9', Tenant::firstOrFail()->sociamart_seller_id);
+    }
+
+    public function test_reserved_and_clashing_store_names_get_safe_slugs(): void
+    {
+        foreach (['Admin', 'Setup', 'API'] as $i => $name) {
+            $this->provision($name, "r-$i");
+        }
+        $this->assertEqualsCanonicalizing(['admin-business', 'setup-business', 'api-business'], Tenant::pluck('slug')->all());
+
+        $this->provision('Cafe', 'c-1');
+        $this->provision('Cafe', 'c-2');
+        $this->provision('Cafe', 'c-3');
+        $this->assertEqualsCanonicalizing(['cafe', 'cafe-1', 'cafe-2'], Tenant::whereIn('sociamart_seller_id', ['c-1', 'c-2', 'c-3'])->pluck('slug')->all());
+    }
+
+    private function provision(string $name, string $seller): Tenant
+    {
+        return app(ProvisionSociaMartStore::class)->handle(User::factory()->create(), $seller, $name);
+    }
+
+    public function test_second_sign_in_never_creates_a_second_store(): void
+    {
+        $this->mainCallback()->assertRedirect('/ana-bakery/setup');
+        auth()->logout();
+        $this->flushSession();
+        $this->app['auth']->forgetGuards();
+        $this->mainCallback(['store_name' => 'Renamed'])->assertRedirect('/dashboard');
+
+        $this->assertSame(1, Tenant::count());
+        $this->assertSame(1, SociamartLink::count());
+        $this->assertSame('ana-bakery', Tenant::first()->slug);
+    }
+
+    public function test_provisioning_the_same_seller_twice_returns_the_same_store(): void
+    {
+        $user = User::factory()->create();
+        $service = app(ProvisionSociaMartStore::class);
+
+        $a = $service->handle($user, 'sm-1', 'One');
+        $b = $service->handle($user, 'sm-1', 'Two');
+
+        $this->assertSame($a->id, $b->id);
+        $this->assertSame(1, Tenant::count());
+    }
+
+    public function test_cashier_and_manager_without_a_store_cannot_create_one(): void
+    {
+        foreach (['cashier', 'manager', null] as $role) {
+            $this->smCallback(['pos_role' => $role])->assertRedirect('/login')->assertSessionHas('sociamart_error');
+            $this->assertGuest();
+        }
+
+        $this->assertSame(0, Tenant::count());
+        $this->assertSame(0, SociamartLink::count());
+    }
+
+    public function test_staff_with_a_store_membership_signs_in_normally(): void
+    {
+        $owner = User::factory()->create();
+        $tenant = $this->provisionFor($owner, 'owner-seller');
+        $staff = User::factory()->create(['sociamart_user_id' => 'sm-1']);
+        $role = Role::where('tenant_id', $tenant->id)->where('slug', 'cashier')->firstOrFail();
+        $staff->tenants()->attach($tenant->id, ['role_id' => $role->id]);
+
+        $this->smCallback(['pos_role' => 'cashier'])->assertRedirect('/dashboard');
+
+        $this->assertAuthenticatedAs($staff);
+        $this->assertSame(1, Tenant::count());
+    }
+
+    private function provisionFor(User $user, string $seller): Tenant
+    {
+        return app(ProvisionSociaMartStore::class)->handle($user, $seller, 'Store '.$seller);
+    }
+
+    public function test_failed_provisioning_rolls_everything_back(): void
+    {
+        $this->mock(PromotionService::class, fn ($m) => $m->shouldReceive('seedPresetDiscounts')->andThrow(new \RuntimeException('boom')));
+
+        try {
+            app(ProvisionSociaMartStore::class)->handle(User::factory()->create(), 'sm-1', 'Doomed');
+            $this->fail('expected failure');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('boom', $e->getMessage());
+        }
+
+        foreach ([Tenant::class, Role::class, TenantUser::class, TenantSubscription::class, SociamartLink::class, Category::class] as $model) {
+            $this->assertSame(0, $model::count(), $model);
+        }
+    }
+
+    public function test_another_sellers_sign_in_never_touches_an_existing_store(): void
+    {
+        $this->mainCallback(['store_name' => 'Shop A'])->assertRedirect('/shop-a/setup');
+        $a = Tenant::where('slug', 'shop-a')->firstOrFail();
+        $before = [Role::where('tenant_id', $a->id)->count(), Category::where('tenant_id', $a->id)->count(), $a->fresh()->toArray(), TenantUser::where('tenant_id', $a->id)->count()];
+        auth()->logout();
+        $this->flushSession();
+        $this->app['auth']->forgetGuards();
+
+        $this->mainCallback(['id' => 'sm-2', 'email' => 'bo@example.com', 'name' => 'Bo', 'store_name' => 'Shop A'])->assertRedirect('/shop-a-1/setup');
+
+        $b = Tenant::where('sociamart_seller_id', 'user:sm-2')->firstOrFail();
+        $this->assertNotSame($a->id, $b->id);
+        $this->assertSame(User::where('sociamart_user_id', 'sm-2')->value('id'), $b->owner_id);
+        $this->assertSame($before, [Role::where('tenant_id', $a->id)->count(), Category::where('tenant_id', $a->id)->count(), $a->fresh()->toArray(), TenantUser::where('tenant_id', $a->id)->count()]);
+        $this->assertFalse(User::where('sociamart_user_id', 'sm-2')->first()->tenants->contains($a));
+        $this->assertSame(['user:sm-1'], SociamartLink::where('tenant_id', $a->id)->pluck('sociamart_seller_id')->all());
+    }
+
+    public function test_a_different_account_for_an_existing_seller_does_not_get_that_store(): void
+    {
+        $this->mainCallback(['seller_id' => 'seller-1'])->assertRedirect('/ana-bakery/setup');
+        auth()->logout();
+        $this->flushSession();
+        $this->app['auth']->forgetGuards();
+
+        $this->mainCallback(['id' => 'sm-2', 'email' => 'bo@example.com', 'seller_id' => 'seller-1'])->assertRedirect('/login')->assertSessionHas('sociamart_error');
+
+        $this->assertGuest();
+        $this->assertSame(1, TenantUser::count());
+    }
+
+    public function test_very_long_store_name_still_provisions(): void
+    {
+        $this->mainCallback(['store_name' => str_repeat('Long Store Name ', 30)])->assertRedirectContains('/setup');
+
+        $tenant = Tenant::firstOrFail();
+        $this->assertLessThanOrEqual(255, strlen($tenant->name));
+        $this->assertLessThanOrEqual(200, strlen($tenant->slug));
+    }
+
+    public function test_new_store_goes_to_setup_even_with_an_intended_url(): void
+    {
+        $this->withSession(['url.intended' => 'http://localhost/settings/profile']);
+
+        $this->mainCallback()->assertRedirect('/ana-bakery/setup');
     }
 }
