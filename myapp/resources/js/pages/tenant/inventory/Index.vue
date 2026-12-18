@@ -196,6 +196,8 @@ function typeLabel(type: string): string {
         damage: 'Damage',
         correction: 'Correction',
         initial: 'Initial',
+        sociamart_order: 'Online order',
+        sociamart_cancel: 'Online order cancelled',
     };
     return labels[type] ?? type;
 }

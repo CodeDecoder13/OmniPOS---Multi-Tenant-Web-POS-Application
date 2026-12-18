@@ -10,9 +10,12 @@ use App\Listeners\LogOrderActivity;
 use App\Listeners\SendAutoReceiptEmail;
 use App\Socialite\SociaMartProvider;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Socialite\Facades\Socialite;
@@ -32,6 +35,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // One budget per store so a busy seller cannot starve the others sharing SociaMart's server IP.
+        RateLimiter::for('sociamart-stock', fn (Request $request) => Limit::perMinute(300)->by((string) $request->route('slug')));
+
         $this->configureDefaults();
         $this->registerEvents();
 

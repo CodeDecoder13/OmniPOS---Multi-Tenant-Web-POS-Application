@@ -21,6 +21,8 @@ class InventoryAdjustmentRequest extends FormRequest
                 Rule::enum(AdjustmentType::class)->except([
                     AdjustmentType::Sale,
                     AdjustmentType::Return,
+                    AdjustmentType::SociamartOrder,
+                    AdjustmentType::SociamartCancel,
                 ]),
             ],
             'quantity_change' => ['nullable', 'integer'],
