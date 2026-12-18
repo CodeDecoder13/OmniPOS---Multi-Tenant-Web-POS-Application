@@ -13,6 +13,8 @@ enum AdjustmentType: string
     case TransferOut = 'transfer_out';
     case TransferIn = 'transfer_in';
     case Refund = 'refund';
+    case SociamartOrder = 'sociamart_order';
+    case SociamartCancel = 'sociamart_cancel';
 
     public function label(): string
     {
@@ -26,6 +28,8 @@ enum AdjustmentType: string
             self::TransferOut => 'Transfer Out',
             self::TransferIn => 'Transfer In',
             self::Refund => 'Refund',
+            self::SociamartOrder => 'Online order',
+            self::SociamartCancel => 'Online order cancelled',
         };
     }
 }

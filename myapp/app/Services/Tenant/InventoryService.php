@@ -217,6 +217,64 @@ class InventoryService
         }
     }
 
+    /**
+     * Move stock at one branch for several products (caller supplies the transaction).
+     * Rows are locked in product id order so concurrent callers cannot deadlock. A negative $sign deducts and
+     * fails with "Insufficient stock" before anything is written; a positive one restores (creating the row if missing).
+     *
+     * @param  array<int,int>  $qtyByProduct  product_id => positive quantity
+     */
+    public function moveStock(Tenant $tenant, int $branchId, array $qtyByProduct, int $sign, AdjustmentType $type, string $reason, string $referenceType, int $referenceId): void
+    {
+        ksort($qtyByProduct);
+        $rows = [];
+
+        foreach ($qtyByProduct as $productId => $quantity) {
+            if ($sign > 0) {
+                Inventory::insertOrIgnore([
+                    'tenant_id' => $tenant->id, 'product_id' => $productId, 'branch_id' => $branchId,
+                    'quantity_on_hand' => 0, 'low_stock_threshold' => 0, 'created_at' => now(), 'updated_at' => now(),
+                ]);
+            }
+
+            $inventory = Inventory::where('tenant_id', $tenant->id)->where('product_id', $productId)
+                ->where('branch_id', $branchId)->lockForUpdate()->first();
+
+            if ($sign < 0 && (! $inventory || $inventory->quantity_on_hand < $quantity)) {
+                $name = Product::whereKey($productId)->value('name');
+                throw ValidationException::withMessages([
+                    'items' => "Insufficient stock for {$name}. Available: ".($inventory->quantity_on_hand ?? 0).", requested: {$quantity}.",
+                ]);
+            }
+
+            $rows[] = [$inventory, $quantity];
+        }
+
+        foreach ($rows as [$inventory, $quantity]) {
+            $before = $inventory->quantity_on_hand;
+            $after = $before + $sign * $quantity;
+            $inventory->update(['quantity_on_hand' => $after]);
+
+            InventoryAdjustment::create([
+                'tenant_id' => $tenant->id,
+                'inventory_id' => $inventory->id,
+                'type' => $type,
+                'quantity_before' => $before,
+                'quantity_after' => $after,
+                'quantity_change' => $sign * $quantity,
+                'reason' => $reason,
+                'reference_type' => $referenceType,
+                'reference_id' => $referenceId,
+            ]);
+
+            $crossed = ($inventory->low_stock_threshold > 0 && $before > $inventory->low_stock_threshold && $after <= $inventory->low_stock_threshold)
+                || ($inventory->reorder_point && $before > $inventory->reorder_point && $after <= $inventory->reorder_point);
+            if ($crossed) {
+                DB::afterCommit(fn () => LowStockReached::dispatch($inventory, $tenant));
+            }
+        }
+    }
+
     public function getHistory(Inventory $inventory, int $perPage = 15): LengthAwarePaginator
     {
         return $inventory->adjustments()

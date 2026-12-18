@@ -14,6 +14,9 @@ return [
 
     // Shared HMAC secret for the signed plan-sync call from SociaMart; empty means the endpoint refuses everything.
     'webhook_secret' => env('SOCIAMART_WEBHOOK_SECRET'),
+    // Static bearer token SociaMart sends on /api/v1 stock calls; empty means those endpoints answer 503.
+    'service_token' => env('SOCIAMART_SERVICE_TOKEN'),
+
     'webhook_window' => (int) env('SOCIAMART_WEBHOOK_WINDOW', 300), // seconds a signed call stays valid
 
     // A SociaMart sign-in lasts at most this long, however active; then the user signs in again and the role is re-checked.

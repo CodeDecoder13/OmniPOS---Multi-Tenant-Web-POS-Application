@@ -10,6 +10,7 @@ use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\IdentifyTenant;
 use App\Http\Middleware\ThrottleRegistration;
+use App\Http\Middleware\VerifySociaMartServiceToken;
 use App\Http\Middleware\VerifySociaMartSignature;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -45,6 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => EnsureUserIsAdmin::class,
             'sociamart.enabled' => EnsureSociaMartEnabled::class,
             'sociamart.signature' => VerifySociaMartSignature::class,
+            'sociamart.token' => VerifySociaMartServiceToken::class,
             'tenant' => IdentifyTenant::class,
             'can-do' => CheckPermission::class,
             'branch-feature' => CheckBranchFeature::class,

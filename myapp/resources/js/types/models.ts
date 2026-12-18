@@ -238,7 +238,7 @@ export interface Product {
 
 // Inventory Module Types
 
-export type AdjustmentType = 'purchase' | 'sale' | 'return' | 'damage' | 'correction' | 'initial' | 'transfer_out' | 'transfer_in' | 'refund';
+export type AdjustmentType = 'purchase' | 'sale' | 'return' | 'damage' | 'correction' | 'initial' | 'transfer_out' | 'transfer_in' | 'refund' | 'sociamart_order' | 'sociamart_cancel';
 
 export interface Inventory {
     id: number;
