@@ -365,8 +365,8 @@ Route::prefix('{tenant}')
             Route::put('settings/business-type', [SettingsController::class, 'changeBusinessType'])->name('tenant.settings.business-type');
         });
 
-        // Receipt Customization (legacy free and pro keep it; of the SociaMart plans only Enterprise has it)
-        Route::middleware(['can-do:settings.manage', 'check-plan:free,pro,enterprise'])->group(function () {
+        // Receipt Customization: Enterprise only (the controller and the page already required it before step 5)
+        Route::middleware(['can-do:settings.manage', 'check-plan:enterprise'])->group(function () {
             Route::get('receipt-customization', [ReceiptCustomizationController::class, 'edit'])->name('tenant.receipt-customization.edit');
             Route::post('receipt-customization', [ReceiptCustomizationController::class, 'update'])->name('tenant.receipt-customization.update');
         });

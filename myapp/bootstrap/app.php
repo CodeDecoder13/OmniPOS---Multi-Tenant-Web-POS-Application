@@ -52,6 +52,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Server-to-server callers (SociaMart) may not send Accept: application/json; never answer them with a redirect or HTML.
+        $exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->is('api/*') || $request->expectsJson());
+
         // Business-rule failures thrown as abort(422, '...') (for example "Only a pending transfer can be shipped")
         // would otherwise show Inertia's generic error page. Send the person back with the message as a toast instead.
         $exceptions->render(function (HttpException $e, Request $request) {

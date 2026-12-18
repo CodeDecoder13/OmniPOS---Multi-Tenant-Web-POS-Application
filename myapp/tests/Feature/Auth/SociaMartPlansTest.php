@@ -176,7 +176,8 @@ class SociaMartPlansTest extends TestCase
 
     public function test_ai_insights_needs_medium_and_receipt_design_needs_enterprise(): void
     {
-        foreach (['micro' => [403, 403], 'small' => [403, 403], 'medium' => [200, 403], 'enterprise' => [200, 200]] as $plan => [$ai, $receipt]) {
+        Plan::firstOrCreate(['slug' => 'free'], ['name' => 'Free', 'price' => 0, 'features' => [], 'max_branches' => 1, 'max_users' => 3, 'max_products' => 100]);
+        foreach (['free' => [403, 403], 'micro' => [403, 403], 'small' => [403, 403], 'medium' => [200, 403], 'enterprise' => [200, 200]] as $plan => [$ai, $receipt]) {
             $tenant = $this->store($plan, "s-$plan");
             $this->actingAs($tenant->owner);
             $this->get("/{$tenant->slug}/ai-insights")->assertStatus($ai);
@@ -304,6 +305,26 @@ class SociaMartPlansTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_stale_session_on_an_inertia_or_json_request_does_not_redirect_an_xhr_to_sociamart(): void
+    {
+        $tenant = $this->store('small');
+        $user = $this->staff($tenant, 'admin');
+        $stale = ['sociamart_checked_at' => now()->subMinutes(config('sociamart.session_max_minutes') + 1)->timestamp];
+
+        $this->actingAs($user)->withSession($stale)->get("/{$tenant->slug}/reports", ['X-Inertia' => 'true'])
+            ->assertStatus(409)->assertHeader('X-Inertia-Location', '/auth/sociamart/redirect');
+        $this->actingAs($user)->withSession($stale)->getJson("/{$tenant->slug}/reports")->assertUnauthorized();
+    }
+
+    public function test_main_account_gets_a_store_even_when_enterprise_is_a_priced_legacy_plan(): void
+    {
+        Plan::where('slug', 'enterprise')->update(['price' => 3999]); // production: PlanSeeder ran before step 5
+
+        $this->signIn(['pos_role' => 'main', 'email' => 'main@example.com', 'plan' => 'enterprise'])->assertRedirectContains('/setup');
+
+        $this->assertSame('enterprise', Tenant::where('sociamart_seller_id', 'seller-a')->first()->subscription->plan->slug);
+    }
+
     // ---- sign-in: plan ----
 
     public function test_plan_changes_on_sign_in(): void
@@ -374,6 +395,7 @@ class SociaMartPlansTest extends TestCase
         $this->signedPlanSync(['seller_id' => 'seller-a', 'plan' => 'platinum'])->assertStatus(422);
         $this->signedPlanSync($body + ['plan_status' => 'weird'])->assertStatus(422);
         $this->postJson('/api/sociamart/plan-sync', $body)->assertUnauthorized(); // unsigned
+        $this->post('/api/sociamart/plan-sync', $body)->assertUnauthorized()->assertJsonPath('message', 'Stale or missing timestamp.'); // no Accept header: still JSON
 
         $this->assertSame('micro', $tenant->fresh()->subscription->plan->slug);
         $this->assertSame('micro', $other->fresh()->subscription->plan->slug);

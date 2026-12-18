@@ -59,7 +59,8 @@ class RegisterService
 
             // A paid plan is only granted through a valid code. If the code ran out in the meantime,
             // fail (and roll everything back) instead of quietly creating a free paid tenant.
-            if (! $plan->isFree() && ! $promoCodeId) {
+            // SociaMart stores are billed on SociaMart, so a priced plan (e.g. a legacy 3999 "enterprise") needs no code there.
+            if (! $plan->isFree() && ! $promoCodeId && ! $sociamartSellerId) {
                 throw ValidationException::withMessages([
                     'promo_code' => 'Invalid or expired promo code.',
                 ]);

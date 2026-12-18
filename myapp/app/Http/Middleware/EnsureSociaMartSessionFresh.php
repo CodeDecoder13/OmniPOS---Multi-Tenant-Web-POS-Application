@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -23,7 +24,14 @@ class EnsureSociaMartSessionFresh
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect('/auth/sociamart/redirect', 303);
+            // An XHR cannot follow the redirect on to SociaMart (another origin): Inertia gets a full-page visit, fetch/axios a 401.
+            if ($request->header('X-Inertia')) {
+                return Inertia::location('/auth/sociamart/redirect');
+            }
+
+            return $request->expectsJson()
+                ? response()->json(['message' => 'Your session has ended. Sign in with SociaMart again.'], 401)
+                : redirect('/auth/sociamart/redirect', 303);
         }
 
         return $next($request);

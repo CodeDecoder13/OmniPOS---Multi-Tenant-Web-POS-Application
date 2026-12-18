@@ -190,7 +190,7 @@ class DashboardController extends Controller
             'topProducts' => $topProducts,
             'recentOrders' => $recentOrders,
             'needsPinSetup' => $needsPinSetup,
-            'aiInsights' => in_array($plan?->slug, ['pro', 'enterprise'])
+            'aiInsights' => in_array($plan?->slug, ['pro', 'medium', 'enterprise'])
                 ? $this->aiInsightsService->getSummary($tenant)
                 : null,
         ]);
