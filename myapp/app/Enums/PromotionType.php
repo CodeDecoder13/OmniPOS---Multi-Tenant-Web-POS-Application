@@ -23,6 +23,12 @@ enum PromotionType: string
         };
     }
 
+    /** Percentage promos and the Student/PWD/Senior presets (value 20 = 20%) take a share of the order. */
+    public function isPercentage(): bool
+    {
+        return $this === self::Percentage || $this->isPreset();
+    }
+
     public function isPreset(): bool
     {
         return in_array($this, [self::Student, self::PWD, self::SeniorCitizen]);
