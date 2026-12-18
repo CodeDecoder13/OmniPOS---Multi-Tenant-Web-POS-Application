@@ -85,7 +85,7 @@ onMounted(() => {
                 <ul>
                     <li><strong>Personal details:</strong> Name, email address, and password (hashed)</li>
                     <li><strong>Business details:</strong> Business name, branch information, and business type</li>
-                    <li><strong>Google account data:</strong> If you sign in via Google OAuth, we receive your Google profile name, email, and unique Google ID</li>
+                    <li><strong>SociaMart account data:</strong> If you sign in with SociaMart, we receive your SociaMart name, verified email, user ID and POS role</li>
                 </ul>
 
                 <h3>2.2 Tenant & Business Data</h3>
@@ -139,7 +139,7 @@ onMounted(() => {
                 <p>We do <strong>not</strong> sell, rent, or trade your personal information. We may share data only in these circumstances:</p>
                 <ul>
                     <li><strong>Service providers:</strong> Trusted third-party services that help us operate the platform (e.g., email delivery, hosting)</li>
-                    <li><strong>Google OAuth:</strong> If you choose to sign in with Google, authentication data is exchanged with Google per their privacy policy</li>
+                    <li><strong>SociaMart sign-in:</strong> If you choose to sign in with SociaMart, authentication data is exchanged with SociaMart</li>
                     <li><strong>Legal requirements:</strong> When required by law, regulation, or valid legal process</li>
                     <li><strong>Business transfers:</strong> In connection with a merger, acquisition, or sale of assets</li>
                 </ul>

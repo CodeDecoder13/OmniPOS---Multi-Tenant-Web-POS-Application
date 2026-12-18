@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
-import GoogleSignInButton from '@/components/GoogleSignInButton.vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
+import SociaMartSignInButton from '@/components/SociaMartSignInButton.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -18,6 +18,8 @@ defineProps<{
     status?: string;
     canResetPassword: boolean;
     canRegister: boolean;
+    sociamartEnabled?: boolean;
+    sociamartError?: string;
 }>();
 </script>
 
@@ -33,6 +35,14 @@ defineProps<{
             class="mb-4 text-center text-sm font-medium text-green-600"
         >
             {{ status }}
+        </div>
+
+        <div
+            v-if="sociamartError"
+            class="mb-4 text-center text-sm font-medium text-red-600"
+            data-test="sociamart-error"
+        >
+            {{ sociamartError }}
         </div>
 
         <Form
@@ -99,7 +109,7 @@ defineProps<{
                 </Button>
             </div>
 
-            <div class="relative my-2">
+            <div v-if="sociamartEnabled" class="relative my-2">
                 <div class="absolute inset-0 flex items-center">
                     <span class="w-full border-t" />
                 </div>
@@ -108,7 +118,7 @@ defineProps<{
                 </div>
             </div>
 
-            <GoogleSignInButton />
+            <SociaMartSignInButton v-if="sociamartEnabled" />
 
             <div
                 class="text-center text-sm text-muted-foreground"

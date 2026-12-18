@@ -4,13 +4,13 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Enums\BusinessType;
+use App\Models\Plan;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
-use App\Enums\BusinessType;
-use App\Models\Plan;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
@@ -53,6 +53,8 @@ class FortifyServiceProvider extends ServiceProvider
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
             'canRegister' => Features::enabled(Features::registration()),
             'status' => $request->session()->get('status'),
+            'sociamartEnabled' => (bool) config('sociamart.enabled'),
+            'sociamartError' => $request->session()->get('sociamart_error'),
         ]));
 
         Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/ResetPassword', [
@@ -71,7 +73,7 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::registerView(fn (Request $request) => Inertia::render('auth/Register', [
             'plans' => Plan::active()->get(['id', 'name', 'slug', 'price', 'features', 'max_branches', 'max_users', 'max_products']),
             'businessTypes' => BusinessType::options(),
-            'googleUser' => $request->session()->get('google_user'),
+            'sociamartEnabled' => (bool) config('sociamart.enabled'),
         ]));
 
         Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/TwoFactorChallenge'));
