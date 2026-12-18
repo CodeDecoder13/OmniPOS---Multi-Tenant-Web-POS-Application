@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Central\ProvisionSociaMartStore;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,6 +14,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Laravel\Socialite\Contracts\User as SocialUser;
 use Laravel\Socialite\Facades\Socialite;
 use Throwable;
 
@@ -46,7 +48,7 @@ class SociaMartController extends Controller
 
         // 1. Already linked: that is the only identity that counts.
         if ($user = User::where('sociamart_user_id', $smId)->first()) {
-            return $this->signIn($request, $user);
+            return $this->signIn($request, $user, $sm);
         }
 
         // 2. A signed-in owner linking their own account: their session is the confirmation.
@@ -71,7 +73,7 @@ class SociaMartController extends Controller
             $user = new User(['name' => $sm->getName() ?: Str::before($email, '@'), 'email' => $email]);
             $user->forceFill(['sociamart_user_id' => $smId, 'email_verified_at' => now()])->save();
 
-            return $this->signIn($request, $user);
+            return $this->signIn($request, $user, $sm);
         }
 
         if ($existing->sociamart_user_id) {
@@ -83,7 +85,7 @@ class SociaMartController extends Controller
         if (! $existing->hasVerifiedEmail() || $existing->google_id) {
             $this->link($existing, $smId, dropPassword: ! $existing->hasVerifiedEmail());
 
-            return $this->signIn($request, $existing);
+            return $this->signIn($request, $existing, $sm);
         }
 
         if (! $existing->password) {
@@ -154,8 +156,24 @@ class SociaMartController extends Controller
         }
     }
 
-    private function signIn(Request $request, User $user): RedirectResponse
+    private function signIn(Request $request, User $user, ?SocialUser $sm = null): RedirectResponse
     {
+        // The link-with-password path has no SociaMart payload, so it skips provisioning: that user gets a store on their next sign-in.
+        $home = '/dashboard';
+        if ($sm && ! $user->tenants()->exists()) {
+            $provisioner = app(ProvisionSociaMartStore::class);
+
+            if (! $provisioner->canCreateStore($sm->pos_role)) {
+                return $this->fail('Only the SociaMart main account can create a store. Ask the store owner to add you as staff, then sign in again.');
+            }
+
+            $tenant = $provisioner->handle($user, $sm->seller_id ?: (string) $sm->getId(), $sm->store_name ?: $user->name."'s Store");
+            if ($tenant->owner_id !== $user->id) {
+                return $this->fail('A store already exists for this SociaMart seller under another account.');
+            }
+            $home = "/{$tenant->slug}/setup";
+        }
+
         if ($user->hasEnabledTwoFactorAuthentication()) {
             $request->session()->put('login', ['id' => $user->id, 'remember' => false]);
 
@@ -165,7 +183,7 @@ class SociaMartController extends Controller
         Auth::login($user, remember: true);
         $request->session()->regenerate();
 
-        return redirect()->intended('/dashboard');
+        return redirect()->intended($home);
     }
 
     private function fail(string $message): RedirectResponse

@@ -14,6 +14,7 @@ use App\Services\Tenant\PromotionService;
 use App\Services\Tenant\RoleService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class RegisterService
 {
@@ -23,9 +24,9 @@ class RegisterService
         private PromotionService $promotionService,
     ) {}
 
-    public function createTenantForUser(User $user, string $storeName, string $planSlug, BusinessType $businessType, ?string $promoCode = null): Tenant
+    public function createTenantForUser(User $user, string $storeName, string $planSlug, BusinessType $businessType, ?string $promoCode = null, ?string $sociamartSellerId = null): Tenant
     {
-        return DB::transaction(function () use ($user, $storeName, $planSlug, $businessType, $promoCode) {
+        return DB::transaction(function () use ($user, $storeName, $planSlug, $businessType, $promoCode, $sociamartSellerId) {
             $slug = $this->generateUniqueSlug($storeName);
             $plan = Plan::where('slug', $planSlug)->firstOrFail();
 
@@ -35,6 +36,7 @@ class RegisterService
                 'slug' => $slug,
                 'business_type' => $businessType,
                 'owner_id' => $user->id,
+                'sociamart_seller_id' => $sociamartSellerId,
             ]);
 
             $ownerRole = $this->roleService->createDefaultRoles($tenant);
@@ -58,7 +60,7 @@ class RegisterService
             // A paid plan is only granted through a valid code. If the code ran out in the meantime,
             // fail (and roll everything back) instead of quietly creating a free paid tenant.
             if (! $plan->isFree() && ! $promoCodeId) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
+                throw ValidationException::withMessages([
                     'promo_code' => 'Invalid or expired promo code.',
                 ]);
             }
@@ -82,16 +84,16 @@ class RegisterService
         $slug = Str::slug($name);
 
         // These would collide with real routes (/admin/..., /login, ...), so a store named "Admin" becomes "admin-business".
-        $reserved = ['admin', 'login', 'logout', 'register', 'receipts', 'auth', 'email', 'settings', 'up', 'dashboard', 'about', 'privacy', 'terms', 'features', 'pricing', 'how-it-works', 'two-factor-challenge', 'forgot-password', 'reset-password', 'verify-email', 'storage', 'build'];
+        $reserved = ['admin', 'login', 'logout', 'register', 'receipts', 'auth', 'email', 'settings', 'up', 'dashboard', 'about', 'privacy', 'terms', 'features', 'pricing', 'how-it-works', 'two-factor-challenge', 'forgot-password', 'reset-password', 'verify-email', 'storage', 'build', 'api', 'setup'];
         if ($slug === '' || in_array($slug, $reserved, true)) {
-            $slug = ($slug ?: 'store') . '-business';
+            $slug = ($slug ?: 'store').'-business';
         }
 
         $original = $slug;
         $counter = 1;
 
         while (Tenant::where('slug', $slug)->exists()) {
-            $slug = $original . '-' . $counter;
+            $slug = $original.'-'.$counter;
             $counter++;
         }
 
