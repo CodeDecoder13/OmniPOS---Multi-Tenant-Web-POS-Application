@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Maps one SociaMart variant to one OmniPOS product. */
+/** Maps one SociaMart variant to one SociaMart POS product. */
 class SociamartItemLink extends Model
 {
     protected $fillable = [

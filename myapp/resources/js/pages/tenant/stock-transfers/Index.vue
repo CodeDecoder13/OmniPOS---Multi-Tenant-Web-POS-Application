@@ -1,14 +1,10 @@
 <script setup lang="ts">
-import InfoTip from '@/components/InfoTip.vue';
-import { computed, ref, watch } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import { ArrowLeftRight, CheckCircle, Clock, Eye, Plus, Search, Trash2, Truck } from 'lucide-vue-next';
-import TenantLayout from '@/layouts/TenantLayout.vue';
+import { computed, ref, watch } from 'vue';
+import InfoTip from '@/components/InfoTip.vue';
+import Pagination from '@/components/Pagination.vue';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
     Dialog,
     DialogScrollContent,
@@ -17,9 +13,13 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import Pagination from '@/components/Pagination.vue';
-import { useTenant } from '@/composables/useTenant';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import { usePermissions } from '@/composables/usePermissions';
+import { useTenant } from '@/composables/useTenant';
+import TenantLayout from '@/layouts/TenantLayout.vue';
 import type { StockTransfer, Branch, Product, PaginatedData } from '@/types';
 
 const props = defineProps<{
@@ -141,7 +141,7 @@ const breadcrumbs = [{ title: 'Stock Transfers', href: tenantUrl('stock-transfer
             <!-- Page Header -->
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 text-white shadow-md">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white">
                         <ArrowLeftRight class="h-5 w-5" />
                     </div>
                     <div>

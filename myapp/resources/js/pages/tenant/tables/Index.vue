@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { CheckCircle, Edit, Grid3X3, Armchair, Plus, Search, Trash2, Users, Wrench, XCircle } from 'lucide-vue-next';
-import TenantLayout from '@/layouts/TenantLayout.vue';
+import { computed, ref, watch } from 'vue';
+import Pagination from '@/components/Pagination.vue';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import Pagination from '@/components/Pagination.vue';
-import { useTenant } from '@/composables/useTenant';
 import { usePermissions } from '@/composables/usePermissions';
+import { useTenant } from '@/composables/useTenant';
+import TenantLayout from '@/layouts/TenantLayout.vue';
 import type { Table, PaginatedData, Branch } from '@/types';
 
 const props = defineProps<{
@@ -109,7 +109,7 @@ const breadcrumbs = [{ title: 'Tables', href: tenantUrl('tables') }];
             <!-- Page Header -->
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-md">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white">
                         <Grid3X3 class="h-5 w-5" />
                     </div>
                     <div>

@@ -87,7 +87,7 @@ class SociaMartController extends Controller
             return $this->fail('That email belongs to a different SociaMart account.');
         }
 
-        // Email never verified in OmniPOS: whoever registered it chose the password, so drop it.
+        // Email never verified in this app: whoever registered it chose the password, so drop it.
         // Previous Google users already proved the email with Google and have no password to confirm with.
         if (! $existing->hasVerifiedEmail() || $existing->google_id) {
             $this->link($existing, $smId, dropPassword: ! $existing->hasVerifiedEmail());
@@ -96,7 +96,7 @@ class SociaMartController extends Controller
         }
 
         if (! $existing->password) {
-            return $this->fail('Sign in to OmniPOS first, then connect SociaMart.');
+            return $this->fail('Sign in to '.config('brand.name').' first, then connect SociaMart.');
         }
 
         // Verified password account: the owner must prove it with the password.

@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import AdminLayout from '@/layouts/AdminLayout.vue';
+import { Plus, Trash2 } from 'lucide-vue-next';
+import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
-import InputError from '@/components/InputError.vue';
-import { Plus, Trash2 } from 'lucide-vue-next';
+import { Switch } from '@/components/ui/switch';
+import AdminLayout from '@/layouts/AdminLayout.vue';
 import type { BreadcrumbItem, ReleaseNote } from '@/types';
 
 const props = defineProps<{
@@ -182,7 +182,7 @@ function submit() {
                         <Button type="button" variant="outline" as-child>
                             <Link href="/admin/release-notes">Cancel</Link>
                         </Button>
-                        <Button type="submit" :disabled="form.processing" class="bg-teal-600 hover:bg-teal-700">
+                        <Button type="submit" :disabled="form.processing" class="bg-brand-600 hover:bg-brand-700">
                             Update Release Note
                         </Button>
                     </div>

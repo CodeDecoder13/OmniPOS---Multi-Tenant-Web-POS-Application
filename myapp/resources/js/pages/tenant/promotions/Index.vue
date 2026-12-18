@@ -1,21 +1,21 @@
 <script setup lang="ts">
-import InfoTip from '@/components/InfoTip.vue';
-import { computed, ref, watch } from 'vue';
 import { router, useForm } from '@inertiajs/vue3';
 import { BarChart3, CheckCircle, Eye, Pencil, Plus, Search, Tag, Trash2, XCircle } from 'lucide-vue-next';
-import TenantLayout from '@/layouts/TenantLayout.vue';
+import { computed, ref, watch } from 'vue';
+import InfoTip from '@/components/InfoTip.vue';
+import Pagination from '@/components/Pagination.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogScrollContent, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
-import { Textarea } from '@/components/ui/textarea';
-import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogScrollContent, DialogTitle } from '@/components/ui/dialog';
-import Pagination from '@/components/Pagination.vue';
-import { useTenant } from '@/composables/useTenant';
-import { usePermissions } from '@/composables/usePermissions';
+import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
 import { useCurrency } from '@/composables/useCurrency';
+import { usePermissions } from '@/composables/usePermissions';
+import { useTenant } from '@/composables/useTenant';
+import TenantLayout from '@/layouts/TenantLayout.vue';
 import type { Promotion, PaginatedData } from '@/types';
 
 const props = defineProps<{
@@ -195,7 +195,7 @@ function typeBadgeClasses(type: string) {
         fixed: 'bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:ring-emerald-800',
         buy_x_get_y: 'bg-purple-50 text-purple-700 ring-purple-200 dark:bg-purple-900/30 dark:text-purple-300 dark:ring-purple-800',
         student: 'bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:ring-amber-800',
-        pwd: 'bg-teal-50 text-teal-700 ring-teal-200 dark:bg-teal-900/30 dark:text-teal-300 dark:ring-teal-800',
+        pwd: 'bg-brand-50 text-brand-700 ring-brand-200 dark:bg-brand-900/30 dark:text-brand-300 dark:ring-brand-800',
         senior_citizen: 'bg-rose-50 text-rose-700 ring-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:ring-rose-800',
     };
     return map[type] ?? 'bg-gray-50 text-gray-700 ring-gray-200 dark:bg-gray-900/30 dark:text-gray-300 dark:ring-gray-800';
@@ -220,7 +220,7 @@ const breadcrumbs = [{ title: 'Promotions', href: tenantUrl('promotions') }];
             <!-- Page Header -->
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 text-white shadow-md">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white">
                         <Tag class="h-5 w-5" />
                     </div>
                     <div>

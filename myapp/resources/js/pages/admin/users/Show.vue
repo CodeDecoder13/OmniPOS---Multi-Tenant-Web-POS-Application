@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import AdminLayout from '@/layouts/AdminLayout.vue';
 import { Button } from '@/components/ui/button';
+import AdminLayout from '@/layouts/AdminLayout.vue';
 import type { BreadcrumbItem, Tenant } from '@/types';
 import type { User } from '@/types/auth';
 
@@ -88,7 +88,7 @@ function resetPassword() {
                     <tbody>
                         <tr v-for="tenant in user.tenants" :key="tenant.id" class="border-b last:border-0 dark:border-gray-800">
                             <td class="px-4 py-2">
-                                <Link :href="`/admin/tenants/${tenant.id}`" class="text-teal-600 hover:underline">
+                                <Link :href="`/admin/tenants/${tenant.id}`" class="text-brand-600 hover:underline">
                                     {{ tenant.name }}
                                 </Link>
                             </td>

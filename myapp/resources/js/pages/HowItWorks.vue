@@ -1,20 +1,21 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { ref } from 'vue';
 import {
     ArrowRight, Boxes, Check, ChevronDown, UserPlus, Settings, Play, Rocket, BarChart3,
     Coffee, Store, Shirt, Pill, Utensils, Wrench, Cake, Wine, ShoppingCart, LayoutGrid,
 } from 'lucide-vue-next';
+import { ref } from 'vue';
+import { useBrand } from '@/composables/useBrand';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
-withDefaults(defineProps<{ canRegister?: boolean }>(), { canRegister: true });
+const brand = useBrand();
 
 const steps = [
     {
         icon: UserPlus,
         title: 'Create your account',
         time: '~1 minute',
-        body: 'Sign up with your email or with your SociaMart account. A short guided form asks for your name, your store name, your business type, and your plan. No credit card needed for the Free plan.',
+        body: 'Sign in with your SociaMart account. Your store is created for you, with your plan taken from SociaMart, and a short guided setup follows.',
         bullets: [
             'Pick your business type, such as cafe, grocery, pharmacy, or bakery',
             'Your workspace gets its own private address',
@@ -93,10 +94,10 @@ const types = [
 ];
 
 const faqs = [
-    { q: 'Do I need special hardware?', a: 'No. OmniPOS runs in a browser on a laptop, tablet, or phone. A barcode scanner, receipt printer, or kitchen printer are optional extras.' },
-    { q: 'Do I need an internet connection?', a: 'Yes. OmniPOS is cloud-based, which keeps every device and branch in sync in real time and backs your data up automatically.' },
+    { q: 'Do I need special hardware?', a: `No. ${brand.name} runs in a browser on a laptop, tablet, or phone. A barcode scanner, receipt printer, or kitchen printer are optional extras.` },
+    { q: 'Do I need an internet connection?', a: `Yes. ${brand.name} is cloud-based, which keeps every device and branch in sync in real time and backs your data up automatically.` },
     { q: 'Can I bring my existing products?', a: 'Yes. Import them in bulk with a CSV file, then adjust prices and stock in the app.' },
-    { q: 'What if I outgrow the Free plan?', a: 'Upgrade at any time. Your products, customers, and history stay exactly where they are.' },
+    { q: 'What if I outgrow my plan?', a: 'Change your plan on SociaMart. Your products, customers, and history stay exactly where they are.' },
     { q: 'Can I change my business type later?', a: 'Yes, the business owner can change it in Settings. It resets your products and categories to the new type’s defaults, so the app asks you to confirm first.' },
 ];
 
@@ -104,28 +105,28 @@ const open = ref<number | null>(null);
 </script>
 
 <template>
-    <Head title="How It Works — Get Started with OmniPOS in Minutes">
-        <meta name="description" content="From sign-up to your first sale in minutes. See how OmniPOS gets your shop, cafe, or restaurant running: account, branch, products, team, and POS." />
-        <link rel="canonical" href="https://omnipos.shop/how-it-works" />
+    <Head title="How It Works">
+        <meta name="description" :content="`From sign-up to your first sale in minutes. See how ${brand.name} gets your shop, cafe, or restaurant running: account, branch, products, team, and POS.`" />
+        <link rel="canonical" :href="`${brand.url}/how-it-works`" />
         <link rel="preconnect" href="https://rsms.me/" />
         <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
     </Head>
 
-    <PublicLayout :can-register="canRegister">
+    <PublicLayout>
         <section class="relative overflow-hidden">
             <div class="hero-bg absolute inset-0"></div>
             <div class="relative mx-auto max-w-4xl px-4 py-20 text-center sm:px-6 sm:py-24 lg:px-8" data-animate>
                 <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl">
                     From sign-up to first sale in
-                    <span class="bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent dark:from-teal-400 dark:to-cyan-400">under 15 minutes</span>
+                    <span class="bg-gradient-to-r from-brand-600 to-brand-alt-600 bg-clip-text text-transparent dark:from-brand-400 dark:to-brand-alt-400">under 15 minutes</span>
                 </h1>
                 <p class="mx-auto mt-5 max-w-2xl text-lg text-gray-600 dark:text-gray-400">
                     No installers, no consultants, no new hardware. Here is exactly what happens from the moment you create your account.
                 </p>
                 <div class="mt-8">
-                    <Link v-if="canRegister" href="/register" class="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-teal-700">
-                        Create Free Account <ArrowRight class="h-4 w-4" />
-                    </Link>
+                    <a :href="brand.signInUrl" class="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-brand-700">
+                        Get started <ArrowRight class="h-4 w-4" />
+                    </a>
                 </div>
             </div>
         </section>
@@ -140,20 +141,20 @@ const open = ref<number | null>(null);
                     data-animate
                 >
                     <div class="relative shrink-0">
-                        <div class="flex h-14 w-14 items-center justify-center rounded-full border-2 border-teal-600 text-teal-600">
+                        <div class="flex h-14 w-14 items-center justify-center rounded-full border-2 border-brand-600 text-brand-600">
                             <component :is="s.icon" class="h-6 w-6" />
                         </div>
-                        <span class="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-teal-600 text-xs font-bold text-white">{{ i + 1 }}</span>
+                        <span class="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">{{ i + 1 }}</span>
                     </div>
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
                             <h2 class="text-lg font-bold">{{ s.title }}</h2>
-                            <span class="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-medium text-teal-700 dark:bg-teal-900/30 dark:text-teal-300">{{ s.time }}</span>
+                            <span class="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700 dark:bg-brand-900/30 dark:text-brand-300">{{ s.time }}</span>
                         </div>
                         <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">{{ s.body }}</p>
                         <ul class="mt-4 space-y-2">
                             <li v-for="b in s.bullets" :key="b" class="flex items-start gap-2 text-sm">
-                                <Check class="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
+                                <Check class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
                                 {{ b }}
                             </li>
                         </ul>
@@ -165,10 +166,10 @@ const open = ref<number | null>(null);
         <!-- A day -->
         <section class="border-y border-gray-200 bg-gray-50/60 py-16 sm:py-20 dark:border-gray-800 dark:bg-gray-900/30">
             <div class="mx-auto max-w-5xl px-4 sm:px-6">
-                <h2 class="text-center text-3xl font-bold" data-animate>A day with OmniPOS</h2>
+                <h2 class="text-center text-3xl font-bold" data-animate>A day with {{ brand.name }}</h2>
                 <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4" data-animate>
                     <div v-for="d in day" :key="d.time" class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-                        <p class="text-sm font-bold text-teal-600">{{ d.time }}</p>
+                        <p class="text-sm font-bold text-brand-600">{{ d.time }}</p>
                         <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">{{ d.text }}</p>
                     </div>
                 </div>
@@ -184,7 +185,7 @@ const open = ref<number | null>(null);
                 </p>
                 <div class="mt-8 flex flex-wrap justify-center gap-3">
                     <span v-for="t in types" :key="t.name" class="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm dark:border-gray-800 dark:bg-gray-900">
-                        <component :is="t.icon" class="h-4 w-4 text-teal-600" />{{ t.name }}
+                        <component :is="t.icon" class="h-4 w-4 text-brand-600" />{{ t.name }}
                     </span>
                 </div>
             </div>
@@ -210,7 +211,7 @@ const open = ref<number | null>(null);
             <div class="mx-auto max-w-3xl px-4 text-center" data-animate>
                 <h2 class="text-3xl font-bold">Ready to ring up your first sale?</h2>
                 <div class="mt-8 flex flex-wrap justify-center gap-3">
-                    <Link v-if="canRegister" href="/register" class="rounded-lg bg-teal-600 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-teal-700">Start Free</Link>
+                    <a :href="brand.signInUrl" class="rounded-lg bg-brand-600 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-brand-700">Get started</a>
                     <Link href="/pricing" class="rounded-lg border border-gray-300 px-6 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800">Compare Plans</Link>
                 </div>
             </div>

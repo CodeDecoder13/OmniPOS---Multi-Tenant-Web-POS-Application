@@ -12,7 +12,7 @@ return [
     'client_secret' => env('SOCIAMART_CLIENT_SECRET'),
     'redirect' => env('SOCIAMART_REDIRECT_URI', rtrim((string) env('APP_URL', ''), '/').'/auth/sociamart/callback'),
 
-    // ---- Private SociaMart API (OmniPOS calls it; OmniPOS exposes no API of its own). See docs/sociamart-api-client.md. ----
+    // ---- Private SociaMart API (SociaMart POS calls it; SociaMart POS exposes no API of its own). See docs/sociamart-api-client.md. ----
 
     // Master switch for every API call (plan/staff sync, order pull, stock push). Off: no HTTP request is ever made.
     'api_enabled' => (bool) env('SOCIAMART_API_ENABLED', false),
@@ -39,7 +39,7 @@ return [
 
     'scopes' => ['openid', 'profile', 'email'],
 
-    // SociaMart plan tier => OmniPOS plan slug.
+    // SociaMart plan tier => SociaMart POS plan slug.
     'plan_map' => [
         'micro' => 'micro',
         'small' => 'small',

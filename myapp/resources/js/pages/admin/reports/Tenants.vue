@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import AdminLayout from '@/layouts/AdminLayout.vue';
+import { computed, ref } from 'vue';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Button } from '@/components/ui/button';
+import AdminLayout from '@/layouts/AdminLayout.vue';
 import type { BreadcrumbItem } from '@/types';
-import { computed, ref } from 'vue';
 
 const props = defineProps<{
     report: {
@@ -70,7 +70,7 @@ const statusSeries = computed(() => [props.report.active_count, props.report.ina
                 <h1 class="text-2xl font-bold">Tenants Report</h1>
                 <div class="flex gap-4">
                     <div class="rounded-xl border bg-white px-4 py-2 text-center dark:border-gray-800 dark:bg-gray-900">
-                        <div class="text-2xl font-bold text-teal-600">{{ report.total }}</div>
+                        <div class="text-2xl font-bold text-brand-600">{{ report.total }}</div>
                         <div class="text-xs text-muted-foreground">Total</div>
                     </div>
                     <div class="rounded-xl border bg-white px-4 py-2 text-center dark:border-gray-800 dark:bg-gray-900">
@@ -93,7 +93,7 @@ const statusSeries = computed(() => [props.report.active_count, props.report.ina
                     <Label class="text-xs">To</Label>
                     <Input v-model="dateTo" type="date" class="w-40" />
                 </div>
-                <Button class="bg-teal-600 hover:bg-teal-700" @click="applyFilters">Apply</Button>
+                <Button class="bg-brand-600 hover:bg-brand-700" @click="applyFilters">Apply</Button>
             </div>
 
             <div class="grid gap-6 lg:grid-cols-3">

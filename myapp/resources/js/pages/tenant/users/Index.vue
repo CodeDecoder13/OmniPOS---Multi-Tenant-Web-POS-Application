@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import ConfirmDialog from '@/components/ConfirmDialog.vue';
-import InfoTip from '@/components/InfoTip.vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
+import axios from 'axios';
 import { Check, ChevronDown, ChevronRight, Copy, Download, FileUp, RefreshCw, SquarePen, Trash2, Upload, UserPlus } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
-import TenantLayout from '@/layouts/TenantLayout.vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
+import InfoTip from '@/components/InfoTip.vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -24,12 +24,12 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import UpgradePlanModal from '@/components/UpgradePlanModal.vue';
-import type { BreadcrumbItem, PaginatedData, User, ActivityLog } from '@/types';
-import type { SharedTenantRole } from '@/types/tenant';
-import { useTenant } from '@/composables/useTenant';
 import { usePermissions } from '@/composables/usePermissions';
 import { usePlanLimits } from '@/composables/usePlanLimits';
-import axios from 'axios';
+import { useTenant } from '@/composables/useTenant';
+import TenantLayout from '@/layouts/TenantLayout.vue';
+import type { BreadcrumbItem, PaginatedData, User, ActivityLog } from '@/types';
+import type { SharedTenantRole } from '@/types/tenant';
 
 interface TenantUser extends User {
     tenant_role: SharedTenantRole | null;
@@ -364,7 +364,7 @@ function actionLabel(action: string): string {
 
 function roleBadgeClass(slug: string): string {
     switch (slug) {
-        case 'owner': return 'bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400';
+        case 'owner': return 'bg-brand-100 text-brand-800 dark:bg-brand-900/30 dark:text-brand-400';
         case 'admin': return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400';
         default: return 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-400';
     }

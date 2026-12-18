@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/vue3';
 import { Crown, ExternalLink } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import BrandMark from '@/components/BrandMark.vue';
 import NavUser from '@/components/NavUser.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -27,9 +28,11 @@ import {
     SidebarMenuItem,
     SidebarSeparator,
 } from '@/components/ui/sidebar';
+import { useBrand } from '@/composables/useBrand';
 import { useTenant } from '@/composables/useTenant';
 import { useTenantNav } from '@/composables/useTenantNav';
 import type { NavItem } from '@/composables/useTenantNav';
+
 
 const { t } = useI18n();
 const { tenant, tenantUrl } = useTenant();
@@ -49,7 +52,8 @@ const lockedOpen = computed({
     get: () => lockedItem.value !== null,
     set: (v) => { if (!v) lockedItem.value = null; },
 });
-const upgradeMailto = 'mailto:support@omnipos.shop?subject=Upgrade%20my%20OmniPOS%20plan';
+const brand = useBrand();
+const upgradeMailto = `mailto:${brand.supportEmail}?subject=${encodeURIComponent(`Upgrade my ${brand.name} plan`)}`;
 </script>
 
 <template>
@@ -59,11 +63,7 @@ const upgradeMailto = 'mailto:support@omnipos.shop?subject=Upgrade%20my%20OmniPO
                 <SidebarMenuItem>
                     <SidebarMenuButton size="lg" as-child>
                         <Link :href="tenantUrl('dashboard')">
-                            <div class="flex aspect-square size-8 items-center justify-center rounded-md bg-gradient-to-br from-teal-400 to-teal-600 text-white shadow-lg shadow-teal-500/25">
-                                <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                                </svg>
-                            </div>
+                            <BrandMark class="size-8" />
                             <div class="ml-1 grid flex-1 text-left text-sm">
                                 <span class="mb-0.5 truncate leading-tight font-semibold">{{ tenant?.name }}</span>
                                 <Badge v-if="tenant?.subscription?.plan" variant="outline" class="w-fit text-[10px] px-1.5 py-0">

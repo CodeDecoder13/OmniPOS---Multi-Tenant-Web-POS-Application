@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import type { BreadcrumbItem } from '@/types';
-import { computed } from 'vue';
 
 const props = defineProps<{
     report: {
@@ -60,7 +60,7 @@ const statusSeries = computed(() => ([
                 </div>
                 <div class="rounded-xl border bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
                     <p class="text-sm text-muted-foreground">Conversion Rate</p>
-                    <p class="mt-1 text-2xl font-bold text-teal-600">{{ report.conversion_rate }}%</p>
+                    <p class="mt-1 text-2xl font-bold text-brand-600">{{ report.conversion_rate }}%</p>
                 </div>
             </div>
 

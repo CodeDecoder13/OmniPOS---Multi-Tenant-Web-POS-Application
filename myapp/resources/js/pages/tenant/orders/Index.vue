@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { CheckCircle, Clock, DollarSign, Eye, Search, ShoppingCart, XCircle } from 'lucide-vue-next';
-import TenantLayout from '@/layouts/TenantLayout.vue';
+import { ref, computed, watch } from 'vue';
+import Pagination from '@/components/Pagination.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import Pagination from '@/components/Pagination.vue';
-import { useTenant } from '@/composables/useTenant';
 import { useCurrency } from '@/composables/useCurrency';
+import { useTenant } from '@/composables/useTenant';
+import TenantLayout from '@/layouts/TenantLayout.vue';
 import type { Order, PaginatedData } from '@/types';
 
 const props = defineProps<{
@@ -77,7 +77,7 @@ const breadcrumbs = [{ title: 'Orders', href: tenantUrl('orders') }];
             <!-- Header -->
             <div class="flex flex-col gap-2">
                 <div class="flex items-center gap-3">
-                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 shadow-lg shadow-blue-500/20">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 shadow-lg">
                         <ShoppingCart class="h-5 w-5 text-white" />
                     </div>
                     <div>

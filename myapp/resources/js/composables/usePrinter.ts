@@ -154,6 +154,13 @@ function buildReceiptHtml(data: ReceiptData, showPayment: boolean, opts?: PrintO
     // Footer
     const footerText = thankYouMessage || data.receiptFooter || 'Thank you for your purchase!';
     html += `<div class="center small" style="color:#666;padding-top:4px;white-space:pre-line">${footerText}</div>`;
+
+    const credit = (usePage().props.brand as { footerCredit?: string } | undefined)?.footerCredit;
+
+    if (credit) {
+        html += `<div class="center small" style="color:#666;padding-top:2px">${credit}</div>`;
+    }
+
     html += '</body></html>';
 
     return html;

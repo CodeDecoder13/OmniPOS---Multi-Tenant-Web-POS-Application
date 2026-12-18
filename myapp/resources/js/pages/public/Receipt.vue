@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
+import { useBrand } from '@/composables/useBrand';
+
+const brand = useBrand();
 
 interface ReceiptOrder {
     order_number: string;
@@ -137,7 +140,7 @@ function paymentMethodLabel(method: string) {
             </div>
 
             <p class="mt-4 text-center text-xs text-gray-400">
-                Powered by OmniPOS
+                {{ brand.footerCredit }}
             </p>
         </div>
     </div>

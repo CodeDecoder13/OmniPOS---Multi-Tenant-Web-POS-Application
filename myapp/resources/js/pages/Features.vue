@@ -4,9 +4,10 @@ import {
     ArrowRight, Check, Monitor, ClipboardList, BarChart3, Building2, ShieldCheck, Heart,
     ChefHat, Tag, Truck, Clock, Sparkles, Boxes, ScanBarcode, Printer, History, Lock, Languages,
 } from 'lucide-vue-next';
+import { useBrand } from '@/composables/useBrand';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
-withDefaults(defineProps<{ canRegister?: boolean }>(), { canRegister: true });
+const brand = useBrand();
 
 const highlights = [
     { value: '50+', label: 'Permission controls' },
@@ -146,33 +147,33 @@ const trust = [
 </script>
 
 <template>
-    <Head title="Features — OmniPOS POS, Inventory, Reports & Multi-Branch">
-        <meta name="description" content="Explore every OmniPOS feature: fast POS checkout, inventory control, purchase orders, multi-branch management, kitchen display, promotions, reports, and role-based security." />
-        <link rel="canonical" href="https://omnipos.shop/features" />
+    <Head title="Features">
+        <meta name="description" :content="`Explore every ${brand.name} feature: fast POS checkout, inventory control, purchase orders, multi-branch management, kitchen display, promotions, reports, and role-based security.`" />
+        <link rel="canonical" :href="`${brand.url}/features`" />
         <link rel="preconnect" href="https://rsms.me/" />
         <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
     </Head>
 
-    <PublicLayout :can-register="canRegister">
+    <PublicLayout>
         <!-- Hero -->
         <section class="relative overflow-hidden">
             <div class="hero-bg absolute inset-0"></div>
             <div class="relative mx-auto max-w-4xl px-4 py-20 text-center sm:px-6 sm:py-24 lg:px-8" data-animate>
-                <span class="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-4 py-1.5 text-sm font-medium text-teal-700 dark:border-teal-800 dark:bg-teal-900/30 dark:text-teal-300">
+                <span class="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-4 py-1.5 text-sm font-medium text-brand-700 dark:border-brand-800 dark:bg-brand-900/30 dark:text-brand-300">
                     <Sparkles class="h-4 w-4" />
                     One system, every part of your business
                 </span>
                 <h1 class="mt-6 text-4xl font-extrabold tracking-tight sm:text-5xl">
                     Everything you need to
-                    <span class="bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent dark:from-teal-400 dark:to-cyan-400">sell, stock, and scale</span>
+                    <span class="bg-gradient-to-r from-brand-600 to-brand-alt-600 bg-clip-text text-transparent dark:from-brand-400 dark:to-brand-alt-400">sell, stock, and scale</span>
                 </h1>
                 <p class="mx-auto mt-5 max-w-2xl text-lg text-gray-600 dark:text-gray-400">
-                    Stop paying for a POS, an inventory app, and a reporting tool that don’t talk to each other. OmniPOS puts them in one place, built around how Philippine shops actually work.
+                    Stop paying for a POS, an inventory app, and a reporting tool that don’t talk to each other. {{ brand.name }} puts them in one place, built around how Philippine shops actually work.
                 </p>
                 <div class="mt-8 flex flex-wrap justify-center gap-3">
-                    <Link v-if="canRegister" href="/register" class="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-teal-700">
-                        Start Free <ArrowRight class="h-4 w-4" />
-                    </Link>
+                    <a :href="brand.signInUrl" class="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-brand-700">
+                        Get started <ArrowRight class="h-4 w-4" />
+                    </a>
                     <Link href="/pricing" class="rounded-lg border border-gray-300 px-6 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800">
                         See Pricing
                     </Link>
@@ -184,7 +185,7 @@ const trust = [
         <section class="border-y border-gray-200 bg-gray-50/60 dark:border-gray-800 dark:bg-gray-900/30">
             <div class="mx-auto grid max-w-5xl grid-cols-2 gap-6 px-4 py-10 text-center sm:px-6 md:grid-cols-4" data-animate>
                 <div v-for="h in highlights" :key="h.label">
-                    <p class="text-3xl font-extrabold text-teal-600 dark:text-teal-400">{{ h.value }}</p>
+                    <p class="text-3xl font-extrabold text-brand-600 dark:text-brand-400">{{ h.value }}</p>
                     <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{{ h.label }}</p>
                 </div>
             </div>
@@ -200,18 +201,18 @@ const trust = [
                     data-animate
                 >
                     <div class="md:col-span-2">
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-100 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
                             <component :is="m.icon" class="h-6 w-6" />
                         </div>
                         <h2 class="mt-4 text-xl font-bold">{{ m.title }}</h2>
                         <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">{{ m.pitch }}</p>
-                        <p class="mt-4 rounded-lg bg-teal-50 px-3 py-2 text-sm font-medium text-teal-800 dark:bg-teal-900/20 dark:text-teal-300">
+                        <p class="mt-4 rounded-lg bg-brand-50 px-3 py-2 text-sm font-medium text-brand-800 dark:bg-brand-900/20 dark:text-brand-300">
                             {{ m.outcome }}
                         </p>
                     </div>
                     <ul class="space-y-3 md:col-span-3">
                         <li v-for="item in m.items" :key="item" class="flex items-start gap-3 text-sm">
-                            <Check class="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
+                            <Check class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
                             <span>{{ item }}</span>
                         </li>
                     </ul>
@@ -228,7 +229,7 @@ const trust = [
                 </div>
                 <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-animate>
                     <div v-for="t in trust" :key="t.title" class="rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
-                        <component :is="t.icon" class="h-6 w-6 text-teal-600" />
+                        <component :is="t.icon" class="h-6 w-6 text-brand-600" />
                         <h3 class="mt-3 font-semibold">{{ t.title }}</h3>
                         <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{{ t.body }}</p>
                     </div>
@@ -239,11 +240,11 @@ const trust = [
         <!-- CTA -->
         <section class="py-16 sm:py-20">
             <div class="mx-auto max-w-3xl px-4 text-center" data-animate>
-                <ScanBarcode class="mx-auto h-10 w-10 text-teal-600" />
+                <ScanBarcode class="mx-auto h-10 w-10 text-brand-600" />
                 <h2 class="mt-4 text-3xl font-bold">See it with your own products</h2>
-                <p class="mt-3 text-gray-600 dark:text-gray-400">The Free plan has no time limit and no credit card. Set up in minutes, upgrade only when you need more.</p>
+                <p class="mt-3 text-gray-600 dark:text-gray-400">Sign in with your SociaMart account and set up your store in minutes.</p>
                 <div class="mt-8 flex flex-wrap justify-center gap-3">
-                    <Link v-if="canRegister" href="/register" class="rounded-lg bg-teal-600 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-teal-700">Create Free Account</Link>
+                    <a :href="brand.signInUrl" class="rounded-lg bg-brand-600 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-brand-700">Get started</a>
                     <Link href="/how-it-works" class="rounded-lg border border-gray-300 px-6 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800">How It Works</Link>
                 </div>
             </div>

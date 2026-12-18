@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import AdminLayout from '@/layouts/AdminLayout.vue';
+import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import InputError from '@/components/InputError.vue';
+import AdminLayout from '@/layouts/AdminLayout.vue';
 import type { BreadcrumbItem, PromoCode } from '@/types';
 
 const props = defineProps<{
@@ -162,13 +162,13 @@ function togglePlan(slug: string) {
                                 :key="plan.slug"
                                 class="flex items-center gap-2 rounded-lg border px-3 py-2 cursor-pointer transition"
                                 :class="form.applicable_plans.includes(plan.slug)
-                                    ? 'border-teal-600 bg-teal-50 dark:border-teal-500 dark:bg-teal-950/20'
+                                    ? 'border-brand-600 bg-brand-50 dark:border-brand-500 dark:bg-brand-950/20'
                                     : 'border-gray-200 dark:border-gray-700'"
                             >
                                 <input
                                     type="checkbox"
                                     :checked="form.applicable_plans.includes(plan.slug)"
-                                    class="rounded border-gray-300 text-teal-600 focus:ring-teal-500"
+                                    class="rounded border-gray-300 text-brand-600 focus:ring-brand-500"
                                     @change="togglePlan(plan.slug)"
                                 />
                                 <span class="text-sm">{{ plan.name }}</span>
@@ -182,7 +182,7 @@ function togglePlan(slug: string) {
                             id="is_active"
                             v-model="form.is_active"
                             type="checkbox"
-                            class="rounded border-gray-300 text-teal-600 focus:ring-teal-500"
+                            class="rounded border-gray-300 text-brand-600 focus:ring-brand-500"
                         />
                         <Label for="is_active" class="cursor-pointer">Active</Label>
                     </div>
@@ -191,7 +191,7 @@ function togglePlan(slug: string) {
                         <Button type="button" variant="outline" as-child>
                             <Link href="/admin/promo-codes">Cancel</Link>
                         </Button>
-                        <Button type="submit" :disabled="form.processing" class="bg-teal-600 hover:bg-teal-700">
+                        <Button type="submit" :disabled="form.processing" class="bg-brand-600 hover:bg-brand-700">
                             Update Promo Code
                         </Button>
                     </div>

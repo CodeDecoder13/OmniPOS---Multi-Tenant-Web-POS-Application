@@ -2,9 +2,8 @@
 import { Head, router } from '@inertiajs/vue3';
 import { CalendarDays, ChevronLeft, ChevronRight, Clock, Building2, Pencil, Plus, Table2, Trash2, Users } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
-import TenantLayout from '@/layouts/TenantLayout.vue';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
@@ -24,8 +23,9 @@ import {
 } from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import type { BreadcrumbItem, DayOfWeek, PaginatedData, ShiftSchedule } from '@/types';
 import { useTenant } from '@/composables/useTenant';
+import TenantLayout from '@/layouts/TenantLayout.vue';
+import type { BreadcrumbItem, DayOfWeek, PaginatedData, ShiftSchedule } from '@/types';
 
 interface UserOption {
     id: number;
@@ -53,7 +53,7 @@ const SCHEDULE_COLORS = [
     { bg: 'bg-violet-100 dark:bg-violet-900/40', text: 'text-violet-700 dark:text-violet-300', dot: 'bg-violet-500', border: 'border-violet-200 dark:border-violet-800' },
     { bg: 'bg-amber-100 dark:bg-amber-900/40', text: 'text-amber-700 dark:text-amber-300', dot: 'bg-amber-500', border: 'border-amber-200 dark:border-amber-800' },
     { bg: 'bg-rose-100 dark:bg-rose-900/40', text: 'text-rose-700 dark:text-rose-300', dot: 'bg-rose-500', border: 'border-rose-200 dark:border-rose-800' },
-    { bg: 'bg-cyan-100 dark:bg-cyan-900/40', text: 'text-cyan-700 dark:text-cyan-300', dot: 'bg-cyan-500', border: 'border-cyan-200 dark:border-cyan-800' },
+    { bg: 'bg-brand-alt-100 dark:bg-brand-alt-900/40', text: 'text-brand-alt-700 dark:text-brand-alt-300', dot: 'bg-brand-alt-500', border: 'border-brand-alt-200 dark:border-brand-alt-800' },
     { bg: 'bg-orange-100 dark:bg-orange-900/40', text: 'text-orange-700 dark:text-orange-300', dot: 'bg-orange-500', border: 'border-orange-200 dark:border-orange-800' },
     { bg: 'bg-pink-100 dark:bg-pink-900/40', text: 'text-pink-700 dark:text-pink-300', dot: 'bg-pink-500', border: 'border-pink-200 dark:border-pink-800' },
 ];
@@ -336,7 +336,7 @@ function formatTimeShort(timeStr: string): string {
             <!-- Page Header -->
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-md">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white">
                         <CalendarDays class="h-5 w-5" />
                     </div>
                     <div>
@@ -362,8 +362,8 @@ function formatTimeShort(timeStr: string): string {
                     </div>
                 </div>
                 <div class="flex items-center gap-3 rounded-xl border bg-card p-4">
-                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-100 dark:bg-teal-900/40">
-                        <Users class="h-4.5 w-4.5 text-teal-600 dark:text-teal-400" />
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-100 dark:bg-brand-900/40">
+                        <Users class="h-4.5 w-4.5 text-brand-600 dark:text-brand-400" />
                     </div>
                     <div>
                         <p class="text-2xl font-bold">{{ stats.users }}</p>

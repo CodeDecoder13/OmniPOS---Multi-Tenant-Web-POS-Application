@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
 import { DollarSign, ShoppingCart, Package, Users, Sparkles } from 'lucide-vue-next';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { useCurrency } from '@/composables/useCurrency';
 import type { ReleaseNote, ReleaseNoteItemType } from '@/types/models';
 
@@ -25,7 +25,7 @@ const emit = defineEmits<{
 const { formatCurrency } = useCurrency();
 
 const typeBadge: Record<ReleaseNoteItemType, { label: string; class: string }> = {
-    feature: { label: 'New', class: 'bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-400' },
+    feature: { label: 'New', class: 'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400' },
     fix: { label: 'Fixed', class: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' },
     improvement: { label: 'Improved', class: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' },
 };
@@ -45,9 +45,9 @@ const typeBadge: Record<ReleaseNoteItemType, { label: string; class: string }> =
 
             <div class="grid grid-cols-2 gap-3 py-4">
                 <!-- Today's Revenue -->
-                <div class="flex items-center gap-3 rounded-xl border bg-teal-50/50 p-4 dark:border-teal-900/30 dark:bg-teal-900/10">
-                    <div class="rounded-lg bg-teal-100 p-2 dark:bg-teal-900/30">
-                        <DollarSign class="h-4 w-4 text-teal-600" />
+                <div class="flex items-center gap-3 rounded-xl border bg-brand-50/50 p-4 dark:border-brand-900/30 dark:bg-brand-900/10">
+                    <div class="rounded-lg bg-brand-100 p-2 dark:bg-brand-900/30">
+                        <DollarSign class="h-4 w-4 text-brand-600" />
                     </div>
                     <div class="min-w-0">
                         <p class="truncate text-lg font-bold">{{ formatCurrency(stats.todayRevenue) }}</p>

@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import InfoTip from '@/components/InfoTip.vue';
 import { Head, useForm, router } from '@inertiajs/vue3';
+import { ref, watch } from 'vue';
+import InfoTip from '@/components/InfoTip.vue';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useBrand } from '@/composables/useBrand';
 import { useTenant } from '@/composables/useTenant';
-import { ref, watch } from 'vue';
+
+const brand = useBrand();
 
 const props = defineProps<{
     step: number;
@@ -71,9 +74,9 @@ function skipPin() {
         <div class="w-full max-w-lg">
             <div class="mb-8 text-center">
                 <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-primary text-2xl font-bold text-primary-foreground">
-                    O
+                    {{ brand.company.charAt(0) }}
                 </div>
-                <h1 class="text-2xl font-bold tracking-tight">Welcome to OmniPOS</h1>
+                <h1 class="text-2xl font-bold tracking-tight">Welcome to {{ brand.name }}</h1>
                 <p class="mt-1 text-muted-foreground">
                     {{ step === 1 ? 'Set up your first branch to get started' : 'Almost done! Set up your POS PIN' }}
                 </p>

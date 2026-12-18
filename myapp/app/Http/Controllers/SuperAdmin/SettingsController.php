@@ -19,7 +19,7 @@ class SettingsController extends Controller
     public function index(): Response
     {
         $settings = [
-            'app_name' => SystemSetting::get('app_name', 'OmniPOS'),
+            'app_name' => SystemSetting::get('app_name', config('brand.name')),
             'registration_enabled' => SystemSetting::get('registration_enabled', '1'),
             'default_plan' => SystemSetting::get('default_plan', ''),
             'trial_days' => SystemSetting::get('trial_days', '14'),

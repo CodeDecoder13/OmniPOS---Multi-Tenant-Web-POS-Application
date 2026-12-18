@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import { Package, AlertTriangle, Warehouse, ArrowUpDown } from 'lucide-vue-next';
+import { computed } from 'vue';
 import type { InventoryReport } from '@/types';
 
 const props = defineProps<{
@@ -85,14 +85,14 @@ const stockBarOptions = computed(() => ({
         <!-- Summary Cards -->
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div class="group relative overflow-hidden rounded-2xl border bg-card p-5 transition-all hover:shadow-lg hover:-translate-y-0.5">
-                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-teal-500 to-emerald-600 opacity-80" />
+                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-500 to-emerald-600 opacity-80" />
                 <div class="flex items-start justify-between">
                     <div class="space-y-2">
                         <p class="text-sm font-medium text-muted-foreground">Total Stock Value</p>
                         <p class="text-2xl font-bold tracking-tight">{{ formatCurrency(data.total_stock_value) }}</p>
                     </div>
-                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/10">
-                        <Warehouse class="h-5 w-5 text-teal-600 dark:text-teal-400" />
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500/10">
+                        <Warehouse class="h-5 w-5 text-brand-600 dark:text-brand-400" />
                     </div>
                 </div>
             </div>
@@ -121,14 +121,14 @@ const stockBarOptions = computed(() => ({
                 </div>
             </div>
             <div class="group relative overflow-hidden rounded-2xl border bg-card p-5 transition-all hover:shadow-lg hover:-translate-y-0.5">
-                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-cyan-500 to-blue-600 opacity-80" />
+                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-alt-500 to-blue-600 opacity-80" />
                 <div class="flex items-start justify-between">
                     <div class="space-y-2">
                         <p class="text-sm font-medium text-muted-foreground">Movement Types</p>
                         <p class="text-2xl font-bold tracking-tight">{{ data.stock_movement.length }}</p>
                     </div>
-                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/10">
-                        <ArrowUpDown class="h-5 w-5 text-cyan-600 dark:text-cyan-400" />
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-alt-500/10">
+                        <ArrowUpDown class="h-5 w-5 text-brand-alt-600 dark:text-brand-alt-400" />
                     </div>
                 </div>
             </div>

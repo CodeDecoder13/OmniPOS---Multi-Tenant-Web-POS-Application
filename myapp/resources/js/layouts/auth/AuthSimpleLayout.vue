@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import BrandFooterCredit from '@/components/BrandFooterCredit.vue';
+import BrandMark from '@/components/BrandMark.vue';
+import { useBrand } from '@/composables/useBrand';
 import { home } from '@/routes';
+
+const brand = useBrand();
 
 defineProps<{
     title?: string;
@@ -19,14 +24,8 @@ defineProps<{
                         :href="home()"
                         class="flex flex-col items-center gap-2 font-medium"
                     >
-                        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-600">
-                            <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                            </svg>
-                        </div>
-                        <span class="text-2xl font-bold">
-                            Omni<span class="text-teal-600">POS</span>
-                        </span>
+                        <BrandMark class="h-10 w-10 text-xl" />
+                        <span class="text-2xl font-bold">{{ brand.name }}</span>
                     </Link>
                     <div class="space-y-2 text-center">
                         <h1 class="text-xl font-medium">{{ title }}</h1>
@@ -38,5 +37,6 @@ defineProps<{
                 <slot />
             </div>
         </div>
+        <BrandFooterCredit />
     </div>
 </template>

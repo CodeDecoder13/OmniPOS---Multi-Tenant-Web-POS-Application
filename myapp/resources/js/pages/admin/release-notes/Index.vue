@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import AdminLayout from '@/layouts/AdminLayout.vue';
-import { Button } from '@/components/ui/button';
-import type { BreadcrumbItem, PaginatedData, ReleaseNote } from '@/types';
 import { Plus } from 'lucide-vue-next';
+import { Button } from '@/components/ui/button';
+import AdminLayout from '@/layouts/AdminLayout.vue';
+import type { BreadcrumbItem, PaginatedData, ReleaseNote } from '@/types';
 
 defineProps<{
     releaseNotes: PaginatedData<ReleaseNote>;
@@ -32,7 +32,7 @@ function formatDate(date: string | null): string {
         <div class="flex flex-col gap-6 p-6">
             <div class="flex items-center justify-between">
                 <h1 class="text-2xl font-bold">Release Notes</h1>
-                <Button as-child class="bg-teal-600 hover:bg-teal-700">
+                <Button as-child class="bg-brand-600 hover:bg-brand-700">
                     <Link href="/admin/release-notes/create">
                         <Plus class="mr-1 size-4" />
                         Create Release Note
@@ -111,7 +111,7 @@ function formatDate(date: string | null): string {
                         :href="link.url"
                         class="rounded-lg px-3 py-1.5 text-sm"
                         :class="link.active
-                            ? 'bg-teal-600 text-white'
+                            ? 'bg-brand-600 text-white'
                             : 'hover:bg-gray-100 dark:hover:bg-gray-800'"
                         v-html="link.label"
                     />

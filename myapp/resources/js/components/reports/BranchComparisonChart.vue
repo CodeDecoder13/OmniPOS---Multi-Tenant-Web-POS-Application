@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import { GitBranch, MapPin } from 'lucide-vue-next';
+import { computed } from 'vue';
 import type { BranchComparisonItem } from '@/types';
 
 const props = defineProps<{
@@ -109,7 +109,7 @@ const chartOptions = computed(() => ({
             </div>
             <div class="flex items-center gap-6">
                 <div class="flex items-center gap-2">
-                    <span class="h-3 w-3 rounded bg-teal-500" />
+                    <span class="h-3 w-3 rounded bg-brand-500" />
                     <span class="text-sm text-muted-foreground">Revenue</span>
                 </div>
                 <div class="flex items-center gap-2">

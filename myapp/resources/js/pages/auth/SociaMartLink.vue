@@ -5,7 +5,10 @@ import PasswordInput from '@/components/PasswordInput.vue';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { useBrand } from '@/composables/useBrand';
 import AuthLayout from '@/layouts/AuthLayout.vue';
+
+const brand = useBrand();
 
 defineProps<{
     email: string;
@@ -15,7 +18,7 @@ defineProps<{
 <template>
     <AuthLayout
         title="Connect your SociaMart account"
-        :description="`An OmniPOS account already exists for ${email}. Enter its password to connect it to SociaMart.`"
+        :description="`A ${brand.name} account already exists for ${email}. Enter its password to connect it to SociaMart.`"
     >
         <Head title="Connect SociaMart" />
 

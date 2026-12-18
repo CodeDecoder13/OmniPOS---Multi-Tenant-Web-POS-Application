@@ -7,7 +7,7 @@ import '../css/app.css';
 import { initializeTheme } from '@/composables/useAppearance';
 import i18n from '@/plugins/i18n';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = import.meta.env.VITE_APP_NAME || 'SociaMart POS';
 
 createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),

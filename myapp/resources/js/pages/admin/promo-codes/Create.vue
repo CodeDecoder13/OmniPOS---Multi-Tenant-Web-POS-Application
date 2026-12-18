@@ -1,16 +1,5 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
-import AdminLayout from '@/layouts/AdminLayout.vue';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
-import { Separator } from '@/components/ui/separator';
-import { Badge } from '@/components/ui/badge';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import InputError from '@/components/InputError.vue';
 import {
     Sparkles,
     Rocket,
@@ -25,6 +14,17 @@ import {
     Copy,
     Check,
 } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
+import InputError from '@/components/InputError.vue';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
+import { Switch } from '@/components/ui/switch';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import AdminLayout from '@/layouts/AdminLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 
 const props = defineProps<{
@@ -439,13 +439,13 @@ const previewValidity = computed(() => {
                                         :key="plan.slug"
                                         class="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 transition"
                                         :class="form.applicable_plans.includes(plan.slug)
-                                            ? 'border-teal-600 bg-teal-50 dark:border-teal-500 dark:bg-teal-950/20'
+                                            ? 'border-brand-600 bg-brand-50 dark:border-brand-500 dark:bg-brand-950/20'
                                             : 'border-gray-200 dark:border-gray-700'"
                                     >
                                         <input
                                             type="checkbox"
                                             :checked="form.applicable_plans.includes(plan.slug)"
-                                            class="rounded border-gray-300 text-teal-600 focus:ring-teal-500"
+                                            class="rounded border-gray-300 text-brand-600 focus:ring-brand-500"
                                             @change="togglePlan(plan.slug)"
                                         />
                                         <span class="text-sm">{{ plan.name }}</span>
@@ -482,7 +482,7 @@ const previewValidity = computed(() => {
                                 <Button type="button" variant="outline" as-child>
                                     <Link href="/admin/promo-codes">Cancel</Link>
                                 </Button>
-                                <Button type="submit" :disabled="form.processing" class="bg-teal-600 hover:bg-teal-700">
+                                <Button type="submit" :disabled="form.processing" class="bg-brand-600 hover:bg-brand-700">
                                     Create Promo Code
                                 </Button>
                             </div>
@@ -521,7 +521,7 @@ const previewValidity = computed(() => {
                             <!-- Discount -->
                             <div class="flex flex-col gap-1">
                                 <span class="text-xs font-medium text-muted-foreground">Discount</span>
-                                <span class="text-lg font-bold text-teal-600 dark:text-teal-400">
+                                <span class="text-lg font-bold text-brand-600 dark:text-brand-400">
                                     {{ previewDiscount }}
                                 </span>
                             </div>

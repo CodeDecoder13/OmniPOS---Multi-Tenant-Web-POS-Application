@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import {
     Sparkles, TrendingUp, TrendingDown, ShoppingCart, DollarSign,
     Target, Clock, Minus,
 } from 'lucide-vue-next';
-import TenantLayout from '@/layouts/TenantLayout.vue';
-import { useTenant } from '@/composables/useTenant';
+import { computed } from 'vue';
+import { Card } from '@/components/ui/card';
 import { useCurrency } from '@/composables/useCurrency';
-import type { AIInsightsSummary, AIInsight, ForecastData, PeakHour, ProductTrend } from '@/types/models';
+import { useTenant } from '@/composables/useTenant';
+import TenantLayout from '@/layouts/TenantLayout.vue';
 import type { BreadcrumbItem } from '@/types';
+import type { AIInsightsSummary, AIInsight, ForecastData, PeakHour, ProductTrend } from '@/types/models';
 
 const props = defineProps<{
     summary: AIInsightsSummary;
@@ -35,8 +36,8 @@ const kpiCards = computed(() => [
         value: `${props.summary.revenue_change >= 0 ? '+' : ''}${props.summary.revenue_change}%`,
         positive: props.summary.revenue_change >= 0,
         icon: DollarSign,
-        gradient: 'from-teal-400/90 to-teal-600/90',
-        shadow: 'shadow-teal-500/20',
+        gradient: 'from-brand-400/90 to-brand-600/90',
+        shadow: 'shadow-brand-500/20',
     },
     {
         label: 'Order Change',
@@ -226,7 +227,7 @@ const insightIconClass: Record<string, string> = {
             <!-- Header -->
             <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 text-white shadow-md">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white">
                         <Sparkles class="h-5 w-5" />
                     </div>
                     <div>
@@ -238,10 +239,10 @@ const insightIconClass: Record<string, string> = {
 
             <!-- Row 1: KPI Cards -->
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div v-for="kpi in kpiCards" :key="kpi.label" class="glass-card rounded-xl p-5">
+                <Card v-for="kpi in kpiCards" :key="kpi.label" class="gap-0 rounded-xl p-5">
                     <div class="flex items-center justify-between">
                         <p class="text-sm font-medium text-muted-foreground">{{ kpi.label }}</p>
-                        <div class="rounded-lg bg-gradient-to-br p-2 shadow-md" :class="[kpi.gradient, kpi.shadow]">
+                        <div class="rounded-lg bg-brand-600 p-2">
                             <component :is="kpi.icon" class="h-4 w-4 text-white" />
                         </div>
                     </div>
@@ -249,17 +250,12 @@ const insightIconClass: Record<string, string> = {
                         {{ kpi.value }}
                     </p>
                     <p class="mt-1 text-xs text-muted-foreground">vs last month</p>
-                </div>
+                </Card>
             </div>
 
             <!-- Row 2: Insight Cards Grid -->
             <div v-if="insights.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <div
-                    v-for="(insight, idx) in insights"
-                    :key="idx"
-                    class="glass-card rounded-xl border-l-4 p-5"
-                    :class="insightBorderClass[insight.type]"
-                >
+                <Card v-for="(insight, idx) in insights" :key="idx" class="gap-0 rounded-xl border-l-4 p-5" :class="insightBorderClass[insight.type]" >
                     <div class="flex items-start justify-between">
                         <div class="flex-1">
                             <div class="mb-1 flex items-center gap-2">
@@ -284,13 +280,13 @@ const insightIconClass: Record<string, string> = {
                             {{ insight.metric }}
                         </span>
                     </div>
-                </div>
+                </Card>
             </div>
 
             <!-- Row 3: Forecast Chart + Peak Hours -->
             <div class="grid gap-4 lg:grid-cols-3">
                 <!-- Sales Forecast (2 cols) -->
-                <div class="glass-card rounded-xl p-5 lg:col-span-2">
+                <Card class="gap-0 rounded-xl p-5 lg:col-span-2">
                     <div class="mb-4">
                         <h3 class="font-semibold">Sales Forecast</h3>
                         <p class="text-xs text-muted-foreground">90-day historical + 30-day projection</p>
@@ -302,10 +298,10 @@ const insightIconClass: Record<string, string> = {
                         <TrendingUp class="h-10 w-10 opacity-30" />
                         <p class="text-sm">Not enough data for forecasting</p>
                     </div>
-                </div>
+                </Card>
 
                 <!-- Peak Hours (1 col) -->
-                <div class="glass-card rounded-xl p-5">
+                <Card class="gap-0 rounded-xl p-5">
                     <div class="mb-4 flex items-center gap-2">
                         <Clock class="h-4 w-4 text-violet-500" />
                         <div>
@@ -320,11 +316,11 @@ const insightIconClass: Record<string, string> = {
                         <Clock class="h-10 w-10 opacity-30" />
                         <p class="text-sm">No peak hour data yet</p>
                     </div>
-                </div>
+                </Card>
             </div>
 
             <!-- Row 4: Product Trends Table -->
-            <div class="glass-card rounded-xl p-5">
+            <Card class="gap-0 rounded-xl p-5">
                 <div class="mb-4">
                     <h3 class="font-semibold">Product Trends</h3>
                     <p class="text-xs text-muted-foreground">Top 10 products — this month vs last month</p>
@@ -366,7 +362,7 @@ const insightIconClass: Record<string, string> = {
                 <div v-else class="flex h-40 items-center justify-center text-sm text-muted-foreground">
                     No product trend data yet
                 </div>
-            </div>
+            </Card>
         </div>
     </TenantLayout>
 </template>

@@ -119,6 +119,6 @@
     @endif
 
     <div class="separator"></div>
-    <div class="footer">Printed: {{ now()->format('M d, Y h:i A') }}</div>
+    <div class="footer">Printed: {{ now()->format('M d, Y h:i A') }}<br>{{ config('brand.footer_credit') }}</div>
 </body>
 </html>

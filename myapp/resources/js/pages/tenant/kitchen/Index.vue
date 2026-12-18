@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { onMounted, computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { ArrowLeft, ChefHat, Volume2, VolumeX } from 'lucide-vue-next';
+import { onMounted, computed } from 'vue';
+import KitchenOrderCard from '@/components/kitchen/KitchenOrderCard.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import KitchenOrderCard from '@/components/kitchen/KitchenOrderCard.vue';
+import { useBrand } from '@/composables/useBrand';
 import { useKitchenDisplay } from '@/composables/useKitchenDisplay';
 import { useTenant } from '@/composables/useTenant';
 import type { Order, KitchenStatus } from '@/types';
+
+const brand = useBrand();
 
 const props = defineProps<{
     orders: Order[];
@@ -117,5 +120,6 @@ onMounted(() => {
                 />
             </div>
         </main>
+        <p class="shrink-0 border-t border-gray-700 bg-gray-800 py-0.5 text-center text-[10px] text-gray-400">{{ brand.footerCredit }}</p>
     </div>
 </template>

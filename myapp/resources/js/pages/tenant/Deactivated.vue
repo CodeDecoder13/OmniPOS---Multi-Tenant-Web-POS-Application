@@ -1,5 +1,10 @@
 <script setup lang="ts">
 import { ShieldX } from 'lucide-vue-next';
+import BrandFooterCredit from '@/components/BrandFooterCredit.vue';
+import BrandMark from '@/components/BrandMark.vue';
+import { useBrand } from '@/composables/useBrand';
+
+const brand = useBrand();
 
 defineProps<{
     tenantName: string;
@@ -7,12 +12,12 @@ defineProps<{
 </script>
 
 <template>
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-teal-50 to-teal-100 dark:from-gray-950 dark:to-gray-900">
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-brand-50 to-brand-100 dark:from-gray-950 dark:to-gray-900">
         <div class="flex w-full max-w-md flex-col items-center gap-6 px-4">
             <!-- Logo -->
             <div class="flex items-center gap-3">
-                <img src="/images/icon.png" alt="OmniPOS" class="h-10 w-10" />
-                <span class="text-2xl font-bold tracking-tight text-teal-600 dark:text-teal-400">OmniPOS</span>
+                <BrandMark class="h-10 w-10 text-xl" />
+                <span class="text-2xl font-bold tracking-tight text-brand-600 dark:text-brand-400">{{ brand.name }}</span>
             </div>
 
             <!-- Card -->
@@ -28,15 +33,15 @@ defineProps<{
                 <!-- Body -->
                 <p class="mb-6 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
                     Your organization <strong class="font-medium text-gray-900 dark:text-gray-100">{{ tenantName }}</strong>
-                    has been deactivated. Please contact the OmniPOS support team for assistance.
+                    has been deactivated. Please contact the {{ brand.name }} support team for assistance.
                 </p>
 
                 <!-- Support email -->
                 <a
-                    href="mailto:support@omnipos.shop"
-                    class="mb-6 inline-block text-sm font-medium text-teal-600 hover:text-teal-700 dark:text-teal-400 dark:hover:text-teal-300"
+                    :href="`mailto:${brand.supportEmail}`"
+                    class="mb-6 inline-block text-sm font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300"
                 >
-                    support@omnipos.shop
+                    {{ brand.supportEmail }}
                 </a>
 
                 <!-- Divider -->
@@ -45,11 +50,12 @@ defineProps<{
                 <!-- Dashboard link -->
                 <a
                     href="/dashboard"
-                    class="inline-flex items-center justify-center rounded-lg bg-teal-600 px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-700 dark:bg-teal-500 dark:hover:bg-teal-600"
+                    class="inline-flex items-center justify-center rounded-lg bg-brand-600 px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-600"
                 >
                     Go to Dashboard
                 </a>
             </div>
+            <BrandFooterCredit />
         </div>
     </div>
 </template>

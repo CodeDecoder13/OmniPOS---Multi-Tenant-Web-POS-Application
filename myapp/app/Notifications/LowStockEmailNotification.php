@@ -28,12 +28,12 @@ class LowStockEmailNotification extends Notification implements ShouldQueue
     {
         return (new MailMessage)
             ->subject("Low Stock Alert: {$this->productName} — {$this->tenantName}")
-            ->greeting("Low Stock Alert")
+            ->greeting('Low Stock Alert')
             ->line("**{$this->productName}** at **{$this->branchName}** is running low on stock.")
             ->line("**Current Stock:** {$this->currentStock}")
             ->line("**Threshold:** {$this->threshold}")
             ->line('Please restock this item as soon as possible.')
             ->action('View Inventory', url('/dashboard'))
-            ->salutation('— ' . config('app.name'));
+            ->salutation('— '.config('brand.name'));
     }
 }

@@ -144,7 +144,7 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        // Features::registration() is off on purpose: sign-up happens on SociaMart (see the /register route in routes/web.php).
         Features::resetPasswords(),
         Features::emailVerification(),
         Features::twoFactorAuthentication([

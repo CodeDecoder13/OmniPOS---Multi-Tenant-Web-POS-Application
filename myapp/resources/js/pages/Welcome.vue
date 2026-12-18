@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { ref, onMounted, onUnmounted } from 'vue';
 import {
     ArrowRight, Sparkles, Check, Menu, X,
     Monitor, ClipboardList, BarChart3, Building2, ShieldCheck, Heart,
@@ -12,10 +11,14 @@ import {
     Tag, Clock, Truck, CalendarDays, Zap, Globe, Boxes, ChefHat, Star, Users,
     FileSpreadsheet, Lock, QrCode, Bell, Timer, Shuffle, TableProperties, Megaphone,
     Scissors, PawPrint, Smartphone, WashingMachine, CupSoda,
-    Cookie, Eye, UsersRound, ChevronDown, ChevronUp, ArrowUp, Quote, MessageSquareQuote,
+    Cookie, Eye, UsersRound, ChevronDown, ChevronUp, ArrowUp,
 } from 'lucide-vue-next';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { ref, onMounted, onUnmounted } from 'vue';
+import BrandMark from '@/components/BrandMark.vue';
+import PlanCards from '@/components/PlanCards.vue';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { useBrand } from '@/composables/useBrand';
 import type { Plan } from '@/types';
 
 interface SiteStats {
@@ -25,14 +28,14 @@ interface SiteStats {
     total_businesses: number;
 }
 
+const brand = useBrand();
+
 const props = withDefaults(
     defineProps<{
-        canRegister: boolean;
         plans: Plan[];
         siteStats: SiteStats;
     }>(),
     {
-        canRegister: true,
         siteStats: () => ({ total_visits: 0, unique_visitors_today: 0, unique_visitors_month: 0, total_businesses: 0 }),
     },
 );
@@ -42,12 +45,6 @@ const scrolled = ref(false);
 const activeFeatureTab = ref(0);
 const showBackToTop = ref(false);
 const openFaqIndex = ref<number | null>(null);
-
-const ANNUAL_DISCOUNT = 20; // percent off when billed yearly
-const billing = ref<'monthly' | 'annual'>('monthly');
-const peso = (n: number) => `₱${Math.round(n).toLocaleString('en-PH')}`;
-const monthlyPrice = (p: Plan) =>
-    billing.value === 'annual' ? Number(p.price) * (1 - ANNUAL_DISCOUNT / 100) : Number(p.price);
 
 // Count-up animation state
 const countUpValues = ref({
@@ -157,17 +154,11 @@ function scrollTo(id: string) {
 const jsonLd = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
-    name: 'OmniPOS',
+    name: brand.name,
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
-    description: 'All-in-one cloud POS system built for Filipino businesses. Manage sales, inventory, multi-branch operations, and analytics.',
-    url: 'https://omnipos.shop',
-    offers: {
-        '@type': 'AggregateOffer',
-        priceCurrency: 'PHP',
-        lowPrice: '0',
-        offerCount: props.plans.length,
-    },
+    description: brand.description,
+    url: brand.url,
     featureList: [
         'Point of Sale',
         'Inventory Management',
@@ -186,21 +177,16 @@ const jsonLd = JSON.stringify({
         'Low Stock Notifications',
         'Auto Stock Reorder',
     ],
-    screenshot: 'https://omnipos.shop/og-image.png',
-    aggregateRating: {
-        '@type': 'AggregateRating',
-        ratingValue: '4.8',
-        ratingCount: '50',
-    },
+    screenshot: `${brand.url}/og-image.png`,
 });
 
 const orgJsonLd = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: 'OmniPOS',
-    url: 'https://omnipos.shop',
-    logo: 'https://omnipos.shop/favicon.svg',
-    description: 'The all-in-one point-of-sale system built for Filipino businesses.',
+    name: brand.name,
+    url: brand.url,
+    logo: `${brand.url}/favicon.svg`,
+    description: brand.tagline,
     contactPoint: {
         '@type': 'ContactPoint',
         contactType: 'customer support',
@@ -371,7 +357,7 @@ const showcases = [
 ];
 
 const howItWorks = [
-    { icon: UserPlus, title: 'Create Account', description: 'Sign up for free in under a minute. No credit card required.' },
+    { icon: UserPlus, title: 'Create Account', description: 'Sign in with your SociaMart account. Your store is created for you.' },
     { icon: Settings, title: 'Setup Your Store', description: 'Add products, set up branches, and configure your team roles.' },
     { icon: Play, title: 'Start Selling', description: 'Open your POS, process your first sale, and print receipts.' },
     { icon: Rocket, title: 'Grow & Scale', description: 'Add branches, analyze reports, and expand your business.' },
@@ -396,48 +382,46 @@ const businessTypes = [
 ];
 
 // --- Cookie consent ---
-const cookiesDecided = localStorage.getItem('omnipos_cookies_accepted');
+const cookiesDecided = localStorage.getItem('sociamart_pos_cookies_accepted');
 const showCookieModal = ref(!cookiesDecided);
 
 function acceptCookies() {
-    localStorage.setItem('omnipos_cookies_accepted', 'accepted');
+    localStorage.setItem('sociamart_pos_cookies_accepted', 'accepted');
     showCookieModal.value = false;
 }
 
 function declineCookies() {
-    localStorage.setItem('omnipos_cookies_accepted', 'declined');
+    localStorage.setItem('sociamart_pos_cookies_accepted', 'declined');
     showCookieModal.value = false;
 }
 </script>
 
 <template>
-    <Head title="OmniPOS — All-in-One POS System for Philippine Businesses | Free POS Software">
-        <meta name="description" content="OmniPOS is the all-in-one cloud POS system built for Filipino businesses. Manage sales, inventory, multi-branch operations, and analytics. Free plan available — no credit card required." />
-        <meta name="keywords" content="POS system Philippines, point of sale software, cloud POS, free POS system, multi-branch POS, inventory management, sales analytics, Filipino business, restaurant POS, retail POS" />
-        <meta name="author" content="OmniPOS" />
+    <Head :title="brand.tagline">
+        <meta name="description" :content="brand.description" />
+        <meta name="author" :content="brand.name" />
         <meta name="robots" content="index, follow" />
-        <link rel="canonical" href="https://omnipos.shop/" />
+        <link rel="canonical" :href="`${brand.url}/`" />
 
         <!-- Open Graph -->
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://omnipos.shop/" />
-        <meta property="og:title" content="OmniPOS — All-in-One POS System for Philippine Businesses" />
-        <meta property="og:description" content="Manage sales, inventory, multi-branch operations, and analytics with the most complete POS solution built for Filipino businesses. Start free today." />
-        <meta property="og:image" content="https://omnipos.shop/og-image.png" />
-        <meta property="og:site_name" content="OmniPOS" />
+        <meta property="og:url" :content="`${brand.url}/`" />
+        <meta property="og:title" :content="`${brand.name}: ${brand.tagline}`" />
+        <meta property="og:description" :content="brand.description" />
+        <meta property="og:image" :content="`${brand.url}/og-image.png`" />
+        <meta property="og:site_name" :content="brand.name" />
         <meta property="og:locale" content="en_PH" />
 
         <!-- Twitter Card -->
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="OmniPOS — All-in-One POS System for Philippine Businesses" />
-        <meta name="twitter:description" content="Manage sales, inventory, multi-branch operations, and analytics with the most complete POS solution built for Filipino businesses." />
-        <meta name="twitter:image" content="https://omnipos.shop/og-image.png" />
+        <meta name="twitter:title" :content="`${brand.name}: ${brand.tagline}`" />
+        <meta name="twitter:description" :content="brand.description" />
+        <meta name="twitter:image" :content="`${brand.url}/og-image.png`" />
 
         <!-- Additional SEO -->
-        <meta name="theme-color" content="#0d9488" />
-        <meta name="application-name" content="OmniPOS" />
+        <meta name="application-name" :content="brand.name" />
         <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-title" content="OmniPOS" />
+        <meta name="apple-mobile-web-app-title" :content="brand.name" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 
@@ -455,43 +439,38 @@ function declineCookies() {
                 : 'border-transparent bg-white/60 dark:bg-gray-950/60'"
         >
             <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-                <a href="/" class="flex items-center gap-2" aria-label="OmniPOS — Go to homepage">
-                    <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-600">
-                        <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                        </svg>
-                    </div>
-                    <span class="text-xl font-bold">OmniPOS</span>
+                <a href="/" class="flex items-center gap-2" :aria-label="`${brand.name} — Go to homepage`">
+                    <BrandMark class="h-9 w-9 text-base" />
+                    <span class="text-xl font-bold">{{ brand.name }}</span>
                 </a>
 
                 <!-- Desktop nav -->
                 <div class="hidden items-center gap-8 md:flex">
-                    <Link href="/features" class="text-sm text-gray-600 transition hover:text-teal-600 dark:text-gray-400 dark:hover:text-teal-400">Features</Link>
-                    <Link href="/how-it-works" class="text-sm text-gray-600 transition hover:text-teal-600 dark:text-gray-400 dark:hover:text-teal-400">How It Works</Link>
-                    <Link href="/pricing" class="text-sm text-gray-600 transition hover:text-teal-600 dark:text-gray-400 dark:hover:text-teal-400">Pricing</Link>
-                    <button @click="scrollTo('faq')" class="cursor-pointer text-sm text-gray-600 transition hover:text-teal-600 dark:text-gray-400 dark:hover:text-teal-400">FAQ</button>
-                    <Link href="/about" class="text-sm text-gray-600 transition hover:text-teal-600 dark:text-gray-400 dark:hover:text-teal-400">About</Link>
+                    <Link href="/features" class="text-sm text-gray-600 transition hover:text-brand-600 dark:text-gray-400 dark:hover:text-brand-400">Features</Link>
+                    <Link href="/how-it-works" class="text-sm text-gray-600 transition hover:text-brand-600 dark:text-gray-400 dark:hover:text-brand-400">How It Works</Link>
+                    <Link href="/pricing" class="text-sm text-gray-600 transition hover:text-brand-600 dark:text-gray-400 dark:hover:text-brand-400">Pricing</Link>
+                    <button @click="scrollTo('faq')" class="cursor-pointer text-sm text-gray-600 transition hover:text-brand-600 dark:text-gray-400 dark:hover:text-brand-400">FAQ</button>
+                    <Link href="/about" class="text-sm text-gray-600 transition hover:text-brand-600 dark:text-gray-400 dark:hover:text-brand-400">About</Link>
                 </div>
 
                 <div class="hidden items-center gap-3 md:flex">
                     <Link
                         v-if="$page.props.auth.user"
                         href="/dashboard"
-                        class="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-teal-700"
+                        class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700"
                     >
                         Dashboard
                     </Link>
                     <template v-else>
-                        <Link href="/login" class="rounded-lg px-4 py-2 text-sm font-medium text-gray-700 transition hover:text-teal-600 dark:text-gray-300 dark:hover:text-teal-400">
+                        <Link href="/login" class="rounded-lg px-4 py-2 text-sm font-medium text-gray-700 transition hover:text-brand-600 dark:text-gray-300 dark:hover:text-brand-400">
                             Log in
                         </Link>
-                        <Link
-                            v-if="canRegister"
-                            href="/register"
-                            class="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-teal-700"
+                        <a
+                            :href="brand.signInUrl"
+                            class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700"
                         >
                             Get Started
-                        </Link>
+                        </a>
                     </template>
                 </div>
 
@@ -513,16 +492,16 @@ function declineCookies() {
             >
                 <div v-if="mobileMenuOpen" class="border-t border-gray-200 px-4 py-4 md:hidden dark:border-gray-800">
                     <div class="flex flex-col gap-3">
-                        <Link href="/features" class="text-left text-sm text-gray-600 hover:text-teal-600 dark:text-gray-400">Features</Link>
-                        <Link href="/how-it-works" class="text-left text-sm text-gray-600 hover:text-teal-600 dark:text-gray-400">How It Works</Link>
-                        <Link href="/pricing" class="text-left text-sm text-gray-600 hover:text-teal-600 dark:text-gray-400">Pricing</Link>
-                        <button @click="scrollTo('faq')" class="cursor-pointer text-left text-sm text-gray-600 hover:text-teal-600 dark:text-gray-400">FAQ</button>
-                        <Link href="/about" class="text-left text-sm text-gray-600 hover:text-teal-600 dark:text-gray-400">About</Link>
+                        <Link href="/features" class="text-left text-sm text-gray-600 hover:text-brand-600 dark:text-gray-400">Features</Link>
+                        <Link href="/how-it-works" class="text-left text-sm text-gray-600 hover:text-brand-600 dark:text-gray-400">How It Works</Link>
+                        <Link href="/pricing" class="text-left text-sm text-gray-600 hover:text-brand-600 dark:text-gray-400">Pricing</Link>
+                        <button @click="scrollTo('faq')" class="cursor-pointer text-left text-sm text-gray-600 hover:text-brand-600 dark:text-gray-400">FAQ</button>
+                        <Link href="/about" class="text-left text-sm text-gray-600 hover:text-brand-600 dark:text-gray-400">About</Link>
                         <hr class="border-gray-200 dark:border-gray-800" />
-                        <Link v-if="$page.props.auth.user" href="/dashboard" class="text-sm font-medium text-teal-600">Dashboard</Link>
+                        <Link v-if="$page.props.auth.user" href="/dashboard" class="text-sm font-medium text-brand-600">Dashboard</Link>
                         <template v-else>
                             <Link href="/login" class="text-sm text-gray-700 dark:text-gray-300">Log in</Link>
-                            <Link v-if="canRegister" href="/register" class="rounded-lg bg-teal-600 px-4 py-2 text-center text-sm font-medium text-white">Get Started</Link>
+                            <a :href="brand.signInUrl" class="rounded-lg bg-brand-600 px-4 py-2 text-center text-sm font-medium text-white">Get Started</a>
                         </template>
                     </div>
                 </div>
@@ -530,7 +509,7 @@ function declineCookies() {
         </nav>
 
         <!-- ==================== 2. HERO SECTION ==================== -->
-        <section class="relative overflow-hidden" aria-label="Hero — OmniPOS overview">
+        <section class="relative overflow-hidden" :aria-label="`Hero — ${brand.name} overview`">
             <!-- Animated gradient background -->
             <div class="hero-bg absolute inset-0"></div>
             <div class="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,0.03)_1px,transparent_1px)] bg-[size:4rem_4rem] dark:bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)]"></div>
@@ -539,14 +518,14 @@ function declineCookies() {
                 <div class="grid items-center gap-12 lg:grid-cols-2">
                     <!-- Left: Text content -->
                     <div class="text-center lg:text-left" data-animate>
-                        <span class="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-4 py-1.5 text-sm font-medium text-teal-700 dark:border-teal-800 dark:bg-teal-900/30 dark:text-teal-300">
+                        <span class="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-4 py-1.5 text-sm font-medium text-brand-700 dark:border-brand-800 dark:bg-brand-900/30 dark:text-brand-300">
                             <Sparkles class="h-4 w-4" />
                             Built for Filipino Businesses
                         </span>
 
                         <h1 class="mt-6 text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
                             The All-in-One
-                            <span class="bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent dark:from-teal-400 dark:to-cyan-400">
+                            <span class="bg-gradient-to-r from-brand-600 to-brand-alt-600 bg-clip-text text-transparent dark:from-brand-400 dark:to-brand-alt-400">
                                 POS System
                             </span>
                             for Your Business
@@ -558,14 +537,13 @@ function declineCookies() {
                         </p>
 
                         <div class="mt-8 flex flex-col items-center gap-4 sm:flex-row lg:justify-start">
-                            <Link
-                                v-if="canRegister"
-                                href="/register"
-                                class="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-8 py-3 text-base font-semibold text-white shadow-lg shadow-teal-600/25 transition hover:bg-teal-700 hover:shadow-xl hover:shadow-teal-600/30"
+                            <a
+                                :href="brand.signInUrl"
+                                class="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-8 py-3 text-base font-semibold text-white shadow-lg shadow-brand-600/25 transition hover:bg-brand-700 hover:shadow-xl hover:shadow-brand-600/30"
                             >
-                                Get Started Free
+                                Get started
                                 <ArrowRight class="h-4 w-4" />
-                            </Link>
+                            </a>
                             <button
                                 @click="scrollTo('features')"
                                 class="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-8 py-3 text-base font-semibold text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-900"
@@ -577,15 +555,15 @@ function declineCookies() {
                         <!-- Floating stat badges -->
                         <div class="mt-10 flex flex-wrap justify-center gap-4 lg:justify-start">
                             <div class="flex items-center gap-2 rounded-full bg-white/80 px-4 py-2 text-sm font-medium shadow-md backdrop-blur dark:bg-gray-800/80">
-                                <Boxes class="h-4 w-4 text-teal-600" />
+                                <Boxes class="h-4 w-4 text-brand-600" />
                                 20+ Modules
                             </div>
                             <div class="flex items-center gap-2 rounded-full bg-white/80 px-4 py-2 text-sm font-medium shadow-md backdrop-blur dark:bg-gray-800/80">
-                                <Wallet class="h-4 w-4 text-teal-600" />
+                                <Wallet class="h-4 w-4 text-brand-600" />
                                 6 Payment Methods
                             </div>
                             <div class="flex items-center gap-2 rounded-full bg-white/80 px-4 py-2 text-sm font-medium shadow-md backdrop-blur dark:bg-gray-800/80">
-                                <ShieldCheck class="h-4 w-4 text-teal-600" />
+                                <ShieldCheck class="h-4 w-4 text-brand-600" />
                                 50+ Permissions
                             </div>
                         </div>
@@ -601,7 +579,7 @@ function declineCookies() {
                                     <div class="h-3 w-3 rounded-full bg-yellow-400"></div>
                                     <div class="h-3 w-3 rounded-full bg-green-400"></div>
                                 </div>
-                                <div class="mx-auto rounded-md bg-gray-200 px-4 py-1 text-xs text-gray-500 dark:bg-gray-700 dark:text-gray-400">omnipos.shop/pos</div>
+                                <div class="mx-auto rounded-md bg-gray-200 px-4 py-1 text-xs text-gray-500 dark:bg-gray-700 dark:text-gray-400">{{ brand.domain }}/pos</div>
                             </div>
                             <!-- POS body -->
                             <div class="flex gap-3 p-4">
@@ -609,7 +587,7 @@ function declineCookies() {
                                 <div class="flex-1">
                                     <!-- Category pills -->
                                     <div class="mb-3 flex gap-2">
-                                        <div class="rounded-full bg-teal-600 px-3 py-1 text-xs text-white">All</div>
+                                        <div class="rounded-full bg-brand-600 px-3 py-1 text-xs text-white">All</div>
                                         <div class="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-400">Coffee</div>
                                         <div class="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-400">Food</div>
                                         <div class="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-400">Drinks</div>
@@ -619,7 +597,7 @@ function declineCookies() {
                                         <div v-for="i in 6" :key="i" class="rounded-lg border border-gray-100 p-2 dark:border-gray-800">
                                             <div class="mb-1.5 h-12 rounded bg-gradient-to-br from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-700"></div>
                                             <div class="h-2 w-3/4 rounded bg-gray-200 dark:bg-gray-700"></div>
-                                            <div class="mt-1 h-2 w-1/2 rounded bg-teal-200 dark:bg-teal-800"></div>
+                                            <div class="mt-1 h-2 w-1/2 rounded bg-brand-200 dark:bg-brand-800"></div>
                                         </div>
                                     </div>
                                 </div>
@@ -639,7 +617,7 @@ function declineCookies() {
                                             <span class="font-bold text-gray-800 dark:text-gray-200">₱385.00</span>
                                         </div>
                                     </div>
-                                    <div class="mt-2 rounded-md bg-teal-600 py-1.5 text-center text-xs font-semibold text-white">Charge</div>
+                                    <div class="mt-2 rounded-md bg-brand-600 py-1.5 text-center text-xs font-semibold text-white">Charge</div>
                                 </div>
                             </div>
                             <!-- Floating badges -->
@@ -659,24 +637,24 @@ function declineCookies() {
         <section id="stats-bar" class="border-y border-gray-200 bg-gray-50/80 dark:border-gray-800 dark:bg-gray-900/50">
             <div class="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-12 sm:px-6 md:grid-cols-4 lg:px-8" data-animate>
                 <div class="group flex flex-col items-center gap-2 text-center">
-                    <div class="flex h-10 w-10 items-center justify-center rounded-full bg-teal-100 text-teal-600 transition group-hover:scale-110 dark:bg-teal-900/30 dark:text-teal-400">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-600 transition group-hover:scale-110 dark:bg-brand-900/30 dark:text-brand-400">
                         <Eye class="h-5 w-5" />
                     </div>
-                    <div class="text-3xl font-extrabold text-teal-600 tabular-nums sm:text-4xl">{{ countUpValues.total_visits.toLocaleString() }}</div>
+                    <div class="text-3xl font-extrabold text-brand-600 tabular-nums sm:text-4xl">{{ countUpValues.total_visits.toLocaleString() }}</div>
                     <div class="text-sm text-gray-600 dark:text-gray-400">Total Page Views</div>
                 </div>
                 <div class="group flex flex-col items-center gap-2 text-center">
-                    <div class="flex h-10 w-10 items-center justify-center rounded-full bg-cyan-100 text-cyan-600 transition group-hover:scale-110 dark:bg-cyan-900/30 dark:text-cyan-400">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-alt-100 text-brand-alt-600 transition group-hover:scale-110 dark:bg-brand-alt-900/30 dark:text-brand-alt-400">
                         <UsersRound class="h-5 w-5" />
                     </div>
-                    <div class="text-3xl font-extrabold text-cyan-600 tabular-nums sm:text-4xl">{{ countUpValues.unique_visitors_month.toLocaleString() }}</div>
+                    <div class="text-3xl font-extrabold text-brand-alt-600 tabular-nums sm:text-4xl">{{ countUpValues.unique_visitors_month.toLocaleString() }}</div>
                     <div class="text-sm text-gray-600 dark:text-gray-400">Unique Visitors This Month</div>
                 </div>
                 <div class="group flex flex-col items-center gap-2 text-center">
-                    <div class="flex h-10 w-10 items-center justify-center rounded-full bg-teal-100 text-teal-600 transition group-hover:scale-110 dark:bg-teal-900/30 dark:text-teal-400">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-600 transition group-hover:scale-110 dark:bg-brand-900/30 dark:text-brand-400">
                         <Boxes class="h-5 w-5" />
                     </div>
-                    <div class="text-3xl font-extrabold text-teal-600 tabular-nums sm:text-4xl">{{ countUpValues.modules }}+</div>
+                    <div class="text-3xl font-extrabold text-brand-600 tabular-nums sm:text-4xl">{{ countUpValues.modules }}+</div>
                     <div class="text-sm text-gray-600 dark:text-gray-400">Modules</div>
                 </div>
                 <div class="group flex flex-col items-center gap-2 text-center">
@@ -684,7 +662,7 @@ function declineCookies() {
                         <Building2 class="h-5 w-5" />
                     </div>
                     <div class="text-3xl font-extrabold text-emerald-600 tabular-nums sm:text-4xl">{{ countUpValues.total_businesses.toLocaleString() }}</div>
-                    <div class="text-sm text-gray-600 dark:text-gray-400">Businesses Registered</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Stores Set Up</div>
                 </div>
             </div>
         </section>
@@ -695,7 +673,7 @@ function declineCookies() {
                 <div class="text-center" data-animate>
                     <h2 class="text-3xl font-bold sm:text-4xl">Everything You Need to Run Your Business</h2>
                     <p class="mx-auto mt-4 max-w-2xl text-gray-600 dark:text-gray-400">
-                        From small sari-sari stores to multi-branch enterprises, OmniPOS scales with your business.
+                        From small sari-sari stores to multi-branch enterprises, {{ brand.name }} scales with your business.
                     </p>
                 </div>
 
@@ -707,8 +685,8 @@ function declineCookies() {
                         @click="activeFeatureTab = idx"
                         class="flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition"
                         :class="activeFeatureTab === idx
-                            ? 'border-teal-600 bg-teal-600 text-white shadow-md'
-                            : 'border-gray-200 bg-white text-gray-600 hover:border-teal-300 hover:text-teal-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:border-teal-600'"
+                            ? 'border-brand-600 bg-brand-600 text-white shadow-md'
+                            : 'border-gray-200 bg-white text-gray-600 hover:border-brand-300 hover:text-brand-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:border-brand-600'"
                     >
                         <component :is="tab.icon" class="h-4 w-4" />
                         {{ tab.label }}
@@ -729,14 +707,14 @@ function declineCookies() {
                         <div :key="activeFeatureTab" class="grid items-center gap-10 lg:grid-cols-2">
                             <!-- Left: info -->
                             <div>
-                                <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-teal-100 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400">
+                                <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
                                     <component :is="featureTabs[activeFeatureTab].icon" class="h-6 w-6" />
                                 </div>
                                 <h3 class="text-2xl font-bold">{{ featureTabs[activeFeatureTab].title }}</h3>
                                 <p class="mt-3 text-gray-600 dark:text-gray-400">{{ featureTabs[activeFeatureTab].description }}</p>
                                 <ul class="mt-6 space-y-3">
                                     <li v-for="item in featureTabs[activeFeatureTab].items" :key="item" class="flex items-start gap-3 text-sm">
-                                        <Check class="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
+                                        <Check class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
                                         <span class="text-gray-700 dark:text-gray-300">{{ item }}</span>
                                     </li>
                                 </ul>
@@ -747,15 +725,15 @@ function declineCookies() {
                                 <!-- POS mockup for tab 0 -->
                                 <div v-if="activeFeatureTab === 0" class="rounded-xl border border-gray-200 bg-gray-50 p-6 dark:border-gray-800 dark:bg-gray-900/50">
                                     <div class="mb-4 flex gap-2">
-                                        <div class="rounded-full bg-teal-600 px-3 py-1 text-xs text-white">All Items</div>
+                                        <div class="rounded-full bg-brand-600 px-3 py-1 text-xs text-white">All Items</div>
                                         <div class="rounded-full bg-gray-200 px-3 py-1 text-xs dark:bg-gray-700">Beverages</div>
                                         <div class="rounded-full bg-gray-200 px-3 py-1 text-xs dark:bg-gray-700">Snacks</div>
                                     </div>
                                     <div class="grid grid-cols-4 gap-3">
                                         <div v-for="i in 8" :key="i" class="rounded-lg border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-800">
-                                            <div class="mb-2 h-16 rounded bg-gradient-to-br from-teal-50 to-cyan-50 dark:from-teal-900/20 dark:to-cyan-900/20"></div>
+                                            <div class="mb-2 h-16 rounded bg-gradient-to-br from-brand-50 to-brand-alt-50 dark:from-brand-900/20 dark:to-brand-alt-900/20"></div>
                                             <div class="h-2 w-3/4 rounded bg-gray-300 dark:bg-gray-600"></div>
-                                            <div class="mt-1.5 h-2 w-1/2 rounded bg-teal-300 dark:bg-teal-700"></div>
+                                            <div class="mt-1.5 h-2 w-1/2 rounded bg-brand-300 dark:bg-brand-700"></div>
                                         </div>
                                     </div>
                                 </div>
@@ -767,9 +745,9 @@ function declineCookies() {
                                             <span class="text-sm font-medium">{{ item }}</span>
                                             <div class="flex items-center gap-3">
                                                 <div class="h-2 w-20 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
-                                                    <div class="h-full rounded-full" :class="i === 1 ? 'w-1/5 bg-red-500' : i === 3 ? 'w-2/5 bg-yellow-500' : 'w-4/5 bg-teal-500'" ></div>
+                                                    <div class="h-full rounded-full" :class="i === 1 ? 'w-1/5 bg-red-500' : i === 3 ? 'w-2/5 bg-yellow-500' : 'w-4/5 bg-brand-500'" ></div>
                                                 </div>
-                                                <span class="text-xs font-medium" :class="i === 1 ? 'text-red-600' : i === 3 ? 'text-yellow-600' : 'text-teal-600'">
+                                                <span class="text-xs font-medium" :class="i === 1 ? 'text-red-600' : i === 3 ? 'text-yellow-600' : 'text-brand-600'">
                                                     {{ i === 1 ? 'Low' : i === 3 ? 'Medium' : 'Good' }}
                                                 </span>
                                             </div>
@@ -787,7 +765,7 @@ function declineCookies() {
                                     </div>
                                     <!-- Bar chart -->
                                     <div class="flex items-end justify-between gap-2 px-2 pt-4" style="height: 120px">
-                                        <div v-for="(h, i) in [40, 60, 45, 80, 70, 95, 65]" :key="i" class="flex-1 rounded-t bg-gradient-to-t from-teal-600 to-teal-400 dark:from-teal-700 dark:to-teal-500" :style="{ height: h + '%' }"></div>
+                                        <div v-for="(h, i) in [40, 60, 45, 80, 70, 95, 65]" :key="i" class="flex-1 rounded-t bg-gradient-to-t from-brand-600 to-brand-400 dark:from-brand-700 dark:to-brand-500" :style="{ height: h + '%' }"></div>
                                     </div>
                                     <div class="mt-2 flex justify-between px-2 text-xs text-gray-400">
                                         <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
@@ -799,8 +777,8 @@ function declineCookies() {
                                     <div class="space-y-3">
                                         <div v-for="(branch, i) in [{ name: 'Main Branch - Manila', sales: '₱32,400', status: 'Active' }, { name: 'Branch 2 - Cebu', sales: '₱18,750', status: 'Active' }, { name: 'Branch 3 - Davao', sales: '₱12,100', status: 'Active' }]" :key="i" class="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-4 py-3.5 dark:border-gray-700 dark:bg-gray-800">
                                             <div class="flex items-center gap-3">
-                                                <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-100 dark:bg-teal-900/30">
-                                                    <Building2 class="h-4 w-4 text-teal-600" />
+                                                <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-100 dark:bg-brand-900/30">
+                                                    <Building2 class="h-4 w-4 text-brand-600" />
                                                 </div>
                                                 <span class="text-sm font-medium">{{ branch.name }}</span>
                                             </div>
@@ -817,7 +795,7 @@ function declineCookies() {
                                     <div class="mb-4 text-sm font-semibold text-gray-700 dark:text-gray-300">Role: Store Manager</div>
                                     <div class="grid grid-cols-2 gap-2">
                                         <div v-for="perm in ['View Products', 'Edit Products', 'Manage Orders', 'View Reports', 'Manage Staff', 'Adjust Inventory', 'Apply Discounts', 'Void Orders']" :key="perm" class="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs dark:border-gray-700 dark:bg-gray-800">
-                                            <Check class="h-3.5 w-3.5 text-teal-600" />
+                                            <Check class="h-3.5 w-3.5 text-brand-600" />
                                             {{ perm }}
                                         </div>
                                     </div>
@@ -828,7 +806,7 @@ function declineCookies() {
                                     <div class="space-y-3">
                                         <div v-for="(cust, i) in [{ name: 'Maria Santos', orders: 24, total: '₱8,450' }, { name: 'Juan dela Cruz', orders: 18, total: '₱6,200' }, { name: 'Ana Reyes', orders: 12, total: '₱4,100' }]" :key="i" class="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-4 py-3.5 dark:border-gray-700 dark:bg-gray-800">
                                             <div class="flex items-center gap-3">
-                                                <div class="flex h-8 w-8 items-center justify-center rounded-full bg-teal-100 text-xs font-bold text-teal-700 dark:bg-teal-900/30 dark:text-teal-400">{{ cust.name.charAt(0) }}</div>
+                                                <div class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700 dark:bg-brand-900/30 dark:text-brand-400">{{ cust.name.charAt(0) }}</div>
                                                 <div>
                                                     <div class="text-sm font-medium">{{ cust.name }}</div>
                                                     <div class="text-xs text-gray-500">{{ cust.orders }} orders</div>
@@ -942,7 +920,7 @@ function declineCookies() {
                                             { operator: 'Ana R.', time: '6:00 AM - 2:00 PM', sales: '₱9,800', status: 'Closed', color: 'gray' },
                                         ]" :key="i" class="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-4 py-3 dark:border-gray-700 dark:bg-gray-800">
                                             <div class="flex items-center gap-3">
-                                                <div class="flex h-8 w-8 items-center justify-center rounded-full bg-teal-100 text-xs font-bold text-teal-700 dark:bg-teal-900/30 dark:text-teal-400">{{ shift.operator.charAt(0) }}</div>
+                                                <div class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700 dark:bg-brand-900/30 dark:text-brand-400">{{ shift.operator.charAt(0) }}</div>
                                                 <div>
                                                     <div class="text-sm font-medium text-gray-800 dark:text-gray-200">{{ shift.operator }}</div>
                                                     <div class="text-xs text-gray-500">{{ shift.time }}</div>
@@ -974,14 +952,14 @@ function declineCookies() {
                 <div class="grid items-center gap-12 lg:grid-cols-2" data-animate>
                     <!-- Left: Text -->
                     <div>
-                        <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-teal-100 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400">
+                        <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
                             <Monitor class="h-6 w-6" />
                         </div>
                         <h2 class="text-3xl font-bold">{{ showcases[0].title }}</h2>
                         <p class="mt-4 text-gray-600 dark:text-gray-400">{{ showcases[0].description }}</p>
                         <ul class="mt-6 space-y-3">
                             <li v-for="f in showcases[0].features" :key="f" class="flex items-center gap-3 text-sm text-gray-700 dark:text-gray-300">
-                                <Check class="h-4 w-4 shrink-0 text-teal-600" />
+                                <Check class="h-4 w-4 shrink-0 text-brand-600" />
                                 {{ f }}
                             </li>
                         </ul>
@@ -999,7 +977,7 @@ function declineCookies() {
                             <div class="flex gap-4 p-5">
                                 <div class="flex-1">
                                     <div class="mb-3 flex gap-2">
-                                        <div class="rounded-full bg-teal-600 px-3 py-1 text-xs text-white">All</div>
+                                        <div class="rounded-full bg-brand-600 px-3 py-1 text-xs text-white">All</div>
                                         <div class="rounded-full bg-gray-100 px-3 py-1 text-xs dark:bg-gray-800">Coffee</div>
                                         <div class="rounded-full bg-gray-100 px-3 py-1 text-xs dark:bg-gray-800">Pastries</div>
                                     </div>
@@ -1007,7 +985,7 @@ function declineCookies() {
                                         <div v-for="i in 9" :key="i" class="rounded-lg border border-gray-100 p-2 dark:border-gray-800">
                                             <div class="mb-2 h-14 rounded bg-gradient-to-br from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-700"></div>
                                             <div class="h-2 w-3/4 rounded bg-gray-200 dark:bg-gray-700"></div>
-                                            <div class="mt-1 h-2 w-1/2 rounded bg-teal-200 dark:bg-teal-800"></div>
+                                            <div class="mt-1 h-2 w-1/2 rounded bg-brand-200 dark:bg-brand-800"></div>
                                         </div>
                                     </div>
                                 </div>
@@ -1025,7 +1003,7 @@ function declineCookies() {
                                             <span>₱520.00</span>
                                         </div>
                                     </div>
-                                    <div class="mt-3 rounded-md bg-teal-600 py-2 text-center text-xs font-bold text-white">Charge ₱520.00</div>
+                                    <div class="mt-3 rounded-md bg-brand-600 py-2 text-center text-xs font-bold text-white">Charge ₱520.00</div>
                                 </div>
                             </div>
                         </div>
@@ -1044,7 +1022,7 @@ function declineCookies() {
                             <!-- Stat cards -->
                             <div class="mb-6 grid grid-cols-3 gap-3">
                                 <div class="rounded-lg border border-gray-100 bg-gray-50 p-3 text-center dark:border-gray-800 dark:bg-gray-800/50">
-                                    <TrendingUp class="mx-auto h-5 w-5 text-teal-600" />
+                                    <TrendingUp class="mx-auto h-5 w-5 text-brand-600" />
                                     <div class="mt-2 text-lg font-bold">₱128K</div>
                                     <div class="text-xs text-gray-500">Revenue</div>
                                 </div>
@@ -1063,7 +1041,7 @@ function declineCookies() {
                             <div class="rounded-lg border border-gray-100 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-800/50">
                                 <div class="mb-3 text-xs font-semibold text-gray-600 dark:text-gray-400">Weekly Sales</div>
                                 <div class="flex items-end justify-between gap-2" style="height: 100px">
-                                    <div v-for="(h, i) in [50, 70, 40, 90, 75, 100, 60]" :key="i" class="flex-1 rounded-t bg-gradient-to-t from-teal-600 to-teal-400 transition-all dark:from-teal-700 dark:to-teal-500" :style="{ height: h + '%' }"></div>
+                                    <div v-for="(h, i) in [50, 70, 40, 90, 75, 100, 60]" :key="i" class="flex-1 rounded-t bg-gradient-to-t from-brand-600 to-brand-400 transition-all dark:from-brand-700 dark:to-brand-500" :style="{ height: h + '%' }"></div>
                                 </div>
                                 <div class="mt-2 flex justify-between text-xs text-gray-400">
                                     <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
@@ -1148,89 +1126,13 @@ function declineCookies() {
             </div>
         </section>
 
-        <!-- ==================== TESTIMONIALS ==================== -->
-        <section id="testimonials" class="py-20 sm:py-28">
-            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <div class="text-center" data-animate>
-                    <span class="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-4 py-1.5 text-sm font-medium text-teal-700 dark:border-teal-800 dark:bg-teal-900/30 dark:text-teal-300">
-                        <MessageSquareQuote class="h-4 w-4" />
-                        What Our Users Say
-                    </span>
-                    <h2 class="mt-4 text-3xl font-bold sm:text-4xl">Trusted by Filipino Business Owners</h2>
-                    <p class="mx-auto mt-4 max-w-2xl text-gray-600 dark:text-gray-400">
-                        Real stories from entrepreneurs who transformed their operations with OmniPOS.
-                    </p>
-                </div>
-
-                <div class="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3" data-animate>
-                    <div
-                        v-for="(testimonial, i) in [
-                            {
-                                name: 'Maria Santos',
-                                role: 'Owner',
-                                business: 'Brew & Bite Cafe',
-                                avatar: 'MS',
-                                rating: 5,
-                                quote: 'OmniPOS transformed how we run our cafe. The kitchen display system alone saved us from so many order mix-ups. Setup took less than 10 minutes!',
-                                color: 'teal',
-                            },
-                            {
-                                name: 'Juan Dela Cruz',
-                                role: 'Operations Manager',
-                                business: 'MegaMart Retail Chain',
-                                avatar: 'JD',
-                                rating: 5,
-                                quote: 'Managing 3 branches used to be a nightmare. Now I can see inventory, sales, and staff performance across all locations from one dashboard. Game changer.',
-                                color: 'cyan',
-                            },
-                            {
-                                name: 'Ana Reyes',
-                                role: 'Owner',
-                                business: 'Farmacia Reyes',
-                                avatar: 'AR',
-                                rating: 5,
-                                quote: 'The low-stock alerts and auto-reorder feature ensure we never run out of essential medicines. Our customers trust us because we are always stocked.',
-                                color: 'emerald',
-                            },
-                        ]"
-                        :key="i"
-                        class="group relative flex flex-col rounded-2xl border border-gray-200 bg-white p-6 transition hover:-translate-y-1 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900"
-                    >
-                        <Quote class="absolute right-6 top-6 h-8 w-8 text-gray-100 dark:text-gray-800" />
-                        <div class="flex items-center gap-1">
-                            <Star v-for="s in testimonial.rating" :key="s" class="h-4 w-4 fill-amber-400 text-amber-400" />
-                        </div>
-                        <p class="mt-4 flex-1 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
-                            "{{ testimonial.quote }}"
-                        </p>
-                        <div class="mt-6 flex items-center gap-3 border-t border-gray-100 pt-4 dark:border-gray-800">
-                            <div
-                                class="flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold text-white"
-                                :class="{
-                                    'bg-teal-600': testimonial.color === 'teal',
-                                    'bg-cyan-600': testimonial.color === 'cyan',
-                                    'bg-emerald-600': testimonial.color === 'emerald',
-                                }"
-                            >
-                                {{ testimonial.avatar }}
-                            </div>
-                            <div>
-                                <div class="text-sm font-semibold text-gray-900 dark:text-gray-100">{{ testimonial.name }}</div>
-                                <div class="text-xs text-gray-500 dark:text-gray-400">{{ testimonial.role }}, {{ testimonial.business }}</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
         <!-- ==================== 8. COMPLETE FEATURE GRID ==================== -->
         <section class="relative py-20 sm:py-28 overflow-hidden">
             <!-- Subtle gradient mesh background -->
             <div class="feature-grid-bg absolute inset-0"></div>
             <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="text-center" data-animate>
-                    <span class="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-4 py-1.5 text-sm font-medium text-teal-700 dark:border-teal-800 dark:bg-teal-900/30 dark:text-teal-300">
+                    <span class="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-4 py-1.5 text-sm font-medium text-brand-700 dark:border-brand-800 dark:bg-brand-900/30 dark:text-brand-300">
                         <Zap class="h-4 w-4" />
                         Complete Platform
                     </span>
@@ -1269,9 +1171,9 @@ function declineCookies() {
                             { icon: Receipt, title: 'Digital Receipts', desc: 'Email receipts & shareable links' },
                         ]"
                         :key="feature.title"
-                        class="feature-grid-card group rounded-xl border border-gray-200/60 p-5 backdrop-blur-sm transition-all duration-200 hover:scale-[1.02] hover:border-teal-300 hover:shadow-lg bg-white/70 dark:border-gray-800/60 dark:bg-gray-900/70 dark:hover:border-teal-700"
+                        class="feature-grid-card group rounded-xl border border-gray-200/60 p-5 backdrop-blur-sm transition-all duration-200 hover:scale-[1.02] hover:border-brand-300 hover:shadow-lg bg-white/70 dark:border-gray-800/60 dark:bg-gray-900/70 dark:hover:border-brand-700"
                     >
-                        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-50 text-teal-600 transition group-hover:bg-teal-100 dark:bg-teal-900/20 dark:text-teal-400 dark:group-hover:bg-teal-900/40">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-600 transition group-hover:bg-brand-100 dark:bg-brand-900/20 dark:text-brand-400 dark:group-hover:bg-brand-900/40">
                             <component :is="feature.icon" class="h-5 w-5" />
                         </div>
                         <h3 class="mt-3 text-sm font-semibold text-gray-900 dark:text-gray-100">{{ feature.title }}</h3>
@@ -1294,34 +1196,34 @@ function declineCookies() {
                 <div class="mt-14 grid gap-8 md:grid-cols-3" data-animate>
                     <!-- Column 1: Smart Operations -->
                     <div class="rounded-2xl border border-gray-200 bg-white p-8 dark:border-gray-800 dark:bg-gray-900">
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-100 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
                             <Zap class="h-6 w-6" />
                         </div>
                         <h3 class="mt-5 text-xl font-bold">Smart Operations</h3>
                         <ul class="mt-6 space-y-4">
                             <li class="flex items-start gap-3 text-sm">
-                                <ScanBarcode class="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
+                                <ScanBarcode class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
                                 <div>
                                     <span class="font-medium text-gray-900 dark:text-gray-100">Barcode Scanner Integration</span>
                                     <p class="mt-0.5 text-gray-500 dark:text-gray-400">Hardware & camera-based scanning</p>
                                 </div>
                             </li>
                             <li class="flex items-start gap-3 text-sm">
-                                <Fingerprint class="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
+                                <Fingerprint class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
                                 <div>
                                     <span class="font-medium text-gray-900 dark:text-gray-100">PIN-Based Operator Switching</span>
                                     <p class="mt-0.5 text-gray-500 dark:text-gray-400">Fast user switching at POS</p>
                                 </div>
                             </li>
                             <li class="flex items-start gap-3 text-sm">
-                                <Printer class="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
+                                <Printer class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
                                 <div>
                                     <span class="font-medium text-gray-900 dark:text-gray-100">Auto KOT Printing</span>
                                     <p class="mt-0.5 text-gray-500 dark:text-gray-400">Send orders directly to kitchen</p>
                                 </div>
                             </li>
                             <li class="flex items-start gap-3 text-sm">
-                                <RotateCcw class="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
+                                <RotateCcw class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
                                 <div>
                                     <span class="font-medium text-gray-900 dark:text-gray-100">Refund Processing</span>
                                     <p class="mt-0.5 text-gray-500 dark:text-gray-400">Full & partial refunds with tracking</p>
@@ -1425,9 +1327,9 @@ function declineCookies() {
 
                     <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
                         <div v-for="(step, idx) in howItWorks" :key="step.title" class="relative text-center">
-                            <div class="relative z-10 mx-auto flex h-20 w-20 items-center justify-center rounded-full border-2 border-teal-600 bg-white text-teal-600 dark:bg-gray-950">
+                            <div class="relative z-10 mx-auto flex h-20 w-20 items-center justify-center rounded-full border-2 border-brand-600 bg-white text-brand-600 dark:bg-gray-950">
                                 <component :is="step.icon" class="h-8 w-8" />
-                                <span class="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-teal-600 text-xs font-bold text-white">{{ idx + 1 }}</span>
+                                <span class="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">{{ idx + 1 }}</span>
                             </div>
                             <h3 class="mt-6 text-lg font-semibold">{{ step.title }}</h3>
                             <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">{{ step.description }}</p>
@@ -1443,7 +1345,7 @@ function declineCookies() {
                 <div class="text-center" data-animate>
                     <h2 class="text-3xl font-bold sm:text-4xl">Built for Every Business Type</h2>
                     <p class="mx-auto mt-4 max-w-2xl text-gray-600 dark:text-gray-400">
-                        Whether you're running a coffee shop or a hardware store, OmniPOS adapts to your needs.
+                        Whether you're running a coffee shop or a hardware store, {{ brand.name }} adapts to your needs.
                     </p>
                 </div>
 
@@ -1451,9 +1353,9 @@ function declineCookies() {
                     <div
                         v-for="biz in businessTypes"
                         :key="biz.name"
-                        class="group flex flex-col items-center rounded-xl border border-gray-200 bg-white p-5 transition hover:-translate-y-1 hover:border-teal-300 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900 dark:hover:border-teal-700"
+                        class="group flex flex-col items-center rounded-xl border border-gray-200 bg-white p-5 transition hover:-translate-y-1 hover:border-brand-300 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900 dark:hover:border-brand-700"
                     >
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 text-teal-600 transition group-hover:bg-teal-100 dark:bg-teal-900/20 dark:text-teal-400 dark:group-hover:bg-teal-900/40">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-100 dark:bg-brand-900/20 dark:text-brand-400 dark:group-hover:bg-brand-900/40">
                             <component :is="biz.icon" class="h-6 w-6" />
                         </div>
                         <h3 class="mt-3 text-sm font-semibold">{{ biz.name }}</h3>
@@ -1465,81 +1367,17 @@ function declineCookies() {
 
         <!-- ==================== 10. PRICING ==================== -->
         <section id="pricing" class="relative py-20 sm:py-28">
-            <div class="absolute inset-0 bg-gradient-to-b from-white via-teal-50/30 to-white dark:from-gray-950 dark:via-teal-950/10 dark:to-gray-950"></div>
+            <div class="absolute inset-0 bg-gradient-to-b from-white via-brand-50/30 to-white dark:from-gray-950 dark:via-brand-950/10 dark:to-gray-950"></div>
             <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="text-center" data-animate>
-                    <h2 class="text-3xl font-bold sm:text-4xl">Simple, Transparent Pricing</h2>
+                    <h2 class="text-3xl font-bold sm:text-4xl">Four plans, billed on {{ brand.company }}</h2>
                     <p class="mx-auto mt-4 max-w-2xl text-gray-600 dark:text-gray-400">
-                        Start for free, upgrade when you're ready. No hidden fees.
+                        Pick the plan that fits the branches, staff, and products you run. You subscribe on {{ brand.company }}.
                     </p>
                 </div>
 
-                <div class="mt-10 flex justify-center" data-animate>
-                    <div class="inline-flex items-center rounded-full border border-gray-200 bg-white p-1 text-sm font-semibold dark:border-gray-800 dark:bg-gray-900">
-                        <button
-                            type="button"
-                            class="rounded-full px-5 py-2 transition"
-                            :class="billing === 'monthly' ? 'bg-teal-600 text-white shadow' : 'text-gray-600 dark:text-gray-400'"
-                            @click="billing = 'monthly'"
-                        >
-                            Monthly
-                        </button>
-                        <button
-                            type="button"
-                            class="flex items-center gap-2 rounded-full px-5 py-2 transition"
-                            :class="billing === 'annual' ? 'bg-teal-600 text-white shadow' : 'text-gray-600 dark:text-gray-400'"
-                            @click="billing = 'annual'"
-                        >
-                            Annual
-                            <span
-                                class="rounded-full px-2 py-0.5 text-xs"
-                                :class="billing === 'annual' ? 'bg-white/20 text-white' : 'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300'"
-                            >
-                                Save {{ ANNUAL_DISCOUNT }}%
-                            </span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="mt-12 grid gap-8 md:grid-cols-3" data-animate>
-                    <div
-                        v-for="plan in plans"
-                        :key="plan.slug"
-                        class="relative flex flex-col rounded-2xl border bg-white p-8 transition hover:shadow-xl dark:bg-gray-900"
-                        :class="plan.slug === 'pro'
-                            ? 'border-teal-600 shadow-lg shadow-teal-600/10 ring-2 ring-teal-600 dark:border-teal-500 dark:ring-teal-500'
-                            : 'border-gray-200 dark:border-gray-800'"
-                    >
-                        <div v-if="plan.slug === 'pro'" class="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-teal-600 px-4 py-1 text-xs font-semibold text-white">
-                            Most Popular
-                        </div>
-                        <h3 class="text-xl font-bold">{{ plan.name }}</h3>
-                        <div class="mt-4">
-                            <span class="text-4xl font-extrabold">{{ peso(monthlyPrice(plan)) }}</span>
-                            <span v-if="Number(plan.price) > 0" class="text-gray-500">/month</span>
-                            <span v-else class="text-gray-500"> forever</span>
-                            <p v-if="billing === 'annual' && Number(plan.price) > 0" class="mt-1 text-sm text-gray-500">
-                                <span class="line-through">{{ peso(Number(plan.price)) }}</span>
-                                · {{ peso(monthlyPrice(plan) * 12) }} billed yearly
-                            </p>
-                        </div>
-                        <ul class="mt-8 flex-1 space-y-3">
-                            <li v-for="feature in plan.features" :key="feature" class="flex items-start gap-3 text-sm">
-                                <Check class="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
-                                {{ feature }}
-                            </li>
-                        </ul>
-                        <Link
-                            v-if="canRegister"
-                            :href="`/register?plan=${plan.slug}&billing=${billing}`"
-                            class="mt-8 block rounded-lg py-3 text-center text-sm font-semibold transition"
-                            :class="plan.slug === 'pro'
-                                ? 'bg-teal-600 text-white shadow-md hover:bg-teal-700'
-                                : 'border border-gray-300 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800'"
-                        >
-                            {{ Number(plan.price) === 0 ? 'Get Started Free' : 'Get Started' }}
-                        </Link>
-                    </div>
+                <div class="mt-12" data-animate>
+                    <PlanCards :plans="plans" />
                 </div>
             </div>
         </section>
@@ -1550,7 +1388,7 @@ function declineCookies() {
                 <div class="text-center" data-animate>
                     <h2 class="text-3xl font-bold sm:text-4xl">Frequently Asked Questions</h2>
                     <p class="mx-auto mt-4 max-w-2xl text-gray-600 dark:text-gray-400">
-                        Everything you need to know about OmniPOS. Can't find the answer you're looking for? Reach out to our support team.
+                        Everything you need to know about {{ brand.name }}. Can't find the answer you're looking for? Reach out to our support team.
                     </p>
                 </div>
 
@@ -1558,8 +1396,8 @@ function declineCookies() {
                     <div
                         v-for="(faq, i) in [
                             {
-                                q: 'Is OmniPOS really free to use?',
-                                a: 'Yes! Our Free plan includes core POS features, inventory management, and up to 50 products. No credit card required — you can use it forever at no cost. Upgrade anytime for advanced features like multi-branch management and unlimited products.',
+                                q: 'How do I get access?',
+                                a: 'Sign in with your SociaMart account. Your store is created on your first sign-in and your plan comes from SociaMart: Micro, Small, Medium, or Enterprise.',
                             },
                             {
                                 q: 'How long does it take to set up?',
@@ -1567,23 +1405,23 @@ function declineCookies() {
                             },
                             {
                                 q: 'Can I manage multiple branches?',
-                                a: 'Absolutely. Our Pro and Enterprise plans support multi-branch management with centralized inventory, per-branch reporting, and cross-branch stock transfers. Switch between branches instantly from one dashboard.',
+                                a: 'Yes, within your plan limits. Medium and Enterprise plans support multi-branch management with centralized inventory, per-branch reporting, and cross-branch stock transfers. Switch between branches instantly from one dashboard.',
                             },
                             {
                                 q: 'Is my business data secure?',
-                                a: 'OmniPOS uses enterprise-grade security including two-factor authentication (2FA), role-based access control with 50+ granular permissions, shift-based PIN security for POS operators, and encrypted data transmission.',
+                                a: `${brand.name} uses enterprise-grade security including two-factor authentication (2FA), role-based access control with 50+ granular permissions, shift-based PIN security for POS operators, and encrypted data transmission.`,
                             },
                             {
                                 q: 'What payment methods are supported?',
                                 a: 'We support Cash, Credit/Debit Card, GCash, Maya (PayMaya), Bank Transfer, and custom payment methods. You can also split payments across multiple methods in a single transaction.',
                             },
                             {
-                                q: 'Can I try the paid plans before committing?',
-                                a: 'Yes. All paid plans come with a trial period so you can explore the full feature set risk-free. You can also start with the Free plan and upgrade at any time without losing your data.',
+                                q: 'Where do I change my plan?',
+                                a: 'On SociaMart. Your POS limits follow the plan you hold there, and your data stays put when you change plans.',
                             },
                             {
                                 q: 'Does it work offline?',
-                                a: 'OmniPOS is a cloud-based system that requires an internet connection. This ensures your data is always synced across all devices and branches in real time, with automatic backups and zero maintenance.',
+                                a: `${brand.name} is a cloud-based system that requires an internet connection. This ensures your data is always synced across all devices and branches in real time, with automatic backups and zero maintenance.`,
                             },
                         ]"
                         :key="i"
@@ -1621,50 +1459,49 @@ function declineCookies() {
         <!-- ==================== 11. ABOUT / FINAL CTA ==================== -->
         <section id="cta" class="py-20">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" data-animate>
-                <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-teal-600 via-teal-700 to-cyan-700 px-8 py-16 text-center text-white shadow-2xl sm:px-16">
+                <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-brand-700 to-brand-alt-700 px-8 py-16 text-center text-white shadow-2xl sm:px-16">
                     <!-- Decorative grid overlay -->
                     <div class="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:3rem_3rem]"></div>
 
                     <div class="relative">
                         <div v-if="siteStats.total_businesses > 0" class="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium backdrop-blur">
                             <Users class="h-4 w-4" />
-                            Join {{ siteStats.total_businesses.toLocaleString() }} businesses already using OmniPOS
+                            {{ siteStats.total_businesses.toLocaleString() }} stores already set up
                         </div>
 
-                        <h2 class="text-3xl font-bold sm:text-4xl">Ready to Transform Your Business?</h2>
-                        <p class="mx-auto mt-4 max-w-2xl text-lg text-teal-100">
-                            OmniPOS is designed specifically for Filipino businesses. Whether you're running a single store
+                        <h2 class="text-3xl font-bold sm:text-4xl">Ready to start selling?</h2>
+                        <p class="mx-auto mt-4 max-w-2xl text-lg text-brand-100">
+                            {{ brand.name }} is designed specifically for Filipino businesses. Whether you're running a single store
                             or managing multiple branches, our platform helps you streamline operations and grow.
                         </p>
 
                         <div class="mt-10 flex flex-wrap justify-center gap-6">
                             <div class="flex items-center gap-2 text-sm font-medium">
                                 <Check class="h-5 w-5" />
-                                Free plan forever
+                                Sign in with your SociaMart account
                             </div>
                             <div class="flex items-center gap-2 text-sm font-medium">
                                 <Check class="h-5 w-5" />
-                                No credit card required
+                                Plans billed on SociaMart
                             </div>
                             <div class="flex items-center gap-2 text-sm font-medium">
                                 <Check class="h-5 w-5" />
-                                Setup in 5 minutes
+                                Guided setup
                             </div>
                             <div class="flex items-center gap-2 text-sm font-medium">
                                 <Check class="h-5 w-5" />
-                                Cancel anytime
+                                Online and in-store stock in step
                             </div>
                         </div>
 
                         <div class="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-                            <Link
-                                v-if="canRegister"
-                                href="/register"
-                                class="inline-flex items-center gap-2 rounded-lg bg-white px-8 py-4 text-base font-bold text-teal-700 shadow-lg transition hover:bg-teal-50 hover:shadow-xl"
+                            <a
+                                :href="brand.signInUrl"
+                                class="inline-flex items-center gap-2 rounded-lg bg-white px-8 py-4 text-base font-bold text-brand-700 shadow-lg transition hover:bg-brand-50 hover:shadow-xl"
                             >
-                                Get Started for Free
+                                Get started
                                 <ArrowRight class="h-5 w-5" />
-                            </Link>
+                            </a>
                             <button
                                 @click="scrollTo('pricing')"
                                 class="inline-flex items-center gap-2 rounded-lg border border-white/30 px-8 py-4 text-base font-semibold text-white transition hover:bg-white/10"
@@ -1684,15 +1521,11 @@ function declineCookies() {
                     <!-- Brand -->
                     <div>
                         <div class="flex items-center gap-2">
-                            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-600">
-                                <svg class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                                </svg>
-                            </div>
-                            <span class="font-bold">OmniPOS</span>
+                            <BrandMark class="h-8 w-8 text-base" />
+                            <span class="font-bold">{{ brand.name }}</span>
                         </div>
                         <p class="mt-4 text-sm text-gray-500 dark:text-gray-400">
-                            The all-in-one point-of-sale system built for Filipino businesses. Manage, sell, and grow.
+                            {{ brand.tagline }}. Manage, sell, and grow.
                         </p>
                     </div>
 
@@ -1700,10 +1533,10 @@ function declineCookies() {
                     <div>
                         <h4 class="text-sm font-semibold text-gray-900 dark:text-gray-100">Product</h4>
                         <ul class="mt-4 space-y-3">
-                            <li><Link href="/features" class="text-sm text-gray-500 hover:text-teal-600 dark:text-gray-400">Features</Link></li>
-                            <li><Link href="/pricing" class="text-sm text-gray-500 hover:text-teal-600 dark:text-gray-400">Pricing</Link></li>
-                            <li><Link href="/how-it-works" class="text-sm text-gray-500 hover:text-teal-600 dark:text-gray-400">How It Works</Link></li>
-                            <li><button @click="scrollTo('faq')" class="cursor-pointer text-sm text-gray-500 hover:text-teal-600 dark:text-gray-400">FAQ</button></li>
+                            <li><Link href="/features" class="text-sm text-gray-500 hover:text-brand-600 dark:text-gray-400">Features</Link></li>
+                            <li><Link href="/pricing" class="text-sm text-gray-500 hover:text-brand-600 dark:text-gray-400">Pricing</Link></li>
+                            <li><Link href="/how-it-works" class="text-sm text-gray-500 hover:text-brand-600 dark:text-gray-400">How It Works</Link></li>
+                            <li><button @click="scrollTo('faq')" class="cursor-pointer text-sm text-gray-500 hover:text-brand-600 dark:text-gray-400">FAQ</button></li>
                         </ul>
                     </div>
 
@@ -1711,7 +1544,7 @@ function declineCookies() {
                     <div>
                         <h4 class="text-sm font-semibold text-gray-900 dark:text-gray-100">Company</h4>
                         <ul class="mt-4 space-y-3">
-                            <li><Link href="/about" class="text-sm text-gray-500 hover:text-teal-600 dark:text-gray-400">About</Link></li>
+                            <li><Link href="/about" class="text-sm text-gray-500 hover:text-brand-600 dark:text-gray-400">About</Link></li>
                         </ul>
                     </div>
 
@@ -1719,8 +1552,8 @@ function declineCookies() {
                     <div>
                         <h4 class="text-sm font-semibold text-gray-900 dark:text-gray-100">Legal</h4>
                         <ul class="mt-4 space-y-3">
-                            <li><Link href="/privacy" class="text-sm text-gray-500 hover:text-teal-600 dark:text-gray-400">Privacy Policy</Link></li>
-                            <li><Link href="/terms" class="text-sm text-gray-500 hover:text-teal-600 dark:text-gray-400">Terms of Use</Link></li>
+                            <li><Link href="/privacy" class="text-sm text-gray-500 hover:text-brand-600 dark:text-gray-400">Privacy Policy</Link></li>
+                            <li><Link href="/terms" class="text-sm text-gray-500 hover:text-brand-600 dark:text-gray-400">Terms of Use</Link></li>
                         </ul>
                     </div>
 
@@ -1728,8 +1561,8 @@ function declineCookies() {
                     <div>
                         <h4 class="text-sm font-semibold text-gray-900 dark:text-gray-100">Get Started</h4>
                         <ul class="mt-4 space-y-3">
-                            <li v-if="canRegister"><Link href="/register" class="text-sm text-gray-500 hover:text-teal-600 dark:text-gray-400">Create Account</Link></li>
-                            <li><Link href="/login" class="text-sm text-gray-500 hover:text-teal-600 dark:text-gray-400">Sign In</Link></li>
+                            <li><a :href="brand.signInUrl" class="text-sm text-gray-500 hover:text-brand-600 dark:text-gray-400">Create Account</a></li>
+                            <li><Link href="/login" class="text-sm text-gray-500 hover:text-brand-600 dark:text-gray-400">Sign In</Link></li>
                         </ul>
                     </div>
                 </div>
@@ -1737,8 +1570,9 @@ function declineCookies() {
                 <!-- Bottom bar -->
                 <div class="mt-12 border-t border-gray-200 pt-8 text-center dark:border-gray-800">
                     <p class="text-sm text-gray-500 dark:text-gray-400">
-                        &copy; {{ new Date().getFullYear() }} OmniPOS. All rights reserved.
+                        &copy; {{ new Date().getFullYear() }} {{ brand.name }}. All rights reserved.
                     </p>
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ brand.footerCredit }}</p>
                 </div>
             </div>
         </footer>
@@ -1756,7 +1590,7 @@ function declineCookies() {
         <button
             v-show="showBackToTop"
             @click="scrollToTop"
-            class="fixed bottom-6 right-6 z-40 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-teal-600 text-white shadow-lg transition hover:bg-teal-700 hover:shadow-xl"
+            class="fixed bottom-6 right-6 z-40 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-brand-600 text-white shadow-lg transition hover:bg-brand-700 hover:shadow-xl"
             aria-label="Back to top"
         >
             <ArrowUp class="h-5 w-5" />
@@ -1786,7 +1620,7 @@ function declineCookies() {
                 <Button variant="outline" @click="declineCookies" class="flex-1">
                     Decline
                 </Button>
-                <Button @click="acceptCookies" class="flex-1 bg-teal-600 hover:bg-teal-700">
+                <Button @click="acceptCookies" class="flex-1 bg-brand-600 hover:bg-brand-700">
                     Accept
                 </Button>
             </DialogFooter>
