@@ -67,12 +67,6 @@ class FortifyServiceProvider extends ServiceProvider
             'status' => $request->session()->get('status'),
         ]));
 
-        Fortify::registerView(fn (Request $request) => Inertia::render('auth/Register', [
-            'plans' => Plan::active()->get(['id', 'name', 'slug', 'price', 'features', 'max_branches', 'max_users', 'max_products']),
-            'businessTypes' => BusinessType::options(),
-            'sociamartEnabled' => (bool) config('sociamart.enabled'),
-        ]));
-
         Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/TwoFactorChallenge'));
 
         Fortify::confirmPasswordView(fn () => Inertia::render('auth/ConfirmPassword'));

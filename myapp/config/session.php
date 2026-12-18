@@ -1,7 +1,5 @@
 <?php
 
-use Illuminate\Support\Str;
-
 return [
 
     /*
@@ -127,10 +125,8 @@ return [
     |
     */
 
-    'cookie' => env(
-        'SESSION_COOKIE',
-        Str::slug((string) env('APP_NAME', 'laravel')).'-session',
-    ),
+    // Pinned, not derived from APP_NAME: renaming the product must not rename the cookie and log everyone out.
+    'cookie' => env('SESSION_COOKIE', 'omnipos-session'),
 
     /*
     |--------------------------------------------------------------------------
