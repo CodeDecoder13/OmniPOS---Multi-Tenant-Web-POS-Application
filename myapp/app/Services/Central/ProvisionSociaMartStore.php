@@ -63,6 +63,6 @@ class ProvisionSociaMartStore
         }
 
         // Fallback until the SociaMart plans exist: the cheapest, smallest active plan.
-        return Plan::active()->orderBy('price')->orderBy('max_products')->firstOrFail()->slug;
+        return Plan::active()->orderBy('price')->orderBy('max_products')->orderBy('id')->firstOrFail()->slug;
     }
 }

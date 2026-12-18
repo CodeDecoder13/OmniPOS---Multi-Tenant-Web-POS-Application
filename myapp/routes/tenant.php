@@ -230,7 +230,7 @@ Route::prefix('{tenant}')
         });
 
         // AI Insights
-        Route::middleware(['can-do:reports.view', 'check-plan:pro,enterprise'])->group(function () {
+        Route::middleware(['can-do:reports.view', 'check-plan:pro,medium,enterprise'])->group(function () {
             Route::get('ai-insights', [AIInsightsController::class, 'index'])->name('tenant.ai-insights.index');
         });
 
@@ -365,8 +365,8 @@ Route::prefix('{tenant}')
             Route::put('settings/business-type', [SettingsController::class, 'changeBusinessType'])->name('tenant.settings.business-type');
         });
 
-        // Receipt Customization
-        Route::middleware('can-do:settings.manage')->group(function () {
+        // Receipt Customization: Enterprise only (the controller and the page already required it before step 5)
+        Route::middleware(['can-do:settings.manage', 'check-plan:enterprise'])->group(function () {
             Route::get('receipt-customization', [ReceiptCustomizationController::class, 'edit'])->name('tenant.receipt-customization.edit');
             Route::post('receipt-customization', [ReceiptCustomizationController::class, 'update'])->name('tenant.receipt-customization.update');
         });

@@ -87,7 +87,7 @@ const defs: { key: string; items: NavDef[] }[] = [
         key: 'insights',
         items: [
             { key: 'reports', path: 'reports', icon: BarChart3, permission: 'reports.view' },
-            { key: 'aiInsights', path: 'ai-insights', icon: Sparkles, permission: 'reports.view', plan: ['pro', 'enterprise'] },
+            { key: 'aiInsights', path: 'ai-insights', icon: Sparkles, permission: 'reports.view', plan: ['pro', 'medium', 'enterprise'] },
         ],
     },
     {
