@@ -184,7 +184,9 @@ class SociaMartApiClientTest extends SociaMartApiTestCase
         $this->client()->sellerPlan('a');
         $this->assertCount(2, $this->apiRequests('/oauth/token'));
         $this->assertSame('Bearer t2', $this->apiRequests()[2]->header('Authorization')[0]);
-        $this->assertNotSame('t2', Cache::get('sociamart:api:token')); // stored encrypted
+        $key = 'sociamart:api:token:'.substr(hash('sha256', config('sociamart.client_id').'|'.config('sociamart.api_url')), 0, 16);
+        $this->assertNotNull(Cache::get($key));
+        $this->assertNotSame('t2', Cache::get($key)); // stored encrypted
     }
 
     public function test_the_login_asks_for_exactly_the_four_scopes(): void

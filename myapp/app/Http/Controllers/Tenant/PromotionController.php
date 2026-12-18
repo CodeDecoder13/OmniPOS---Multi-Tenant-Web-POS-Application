@@ -4,10 +4,14 @@ namespace App\Http\Controllers\Tenant;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Tenant\PromotionRequest;
+use App\Models\Tenant\Branch;
+use App\Services\SociaMart\CouponException;
+use App\Services\SociaMart\RedeemSociaMartCoupon;
 use App\Services\Tenant\PromotionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -102,6 +106,38 @@ class PromotionController extends Controller
             ]);
 
         return response()->json($orders);
+    }
+
+    /**
+     * Shared SociaMart coupon at the POS. Validates and redeems through SociaMart, once per checkout attempt. The answer only says
+     * what SociaMart granted; checkout later uses the stored answer by id, never an amount from the browser.
+     */
+    public function redeemShared(Request $request, string $tenantSlug, RedeemSociaMartCoupon $coupons): JsonResponse
+    {
+        $tenant = $request->attributes->get('current_tenant');
+        $data = $request->validate(['code' => ['required', 'string', 'max:100'], 'subtotal' => ['required', 'numeric', 'min:0']]);
+
+        $branchId = $request->attributes->get('current_tenant_user')?->branch_id;
+        if ($branchId && ! Branch::forTenant($tenant)->find($branchId)?->getSetting('discounts_enabled')) {
+            return response()->json(['success' => false, 'message' => 'Discounts are not enabled for this branch.'], 422);
+        }
+
+        // Kept before the call: a retry after a timeout or 5xx must send SociaMart the same redemption id.
+        $attempt = $request->session()->get('pos_coupon_attempt') ?? (string) Str::uuid();
+        $request->session()->put('pos_coupon_attempt', $attempt);
+
+        try {
+            $row = $coupons->handle($tenant, $request->user()->id, $data['code'], (float) $data['subtotal'], $attempt);
+        } catch (CouponException $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage(), 'unavailable' => $e->unavailable], $e->unavailable ? 503 : 422);
+        }
+        $request->session()->put('pos_coupon_attempt', $row->attempt_id);
+
+        return response()->json([
+            'success' => true,
+            'coupon' => ['redemption_id' => $row->redemption_id, 'name' => $row->label ?: 'SociaMart coupon'],
+            'discount' => $row->discountFor((float) $data['subtotal']), // preview only; checkout recomputes from the stored answer
+        ]);
     }
 
     public function applyCode(Request $request, string $tenantSlug): JsonResponse

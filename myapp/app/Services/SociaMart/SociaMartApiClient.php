@@ -24,6 +24,27 @@ class SociaMartApiClient
 
     private const TOKEN_KEY = 'sociamart:api:token';
 
+    /** @var float|null unix time (with fraction) by which every call must be finished; null = no overall budget */
+    private ?float $deadline = null;
+
+    private float $budgetTimeout = 3.0;
+
+    private int $budgetRetries = 1;
+
+    /**
+     * A copy of this client for a request a person is waiting on (sign-in): short timeout, one retry, and everything
+     * together done within $seconds. Calls that find the time used up fail at once like any other API failure.
+     */
+    public function withBudget(float $seconds = 8.0, float $timeout = 3.0, int $retries = 1): static
+    {
+        $copy = clone $this;
+        $copy->deadline = microtime(true) + $seconds;
+        $copy->budgetTimeout = $timeout;
+        $copy->budgetRetries = $retries;
+
+        return $copy;
+    }
+
     public function sellerPlan(string $slug): array
     {
         return $this->request('GET', $slug, "/sellers/{$slug}/plan", 'seller.plan', requireSlug: true);
@@ -54,10 +75,37 @@ class SociaMartApiClient
         return $this->request('PUT', $slug, "/sellers/{$slug}/stock", 'stock.push', json: $payload, idempotencyKey: 'push-'.hash('sha256', $body));
     }
 
-    /** Task 5 (coupons) is a later job. */
-    public function redeemCoupon(string $slug, array $payload): array
+    /**
+     * Redeems a shared coupon code once. $redemptionId is the idempotency key: sending it again returns the same answer and never
+     * redeems twice. $order is context only (subtotal, currency); no customer data. The code is never logged.
+     *
+     * @param  array{subtotal: float, currency?: string}  $order
+     * @return array{redemption_id: string, type: 'amount'|'percent', value: float, max_amount: float|null, label: string}
+     *
+     * @throws SociaMartApiException ->reason holds SociaMart's short error code (invalid_code, expired, ...) when it refused the code
+     */
+    public function redeemCoupon(string $slug, string $code, array $order, string $redemptionId): array
     {
-        throw new SociaMartApiException('Coupon redeem is not built yet.');
+        $data = $this->request('POST', $slug, "/sellers/{$slug}/coupons/redeem", 'coupons.redeem',
+            json: ['code' => $code, 'redemption_id' => $redemptionId, 'order' => $order], idempotencyKey: $redemptionId, requireSlug: true);
+
+        $discount = is_array($data['discount'] ?? null) ? $data['discount'] : [];
+        $type = $discount['type'] ?? null;
+        $value = $discount['value'] ?? null;
+        $max = $discount['max_amount'] ?? null;
+        $valid = ($data['status'] ?? null) === 'redeemed' && ($data['redemption_id'] ?? null) === $redemptionId
+            && in_array($type, ['amount', 'percent'], true)
+            && is_numeric($value) && $value > 0 && $value < 1e8 && ($type === 'amount' || $value <= 100)
+            && ($max === null || (is_numeric($max) && $max > 0 && $max < 1e8)); // < 1e8: fits the decimal(10,2) columns (also stops INF)
+        if (! $valid) {
+            throw new SociaMartApiException('SociaMart returned an unusable coupon answer.', 200);
+        }
+
+        return [
+            'redemption_id' => $redemptionId, 'type' => $type, 'value' => round((float) $value, 2),
+            'max_amount' => $max === null ? null : round((float) $max, 2),
+            'label' => is_string($data['label'] ?? null) ? mb_substr(trim($data['label']), 0, 100) : '',
+        ];
     }
 
     /** The exact string the signature covers; see docs/sociamart-api-client.md. */
@@ -86,7 +134,8 @@ class SociaMartApiClient
 
             $status = $response->status();
             if (! $response->successful()) {
-                throw new SociaMartApiException("SociaMart API answered {$status}.", $status);
+                $reason = $response->json('error');
+                throw new SociaMartApiException("SociaMart API answered {$status}.", $status, reason: is_string($reason) && preg_match('/^[a-z_]{1,40}$/', $reason) ? $reason : null);
             }
 
             $data = $response->body() === '' ? [] : $response->json();
@@ -129,17 +178,23 @@ class SociaMartApiClient
     /** @param bool $requireSlug the answer must name this store at the top level (all reads) */
     private function assertSameSeller(string $slug, array $data, bool $requireSlug): void
     {
-        $sellerId = SociamartLink::whereHas('tenant', fn ($q) => $q->where('slug', $slug))->value('sociamart_seller_id');
+        $sellerId = (string) SociamartLink::whereHas('tenant', fn ($q) => $q->where('slug', $slug))->value('sociamart_seller_id');
         $mismatch = $requireSlug && ($data['store_slug'] ?? null) !== $slug;
 
-        array_walk_recursive($data, function ($value, $key) use ($slug, $sellerId, &$mismatch) {
-            if (in_array($key, ['store_slug', 'seller_slug'], true) && $value !== $slug) {
-                $mismatch = true;
+        // Strict at every depth: a slug or seller id that is not exactly ours (an array, a number, null) means another seller.
+        $walk = function (array $node) use (&$walk, $slug, $sellerId, &$mismatch) {
+            foreach ($node as $key => $value) {
+                if (in_array($key, ['store_slug', 'seller_slug'], true) && $value !== $slug) {
+                    $mismatch = true;
+                } elseif ($key === 'seller_id' && (! is_scalar($value) || (string) $value !== $sellerId)) {
+                    $mismatch = true;
+                }
+                if (is_array($value)) {
+                    $walk($value);
+                }
             }
-            if ($key === 'seller_id' && (string) $value !== (string) $sellerId) {
-                $mismatch = true;
-            }
-        });
+        };
+        $walk($data);
 
         if ($mismatch) {
             throw new SociaMartApiException('SociaMart answered for another seller.', null, sellerMismatch: true);
@@ -160,11 +215,21 @@ class SociaMartApiClient
 
     private function send(string $method, string $path, array $query, ?string $body, string $contentType, ?string $token, ?string $idempotencyKey = null): Response
     {
-        $backoff = array_slice(array_pad((array) config('sociamart.api_backoff_ms'), (int) config('sociamart.api_retries'), 1000), 0, (int) config('sociamart.api_retries'));
+        $timeout = (float) config('sociamart.api_timeout');
+        $retries = (int) config('sociamart.api_retries');
+        if ($this->deadline !== null) {
+            $left = $this->deadline - microtime(true);
+            if ($left < 0.5) {
+                throw new SociaMartApiException('The SociaMart API call ran out of time.');
+            }
+            $timeout = min($this->budgetTimeout, $left);
+            $retries = $left >= 2 * $timeout + 0.5 ? $this->budgetRetries : 0; // a retry only when it still fits
+        }
+        $backoff = array_slice(array_pad((array) config('sociamart.api_backoff_ms'), $retries, 1000), 0, $retries);
 
         /** @var PendingRequest $pending */
         $pending = Http::baseUrl($this->base())
-            ->timeout((int) config('sociamart.api_timeout'))
+            ->timeout($timeout)
             ->withOptions(['verify' => true, 'allow_redirects' => false])
             ->acceptJson()
             ->withRequestMiddleware(fn (RequestInterface $r) => $this->sign($r)) // runs on every attempt: fresh timestamp and nonce
@@ -208,20 +273,32 @@ class SociaMartApiClient
         }
 
         // One process fetches; the others wait and then find the new token in the cache (no stampede).
-        return Cache::lock(self::TOKEN_KEY.':lock', 15)->block(10, function () use ($rejected) {
+        // The lock outlives the slowest possible fetch (every attempt timing out, plus the backoffs), so it cannot expire mid-fetch.
+        $retries = (int) config('sociamart.api_retries');
+        $worst = ($retries + 1) * (float) config('sociamart.api_timeout') + array_sum(array_slice((array) config('sociamart.api_backoff_ms'), 0, $retries)) / 1000;
+        $ttl = (int) ceil($worst) + 5;
+        $wait = $this->deadline === null ? $ttl : max(1, (int) floor($this->deadline - microtime(true)));
+
+        return Cache::lock($this->tokenKey().':lock', $ttl)->block($wait, function () use ($rejected) {
             $cached = $this->cachedToken();
             if ($cached && $cached !== $rejected) {
                 return $cached;
             }
-            Cache::forget(self::TOKEN_KEY);
+            Cache::forget($this->tokenKey());
 
             return $this->fetchToken();
         });
     }
 
+    /** A token belongs to one client at one API address: a changed client id or URL never reuses another's token. */
+    private function tokenKey(): string
+    {
+        return self::TOKEN_KEY.':'.substr(hash('sha256', config('sociamart.client_id').'|'.rtrim((string) config('sociamart.api_url'), '/')), 0, 16);
+    }
+
     private function cachedToken(): ?string
     {
-        $value = Cache::get(self::TOKEN_KEY);
+        $value = Cache::get($this->tokenKey());
 
         return $value ? Crypt::decryptString($value) : null;
     }
@@ -242,7 +319,7 @@ class SociaMartApiClient
 
         $expires = max(1, (int) $response->json('expires_in', 3600));
         $ttl = $expires > 600 ? $expires - 300 : intdiv($expires, 2); // renew 5 minutes before expiry
-        Cache::put(self::TOKEN_KEY, Crypt::encryptString($token), max(1, $ttl));
+        Cache::put($this->tokenKey(), Crypt::encryptString($token), max(1, $ttl));
 
         return $token;
     }

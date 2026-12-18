@@ -13,10 +13,10 @@ use App\Services\Tenant\SociaMartStockService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Bus;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Schema;
 
 class SociaMartStockPushTest extends SociaMartApiTestCase
 {
@@ -49,7 +49,7 @@ class SociaMartStockPushTest extends SociaMartApiTestCase
     {
         [, $online, , $p] = $this->store('a', 10);
         Queue::fake();
-        Cache::flush();
+        DB::table('sociamart_dirty_products')->delete();
 
         try {
             DB::transaction(function () use ($p, $online) {
@@ -61,7 +61,7 @@ class SociaMartStockPushTest extends SociaMartApiTestCase
         }
 
         Queue::assertNothingPushed(); // a rolled-back sale is never pushed
-        $this->assertNull(Cache::get('sociamart:dirty:'.$p->tenant_id));
+        $this->assertSame(0, DB::table('sociamart_dirty_products')->where('tenant_id', $p->tenant_id)->count());
     }
 
     public function test_the_job_pushes_only_the_changed_online_counts_in_delta_mode_and_all_in_full_mode(): void
@@ -69,7 +69,7 @@ class SociaMartStockPushTest extends SociaMartApiTestCase
         [$tenant, $online, $shop, $p] = $this->store('a', 10);
         $this->product($tenant, 'v2', $online, 7);
         Queue::fake();
-        Cache::flush(); // forget the changes made by creating the fixtures
+        DB::table('sociamart_dirty_products')->delete(); // forget the changes made by creating the fixtures
         $this->sell($this->onlineInventory($p, $online), 3); // v1 changes, v2 does not
         $this->sell(Inventory::where('product_id', $p->id)->where('branch_id', $shop->id)->first()); // other branch: ignored
 
@@ -98,7 +98,7 @@ class SociaMartStockPushTest extends SociaMartApiTestCase
     {
         [$tenant, $online, , $p] = $this->store('a', 10);
         Queue::fake();
-        Cache::flush();
+        DB::table('sociamart_dirty_products')->delete();
         $this->sell($this->onlineInventory($p, $online), 3);
         Http::fake(['sm.test/oauth/token' => $this->token(), 'sm.test/api/pos/v1/*' => Http::response('', 503)]);
 
@@ -152,7 +152,7 @@ class SociaMartStockPushTest extends SociaMartApiTestCase
 
         // A queue that throws on push is swallowed too.
         Bus::shouldReceive('dispatch')->never();
-        Cache::shouldReceive('get')->andThrow(new \RuntimeException('cache down'));
+        Schema::drop('sociamart_dirty_products'); // the pending-set store is broken
         PushSociaMartStock::stockChanged($this->onlineInventory($p, $online));
         $this->assertTrue(true);
     }

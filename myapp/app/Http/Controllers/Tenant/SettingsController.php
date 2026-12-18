@@ -6,6 +6,10 @@ use App\Enums\BusinessType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Tenant\ChangeBusinessTypeRequest;
 use App\Http\Requests\Tenant\SettingsRequest;
+use App\Models\Tenant;
+use App\Models\Tenant\Branch;
+use App\Services\SociaMart\LinkSociaMartStore;
+use App\Services\SociaMart\SociaMartHealth;
 use App\Services\Tenant\ActivityLogService;
 use App\Services\Tenant\CategoryService;
 use Illuminate\Http\RedirectResponse;
@@ -24,7 +28,49 @@ class SettingsController extends Controller
             'businessType' => $tenant->business_type->value,
             'businessTypes' => BusinessType::options(),
             'isOwner' => $tenant->owner_id === $request->user()->id,
+            'sociamart' => $this->sociamart($tenant),
         ]);
+    }
+
+    /** Link state and last-success times for the SociaMart card; null when the store is not linked or the link is switched off. */
+    private function sociamart(Tenant $tenant): ?array
+    {
+        $link = config('sociamart.enabled') ? $tenant->sociamartLink : null;
+        if (! $link) {
+            return null;
+        }
+
+        $health = app(SociaMartHealth::class)->status($link);
+        $iso = fn ($d) => $d?->toIso8601String();
+
+        return [
+            'sync_enabled' => $link->sync_enabled,
+            'online_branch_id' => $link->online_branch_id,
+            'api_enabled' => (bool) config('sociamart.api_enabled'),
+            'branches' => Branch::where('tenant_id', $tenant->id)->orderBy('name')->get(['id', 'name']),
+            'status' => $health['status'],
+            'problems' => array_map(SociaMartHealth::describe(...), $health['problems']),
+            'orders_at' => $iso($health['orders_at']),
+            'plan_at' => $iso($health['plan_at']),
+            'stock_at' => $iso($health['stock_at']),
+        ];
+    }
+
+    /** Owner only: switch the SociaMart sync on or off and pick the branch sold online. The branch must be this store's own. */
+    public function updateSociamart(Request $request, string $tenantSlug, LinkSociaMartStore $link): RedirectResponse
+    {
+        $tenant = $request->attributes->get('current_tenant');
+        abort_unless($tenant->owner_id === $request->user()->id && config('sociamart.enabled'), 403);
+
+        $data = $request->validate(['sync_enabled' => ['required', 'boolean'], 'online_branch_id' => ['nullable', 'integer']]);
+
+        try {
+            $link->handle($tenant, $data['online_branch_id'] ?? null, (bool) $data['sync_enabled']);
+        } catch (\InvalidArgumentException $e) {
+            return back()->withErrors(['online_branch_id' => $e->getMessage()]);
+        }
+
+        return back()->with('success', 'SociaMart settings saved.');
     }
 
     public function changeBusinessType(

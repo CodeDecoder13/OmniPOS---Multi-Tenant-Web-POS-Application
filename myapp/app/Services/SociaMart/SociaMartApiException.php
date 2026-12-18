@@ -10,7 +10,7 @@ use RuntimeException;
  */
 class SociaMartApiException extends RuntimeException
 {
-    public function __construct(string $message, public readonly ?int $status = null, public readonly bool $sellerMismatch = false)
+    public function __construct(string $message, public readonly ?int $status = null, public readonly bool $sellerMismatch = false, public readonly ?string $reason = null)
     {
         parent::__construct($message);
     }

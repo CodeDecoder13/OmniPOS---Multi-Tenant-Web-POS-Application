@@ -13,7 +13,9 @@ use App\Models\Tenant;
 use App\Models\Tenant\Branch;
 use App\Models\Tenant\Order;
 use App\Models\Tenant\Product;
+use App\Enums\PromotionType;
 use App\Models\Tenant\Promotion;
+use App\Models\Tenant\SociamartCouponRedemption;
 use App\Models\Tenant\Table;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
@@ -73,6 +75,15 @@ class PosService
         return $query->orderBy('products.name')->paginate($perPage)->withQueryString();
     }
 
+    /** The one inactive promotion row every shared-coupon sale points at, so existing reports and receipts need no change. */
+    private function couponPromotion(Tenant $tenant): Promotion
+    {
+        return Promotion::firstOrCreate(
+            ['tenant_id' => $tenant->id, 'code' => 'SOCIAMART'],
+            ['name' => 'SociaMart shared coupon', 'type' => PromotionType::Fixed, 'value' => 0, 'is_active' => false, 'description' => 'Shared coupons redeemed through SociaMart. Created automatically.'],
+        );
+    }
+
     public function checkout(Tenant $tenant, array $data, int $userId, ?int $branchId = null): Order
     {
         if ($branchId) {
@@ -84,7 +95,7 @@ class PosService
                         response: response()->json(['message' => 'POS is not enabled for this branch.'], 422)
                     );
                 }
-                if (! empty($data['discount_amount']) && ! $branch->getSetting('discounts_enabled')) {
+                if ((! empty($data['discount_amount']) || ! empty($data['coupon_redemption_id'])) && ! $branch->getSetting('discounts_enabled')) {
                     throw new \Illuminate\Validation\ValidationException(
                         validator: \Illuminate\Support\Facades\Validator::make([], []),
                         response: response()->json(['message' => 'Discounts are not enabled for this branch.'], 422)
@@ -245,6 +256,24 @@ class PosService
                 }
             }
 
+            // A shared SociaMart coupon, redeemed earlier through RedeemSociaMartCoupon. Only the stored answer from SociaMart is used
+            // (never an amount from the browser); it is stored like a promotion so reports, receipts and refunds treat it the same way.
+            $coupon = null;
+            if (! empty($data['coupon_redemption_id'])) {
+                if ($promotionId) {
+                    throw ValidationException::withMessages(['coupon_redemption_id' => 'Use either a promo or a shared coupon, not both.']);
+                }
+                $coupon = SociamartCouponRedemption::where('tenant_id', $tenant->id)->where('redemption_id', $data['coupon_redemption_id'])
+                    ->whereNull('order_id')->lockForUpdate()->first(); // one sale only
+                if (! $coupon) {
+                    throw ValidationException::withMessages(['coupon_redemption_id' => 'That coupon is no longer available. Remove it and try again.']);
+                }
+                $promotionDiscount = $coupon->discountFor((float) $afterDiscount);
+                $afterDiscount = max(0, $afterDiscount - $promotionDiscount);
+                $promotionId = $this->couponPromotion($tenant)->id;
+                Promotion::whereKey($promotionId)->increment('used_count');
+            }
+
             // Calculate tax
             $taxRate = $tenant->data['tax_rate'] ?? 0;
             $taxInclusive = $tenant->data['tax_inclusive'] ?? false;
@@ -316,6 +345,8 @@ class PosService
                 'discount_customer_id_number' => $data['discount_customer_id_number'] ?? null,
                 'discount_customer_birthday' => $data['discount_customer_birthday'] ?? null,
             ]);
+
+            $coupon?->update(['order_id' => $order->id]);
 
             // Mark table as occupied
             if ($tableId) {

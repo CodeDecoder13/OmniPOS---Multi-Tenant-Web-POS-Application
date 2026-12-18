@@ -15,9 +15,18 @@ jointly with the SociaMart API ticket; change them in one place (the client, `Pu
 | `SOCIAMART_SYNC_INTERVAL` | Minutes between plan/staff syncs, default 15. |
 | `SOCIAMART_ORDER_POLL_MINUTES` | Minutes between order pulls, default 1. |
 | `SOCIAMART_STOCK_PUSH_DEBOUNCE` | Seconds a stock push waits to batch changes, default 30. |
+| `SOCIAMART_ALERT_STALE_MINUTES` | Minutes without a successful order fetch before an alert, default 10. |
+| `SOCIAMART_ALERT_FAILURES` | Failed order pulls in a row before an alert, default 5. |
 
 Secrets live only in Railway variables, never in git or logs. A store is called only when it has a `sociamart_links` row
 with `sync_enabled` (orders and stock also need `online_branch_id`). `{slug}` is the OmniPOS store slug.
+
+### Switching a store on
+
+`php artisan sociamart:link-store {slug} --online-branch={id|name} [--disable]` sets `sync_enabled` and `online_branch_id` on the
+store's link row. The branch must belong to that store (a branch of another store is refused). `--disable` turns the sync off and
+keeps the branch; without `--online-branch` the current branch is kept. The store owner can do the same on the store's Settings page
+(card "SociaMart sync", owner only, same validation), which also shows the status and the last success times.
 
 ## Transport
 
@@ -33,7 +42,8 @@ with `sync_enabled` (orders and stock also need `online_branch_id`). `{slug}` is
 `scope=pos:seller:read pos:orders:read pos:stock:write pos:coupons:redeem`.
 Answer: `{"access_token": "...", "token_type": "Bearer", "expires_in": 3600}`.
 Cached (encrypted) until 5 minutes before expiry (half of `expires_in` when that is 10 minutes or less), under a cache lock so
-only one process fetches. This request is signed like the others (body hash of the form body, no query).
+only one process fetches. The cache key includes a hash of the client id and the API URL, so a changed client or address never
+reuses an old token. The lock lasts longer than the slowest possible fetch (all attempts timing out plus the backoffs). This request is signed like the others (body hash of the form body, no query).
 
 ## Signing
 
@@ -59,6 +69,8 @@ SociaMart should refuse a timestamp more than a few minutes off, and a nonce it 
 Authorization is `Bearer {token}`. Writes also carry `Idempotency-Key`.
 
 ## Seller isolation
+
+A slug or seller id that is not exactly ours at any depth (an array, a number, null) counts as another seller.
 
 Every read answer must carry top-level `"store_slug": "{slug}"`. OmniPOS drops the whole answer, logs
 `store` and `endpoint` only, and treats it as an error if `store_slug` or `seller_slug` anywhere in it differs from the
@@ -133,13 +145,64 @@ reconciliation (03:00 shop time), split into chunks of 500; `chunk`/`chunks` say
 
 ### Coupons: `POST /sellers/{slug}/coupons/redeem` (scope `pos:coupons:redeem`)
 
-Not built yet (later job); the client method is a stub.
+Shared codes only; PWD, Senior and Student stay local and never call this. Sent when the cashier enters a code the store does
+not know itself. Needs both flags, `sync_enabled` and the `pos.discount` permission. `Idempotency-Key` and `redemption_id` are a UUID
+the server derives from a per-cart attempt id kept in the cashier's session, so a double click, retry or second tab sends the same
+key and never redeems twice. One shared code per sale. Context only, no customer data: subtotal and currency. The code is never
+logged and never stored (only a hash).
+
+Request:
+
+```json
+{"code": "SAVE50", "redemption_id": "6f1c...-uuid", "order": {"subtotal": 200.0, "currency": "PHP"}}
+```
+
+Answer 200 (must carry `store_slug`, `redemption_id` as sent and `status: redeemed`):
+
+```json
+{"store_slug": "acme", "redemption_id": "6f1c...-uuid", "status": "redeemed",
+ "discount": {"type": "amount", "value": 50.0, "max_amount": null}, "label": "Summer 50"}
+```
+
+`discount.type`: `amount` (pesos off) or `percent` (1 to 100, taken from the order after any manual discount); `max_amount` is an
+optional cap (null = none). Anything else counts as a failed call and grants nothing. A refused code answers 4xx with
+`{"error": "<code>"}`, where code is `invalid_code`, `not_found`, `expired`, `exhausted`, `already_redeemed`, `min_order_not_met` or
+`not_applicable` (other 4xx get a generic message). 5xx, timeouts, 401 and 429 show "unavailable, sell without the code".
+
+The answer is stored in `sociamart_coupon_redemptions`. Checkout receives only the server-issued `coupon_redemption_id`, never an
+amount, makes no API call, recalculates the discount from the stored answer (percent and cap against the real order, never more
+than the order) and marks it used by that order, so one redemption pays for one sale. The discount is saved as the order's promotion
+line (`promotion_discount`, promotion code `SOCIAMART`, an inactive promotion row created per store), so reports, receipts and
+refunds treat it like a preset. A refund returns what the customer paid (`total`). OmniPOS does not tell SociaMart to un-redeem
+(the contract has no such call), so a cart abandoned after redeeming keeps the coupon used.
 
 ## Logging
 
 Per call: store slug, endpoint name, status, duration in ms. Never tokens, secrets, request or response bodies, customer data
 or headers. The HTTP client's exceptions are replaced by `SociaMartApiException` with a fixed message and no chained previous
 exception, so a trace cannot carry the Authorization header.
+
+## Sign-in
+
+Signing in with SociaMart syncs the user's linked stores with a short budget: 3 second timeout, one retry, about 8 seconds in all
+for every store together. When the API is on but fails, the sign-in payload may still take access away (a removed or lowered POS
+role, a lower plan tier, a worse plan status) but never adds any (no upgrade, no reactivation, no recovery). When the API answered,
+the payload is ignored; with the API off the payload applies as before.
+
+## Health and alerts
+
+`sociamart:check-health` runs every 5 minutes. For each store with `sync_enabled` it looks for: no successful order fetch for 10
+minutes (stores with an online branch), `failure_count` of 5 or more, or no plan/staff sync for three sync intervals. A new link gets
+a grace period from when it was switched on. The store owner and every active super admin get one mail per incident (cache key
+`sociamart:health:incident:{tenant}`) and one recovery mail. Mails name the store and the problem, never a secret. If the mailer
+fails the incident is not recorded and the next run tries again. Times live in `sociamart_order_cursors`: `last_success_at` (orders),
+`last_plan_sync_at`, `last_stock_push_at`; the store's Settings page shows them.
+
+## Operator tools
+
+* `sociamart:link-store` (above).
+* `sociamart:retry-order {slug} {order_number}` deletes a `failed` `stock_deductions` row (never a completed one), so the order is
+  applied the next time SociaMart delivers it (the cursor has moved on, so SociaMart must send it again; replays are safe).
 
 ## Jobs
 
@@ -148,6 +211,7 @@ exception, so a trace cannot carry the Authorization header.
 | `sociamart:sync-sellers` | every 15 min | plan, status and staff for each store with `sync_enabled`; also run for the user's stores on each sign-in (when the API is on) |
 | `sociamart:pull-orders` | every minute, no overlap | orders after the cursor in `sociamart_order_cursors`, one lock per store |
 | `sociamart:push-stock-full` | daily 03:00 | queues a full push per store |
-| `PushSociaMartStock` job | queued, 30 s delay, unique per store until it starts | delta push after any stock change on a linked product |
+| `sociamart:check-health` | every 5 min, no overlap | alerts, see above |
+| `PushSociaMartStock` job | queued, 30 s delay, unique per store until it starts | delta push after any stock change on a linked product; pending products live in `sociamart_dirty_products` (one row per product, added atomically, only the rows read are deleted) |
 
 On any API failure the last known plan and roles stay; the sync never grants more than it last knew.
