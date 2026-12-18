@@ -251,14 +251,14 @@ class SociaMartSignInTest extends TestCase
         $user = User::where('sociamart_user_id', 'sm-1')->firstOrFail();
         $tenant = Tenant::where('slug', 'ana-bakery')->firstOrFail();
         $this->assertAuthenticatedAs($user);
-        $this->assertSame('sm-1', $tenant->sociamart_seller_id);
+        $this->assertSame('user:sm-1', $tenant->sociamart_seller_id);
         $this->assertSame($user->id, $tenant->owner_id);
         $this->assertSame(4, Role::where('tenant_id', $tenant->id)->where('is_system', true)->count());
         $this->assertSame('owner', TenantUser::where('user_id', $user->id)->first()->role->slug);
         $this->assertSame('free', $tenant->subscription->plan->slug);
         $this->assertSame(3, Promotion::where('tenant_id', $tenant->id)->count());
         $this->assertTrue(Category::where('tenant_id', $tenant->id)->exists());
-        $this->assertSame($tenant->id, SociamartLink::where('sociamart_seller_id', 'sm-1')->value('tenant_id'));
+        $this->assertSame($tenant->id, SociamartLink::where('sociamart_seller_id', 'user:sm-1')->value('tenant_id'));
 
         $this->get('/ana-bakery/setup')->assertOk();
     }
@@ -370,12 +370,12 @@ class SociaMartSignInTest extends TestCase
 
         $this->mainCallback(['id' => 'sm-2', 'email' => 'bo@example.com', 'name' => 'Bo', 'store_name' => 'Shop A'])->assertRedirect('/shop-a-1/setup');
 
-        $b = Tenant::where('sociamart_seller_id', 'sm-2')->firstOrFail();
+        $b = Tenant::where('sociamart_seller_id', 'user:sm-2')->firstOrFail();
         $this->assertNotSame($a->id, $b->id);
         $this->assertSame(User::where('sociamart_user_id', 'sm-2')->value('id'), $b->owner_id);
         $this->assertSame($before, [Role::where('tenant_id', $a->id)->count(), Category::where('tenant_id', $a->id)->count(), $a->fresh()->toArray(), TenantUser::where('tenant_id', $a->id)->count()]);
         $this->assertFalse(User::where('sociamart_user_id', 'sm-2')->first()->tenants->contains($a));
-        $this->assertSame(['sm-1'], SociamartLink::where('tenant_id', $a->id)->pluck('sociamart_seller_id')->all());
+        $this->assertSame(['user:sm-1'], SociamartLink::where('tenant_id', $a->id)->pluck('sociamart_seller_id')->all());
     }
 
     public function test_a_different_account_for_an_existing_seller_does_not_get_that_store(): void
@@ -389,5 +389,21 @@ class SociaMartSignInTest extends TestCase
 
         $this->assertGuest();
         $this->assertSame(1, TenantUser::count());
+    }
+
+    public function test_very_long_store_name_still_provisions(): void
+    {
+        $this->mainCallback(['store_name' => str_repeat('Long Store Name ', 30)])->assertRedirectContains('/setup');
+
+        $tenant = Tenant::firstOrFail();
+        $this->assertLessThanOrEqual(255, strlen($tenant->name));
+        $this->assertLessThanOrEqual(200, strlen($tenant->slug));
+    }
+
+    public function test_new_store_goes_to_setup_even_with_an_intended_url(): void
+    {
+        $this->withSession(['url.intended' => 'http://localhost/settings/profile']);
+
+        $this->mainCallback()->assertRedirect('/ana-bakery/setup');
     }
 }

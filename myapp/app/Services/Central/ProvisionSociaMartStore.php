@@ -9,6 +9,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * First sign-in of a SociaMart main account creates its store. Reuses RegisterService, so the tenant, the four
@@ -29,6 +30,8 @@ class ProvisionSociaMartStore
     /** Returns the seller's store: the existing one if there is already one (idempotent), else a new one. */
     public function handle(User $owner, string $sellerId, string $storeName, ?string $planTier = null): Tenant
     {
+        $storeName = Str::limit($storeName, 255, ''); // the name comes from SociaMart and tenants.name is varchar(255)
+
         for ($attempt = 0; $attempt < 3; $attempt++) {
             if ($tenant = Tenant::where('sociamart_seller_id', $sellerId)->first()) {
                 return $tenant;

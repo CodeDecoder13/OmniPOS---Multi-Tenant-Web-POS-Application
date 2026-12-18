@@ -167,7 +167,7 @@ class SociaMartController extends Controller
                 return $this->fail('Only the SociaMart main account can create a store. Ask the store owner to add you as staff, then sign in again.');
             }
 
-            $tenant = $provisioner->handle($user, $sm->seller_id ?: (string) $sm->getId(), $sm->store_name ?: $user->name."'s Store");
+            $tenant = $provisioner->handle($user, $sm->seller_id ?: 'user:'.$sm->getId(), $sm->store_name ?: $user->name."'s Store");
             if ($tenant->owner_id !== $user->id) {
                 return $this->fail('A store already exists for this SociaMart seller under another account.');
             }
@@ -183,7 +183,8 @@ class SociaMartController extends Controller
         Auth::login($user, remember: true);
         $request->session()->regenerate();
 
-        return redirect()->intended($home);
+        // A store created just now must be set up first, whatever page was intended.
+        return $home === '/dashboard' ? redirect()->intended($home) : redirect($home);
     }
 
     private function fail(string $message): RedirectResponse
