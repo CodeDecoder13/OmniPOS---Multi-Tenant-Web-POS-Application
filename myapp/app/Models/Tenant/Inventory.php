@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 class Inventory extends Model
 {
@@ -28,7 +29,9 @@ class Inventory extends Model
         // The one place every stock change passes (sales, refunds, adjustments, transfers, purchases, online orders).
         static::saved(function (Inventory $inventory) {
             if ($inventory->wasRecentlyCreated || $inventory->wasChanged('quantity_on_hand')) {
-                PushSociaMartStock::stockChanged($inventory);
+                // After commit: cache/queue writes inside a checkout transaction deadlock on PostgreSQL and abort the sale,
+                // and a rolled-back count must never be pushed.
+                DB::afterCommit(fn () => PushSociaMartStock::stockChanged($inventory));
             }
         });
     }

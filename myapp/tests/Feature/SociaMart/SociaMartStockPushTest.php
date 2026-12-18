@@ -14,6 +14,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 
@@ -42,6 +43,25 @@ class SociaMartStockPushTest extends SociaMartApiTestCase
         Queue::assertPushed(PushSociaMartStock::class, fn ($job, $queue) => $job->tenantId === $tenant->id && ! $job->full && $job->delay !== null);
         // Unique until processing: with a real queue the second and third dispatches are dropped.
         $this->assertGreaterThanOrEqual(1, Queue::pushed(PushSociaMartStock::class)->count());
+    }
+
+    public function test_the_push_is_queued_only_after_the_stock_change_commits(): void
+    {
+        [, $online, , $p] = $this->store('a', 10);
+        Queue::fake();
+        Cache::flush();
+
+        try {
+            DB::transaction(function () use ($p, $online) {
+                $this->sell($this->onlineInventory($p, $online), 4);
+                Queue::assertNothingPushed(); // nothing inside the checkout transaction
+                throw new \RuntimeException('checkout failed');
+            });
+        } catch (\RuntimeException) {
+        }
+
+        Queue::assertNothingPushed(); // a rolled-back sale is never pushed
+        $this->assertNull(Cache::get('sociamart:dirty:'.$p->tenant_id));
     }
 
     public function test_the_job_pushes_only_the_changed_online_counts_in_delta_mode_and_all_in_full_mode(): void
