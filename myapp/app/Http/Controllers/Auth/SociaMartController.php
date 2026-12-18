@@ -3,8 +3,12 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Tenant;
+use App\Models\TenantUser;
 use App\Models\User;
 use App\Services\Central\ProvisionSociaMartStore;
+use App\Services\Central\SyncPlanFromSociaMart;
+use App\Services\Central\SyncSociaMartRole;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,6 +18,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use InvalidArgumentException;
 use Laravel\Socialite\Contracts\User as SocialUser;
 use Laravel\Socialite\Facades\Socialite;
 use Throwable;
@@ -160,6 +165,7 @@ class SociaMartController extends Controller
     {
         // The link-with-password path has no SociaMart payload, so it skips provisioning: that user gets a store on their next sign-in.
         $home = '/dashboard';
+        $sellerKey = $sm ? ($sm->seller_id ?: 'user:'.$sm->getId()) : null;
         if ($sm && ! $user->tenants()->exists()) {
             $provisioner = app(ProvisionSociaMartStore::class);
 
@@ -167,12 +173,22 @@ class SociaMartController extends Controller
                 return $this->fail('Only the SociaMart main account can create a store. Ask the store owner to add you as staff, then sign in again.');
             }
 
-            $tenant = $provisioner->handle($user, $sm->seller_id ?: 'user:'.$sm->getId(), $sm->store_name ?: $user->name."'s Store");
+            $tenant = $provisioner->handle($user, $sellerKey, $sm->store_name ?: $user->name."'s Store", $sm->plan);
             if ($tenant->owner_id !== $user->id) {
                 return $this->fail('A store already exists for this SociaMart seller under another account.');
             }
             $home = "/{$tenant->slug}/setup";
+        } elseif ($sm) {
+            app(SyncSociaMartRole::class)->handle($user, $sellerKey, $sm->pos_role);
+
+            if (! TenantUser::where('user_id', $user->id)->where('is_active', true)->exists()) {
+                return $this->fail('Your SociaMart account no longer has access to this store. Ask the store owner.');
+            }
+
+            $this->syncPlan($user, $sellerKey, $sm);
         }
+
+        $request->session()->put('sociamart_checked_at', now()->timestamp); // see EnsureSociaMartSessionFresh
 
         if ($user->hasEnabledTwoFactorAuthentication()) {
             $request->session()->put('login', ['id' => $user->id, 'remember' => false]);
@@ -180,11 +196,26 @@ class SociaMartController extends Controller
             return redirect('/two-factor-challenge');
         }
 
-        Auth::login($user, remember: true);
+        Auth::login($user); // no remember cookie: it would outlive SociaMart removing a role
         $request->session()->regenerate();
 
         // A store created just now must be set up first, whatever page was intended.
         return $home === '/dashboard' ? redirect()->intended($home) : redirect($home);
+    }
+
+    /** Best effort: a bad plan in the payload must never block a sign-in. Only members of that seller's store can trigger it. */
+    private function syncPlan(User $user, string $sellerKey, SocialUser $sm): void
+    {
+        $tenant = Tenant::where('sociamart_seller_id', $sellerKey)->first();
+        if (! $tenant || ! TenantUser::where('tenant_id', $tenant->id)->where('user_id', $user->id)->where('is_active', true)->exists()) {
+            return;
+        }
+
+        try {
+            app(SyncPlanFromSociaMart::class)->handle($tenant, $sm->plan, $sm->plan_status);
+        } catch (InvalidArgumentException $e) {
+            logger()->warning('SociaMart plan not applied', ['tenant' => $tenant->id, 'error' => $e->getMessage()]);
+        }
     }
 
     private function fail(string $message): RedirectResponse

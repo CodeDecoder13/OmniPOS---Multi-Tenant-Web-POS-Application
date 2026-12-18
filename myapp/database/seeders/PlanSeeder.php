@@ -72,11 +72,21 @@ class PlanSeeder extends Seeder
             ],
         ];
 
+        // SociaMart tiers, priced 0 (billing happens on SociaMart). Slugs match config('sociamart.plan_map').
+        $sociamart = [
+            ['name' => 'Micro', 'slug' => 'micro', 'features' => ['1 branch', 'Up to 2 users', 'Up to 100 products', 'Basic POS and reports'], 'max_branches' => 1, 'max_users' => 2, 'max_products' => 100],
+            ['name' => 'Small', 'slug' => 'small', 'features' => ['Up to 2 branches', 'Up to 4 users', 'Up to 500 products', 'Basic POS and reports'], 'max_branches' => 2, 'max_users' => 4, 'max_products' => 500],
+            ['name' => 'Medium', 'slug' => 'medium', 'features' => ['Up to 5 branches', 'Up to 11 users', 'Up to 5,000 products', 'AI Insights'], 'max_branches' => 5, 'max_users' => 11, 'max_products' => 5000],
+        ];
+        foreach ($sociamart as $plan) {
+            Plan::updateOrCreate(['slug' => $plan['slug']], $plan + ['price' => 0]);
+        }
+
         foreach ($plans as $plan) {
-            Plan::updateOrCreate(
-                ['slug' => $plan['slug']],
-                $plan,
-            );
+            // "enterprise" is also a SociaMart tier (already unlimited): never overwrite one that exists, e.g. the migration's price-0 row.
+            $plan['slug'] === 'enterprise'
+                ? Plan::firstOrCreate(['slug' => 'enterprise'], $plan)
+                : Plan::updateOrCreate(['slug' => $plan['slug']], $plan);
         }
     }
 }

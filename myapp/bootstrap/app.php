@@ -4,11 +4,13 @@ use App\Http\Middleware\CheckBranchFeature;
 use App\Http\Middleware\CheckPermission;
 use App\Http\Middleware\CheckPlanAccess;
 use App\Http\Middleware\EnsureSociaMartEnabled;
+use App\Http\Middleware\EnsureSociaMartSessionFresh;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\IdentifyTenant;
 use App\Http\Middleware\ThrottleRegistration;
+use App\Http\Middleware\VerifySociaMartSignature;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -19,6 +21,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function () {
@@ -32,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             ThrottleRegistration::class,
+            EnsureSociaMartSessionFresh::class,
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
@@ -40,6 +44,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
             'sociamart.enabled' => EnsureSociaMartEnabled::class,
+            'sociamart.signature' => VerifySociaMartSignature::class,
             'tenant' => IdentifyTenant::class,
             'can-do' => CheckPermission::class,
             'branch-feature' => CheckBranchFeature::class,

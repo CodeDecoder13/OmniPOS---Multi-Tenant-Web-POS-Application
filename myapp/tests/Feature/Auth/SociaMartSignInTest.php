@@ -255,7 +255,7 @@ class SociaMartSignInTest extends TestCase
         $this->assertSame($user->id, $tenant->owner_id);
         $this->assertSame(4, Role::where('tenant_id', $tenant->id)->where('is_system', true)->count());
         $this->assertSame('owner', TenantUser::where('user_id', $user->id)->first()->role->slug);
-        $this->assertSame('free', $tenant->subscription->plan->slug);
+        $this->assertSame('micro', $tenant->subscription->plan->slug);
         $this->assertSame(3, Promotion::where('tenant_id', $tenant->id)->count());
         $this->assertTrue(Category::where('tenant_id', $tenant->id)->exists());
         $this->assertSame($tenant->id, SociamartLink::where('sociamart_seller_id', 'user:sm-1')->value('tenant_id'));
