@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -143,9 +144,14 @@ class SociaMartController extends Controller
         $user->forceFill([
             'sociamart_user_id' => $smId,
             'google_id' => null, // old Google identity retired once SociaMart is linked
-            'email_verified_at' => $user->email_verified_at ?? now(),
-            ...($dropPassword ? ['password' => null] : []),
+            // Only the email-match path proves the email; a signed-in user's own email is not checked here.
+            ...($dropPassword ? ['email_verified_at' => now(), 'password' => null, 'remember_token' => Str::random(60)] : []),
         ])->save();
+
+        // Whoever registered the unverified account must not keep a live session.
+        if ($dropPassword && config('session.driver') === 'database') {
+            DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
+        }
     }
 
     private function signIn(Request $request, User $user): RedirectResponse

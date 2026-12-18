@@ -127,6 +127,17 @@ class SociaMartSignInTest extends TestCase
         $this->assertSame('sm-1', $user->fresh()->sociamart_user_id);
     }
 
+    public function test_linking_while_signed_in_does_not_verify_an_unproven_email(): void
+    {
+        $user = User::factory()->unverified()->create(['email' => 'victim@example.com']);
+
+        $this->actingAs($user);
+        $this->smCallback()->assertRedirect('/dashboard');
+
+        $this->assertSame('sm-1', $user->fresh()->sociamart_user_id);
+        $this->assertFalse($user->fresh()->hasVerifiedEmail());
+    }
+
     public function test_wrong_state_is_rejected(): void
     {
         $this->begin();
@@ -160,6 +171,7 @@ class SociaMartSignInTest extends TestCase
 
         $this->get('/auth/sociamart/redirect')->assertNotFound();
         $this->get('/auth/sociamart/callback')->assertNotFound();
+        $this->get('/auth/sociamart/link')->assertNotFound();
         $this->post('/auth/sociamart/link')->assertNotFound();
         $this->get('/login')->assertOk()->assertInertia(fn ($p) => $p->where('sociamartEnabled', false));
 
@@ -193,12 +205,13 @@ class SociaMartSignInTest extends TestCase
 
     public function test_unverified_omnipos_account_loses_its_password_when_linked(): void
     {
-        $user = User::factory()->unverified()->create(['email' => 'ana@example.com']);
+        $user = User::factory()->unverified()->create(['email' => 'ana@example.com', 'remember_token' => 'pre-hijack']);
 
         $this->smCallback()->assertRedirect('/dashboard');
 
         $fresh = $user->fresh();
         $this->assertNull($fresh->password);
+        $this->assertNotSame('pre-hijack', $fresh->remember_token);
         $this->assertTrue($fresh->hasVerifiedEmail());
         $this->assertSame('sm-1', $fresh->sociamart_user_id);
     }
