@@ -22,6 +22,7 @@ class Tenant extends Model
         'data',
         'owner_id',
         'is_active',
+        'sociamart_seller_id',
     ];
 
     protected function casts(): array
@@ -53,6 +54,11 @@ class Tenant extends Model
     public function subscription(): HasOne
     {
         return $this->hasOne(TenantSubscription::class);
+    }
+
+    public function sociamartLink(): HasOne
+    {
+        return $this->hasOne(SociamartLink::class);
     }
 
     public function branches(): HasMany

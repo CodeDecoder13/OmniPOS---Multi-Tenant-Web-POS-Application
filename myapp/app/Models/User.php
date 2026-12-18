@@ -26,6 +26,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'email',
         'password',
         'google_id',
+        'sociamart_user_id',
         'last_seen_release_note_id',
     ];
 
