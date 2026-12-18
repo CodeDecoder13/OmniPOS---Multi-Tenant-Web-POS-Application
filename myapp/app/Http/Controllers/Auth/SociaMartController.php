@@ -1,0 +1,169 @@
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
+use Laravel\Socialite\Facades\Socialite;
+use Throwable;
+
+class SociaMartController extends Controller
+{
+    private const PENDING = 'sociamart_pending';
+
+    public function redirect(): RedirectResponse
+    {
+        return Socialite::driver('sociamart')->redirect();
+    }
+
+    public function callback(Request $request): RedirectResponse
+    {
+        if ($request->filled('error')) {
+            return $this->fail('SociaMart did not allow the sign-in. Please try again.');
+        }
+
+        try {
+            $sm = Socialite::driver('sociamart')->user();
+        } catch (Throwable $e) {
+            logger()->warning('SociaMart sign-in failed', ['error' => $e::class.': '.$e->getMessage()]);
+
+            return $this->fail('SociaMart sign-in failed. Please try again.');
+        }
+
+        $smId = $sm->getId();
+        if (! $smId) {
+            return $this->fail('SociaMart did not return an account. Please try again.');
+        }
+
+        // 1. Already linked: that is the only identity that counts.
+        if ($user = User::where('sociamart_user_id', $smId)->first()) {
+            return $this->signIn($request, $user);
+        }
+
+        // 2. A signed-in owner linking their own account: their session is the confirmation.
+        if ($current = $request->user()) {
+            if ($current->sociamart_user_id) {
+                return $this->fail('Your account is already linked to a different SociaMart account.');
+            }
+            $this->link($current, $smId);
+
+            return redirect('/dashboard');
+        }
+
+        // 3. Guests need an email SociaMart itself reports as verified.
+        $email = $sm->getEmail();
+        if (! $email || ! filter_var($sm->user['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+            return $this->fail('Your SociaMart email is not verified. Please verify it on SociaMart and try again.');
+        }
+
+        $existing = User::where('email', $email)->first();
+
+        if (! $existing) {
+            $user = new User(['name' => $sm->getName() ?: Str::before($email, '@'), 'email' => $email]);
+            $user->forceFill(['sociamart_user_id' => $smId, 'email_verified_at' => now()])->save();
+
+            return $this->signIn($request, $user);
+        }
+
+        if ($existing->sociamart_user_id) {
+            return $this->fail('That email belongs to a different SociaMart account.');
+        }
+
+        // Email never verified in OmniPOS: whoever registered it chose the password, so drop it.
+        // Previous Google users already proved the email with Google and have no password to confirm with.
+        if (! $existing->hasVerifiedEmail() || $existing->google_id) {
+            $this->link($existing, $smId, dropPassword: ! $existing->hasVerifiedEmail());
+
+            return $this->signIn($request, $existing);
+        }
+
+        if (! $existing->password) {
+            return $this->fail('Sign in to OmniPOS first, then connect SociaMart.');
+        }
+
+        // Verified password account: the owner must prove it with the password.
+        $request->session()->put(self::PENDING, [
+            'user_id' => $existing->id, 'sociamart_id' => $smId, 'expires' => now()->addMinutes(10)->timestamp,
+        ]);
+
+        return redirect()->route('sociamart.link');
+    }
+
+    public function showLink(Request $request): Response|RedirectResponse
+    {
+        if (! $user = $this->pendingUser($request)) {
+            return $this->fail('That link request expired. Please sign in with SociaMart again.');
+        }
+
+        return Inertia::render('auth/SociaMartLink', ['email' => $user->email]);
+    }
+
+    public function confirmLink(Request $request): RedirectResponse
+    {
+        $request->validate(['password' => ['required', 'string']]);
+
+        if (! $user = $this->pendingUser($request)) {
+            return $this->fail('That link request expired. Please sign in with SociaMart again.');
+        }
+
+        if (! Hash::check($request->input('password'), $user->password)) {
+            throw ValidationException::withMessages(['password' => 'The password is incorrect.']);
+        }
+
+        $this->link($user, $request->session()->pull(self::PENDING)['sociamart_id']);
+
+        return $this->signIn($request, $user);
+    }
+
+    private function pendingUser(Request $request): ?User
+    {
+        $p = $request->session()->get(self::PENDING);
+        if (! $p || $p['expires'] < now()->timestamp) {
+            $request->session()->forget(self::PENDING);
+
+            return null;
+        }
+
+        $user = User::find($p['user_id']);
+
+        return $user && ! $user->sociamart_user_id && $user->password
+            && ! User::where('sociamart_user_id', $p['sociamart_id'])->exists() ? $user : null;
+    }
+
+    private function link(User $user, string $smId, bool $dropPassword = false): void
+    {
+        $user->forceFill([
+            'sociamart_user_id' => $smId,
+            'google_id' => null, // old Google identity retired once SociaMart is linked
+            'email_verified_at' => $user->email_verified_at ?? now(),
+            ...($dropPassword ? ['password' => null] : []),
+        ])->save();
+    }
+
+    private function signIn(Request $request, User $user): RedirectResponse
+    {
+        if ($user->hasEnabledTwoFactorAuthentication()) {
+            $request->session()->put('login', ['id' => $user->id, 'remember' => false]);
+
+            return redirect('/two-factor-challenge');
+        }
+
+        Auth::login($user, remember: true);
+        $request->session()->regenerate();
+
+        return redirect()->intended('/dashboard');
+    }
+
+    private function fail(string $message): RedirectResponse
+    {
+        return redirect(Auth::check() ? '/dashboard' : '/login')->with('sociamart_error', $message);
+    }
+}

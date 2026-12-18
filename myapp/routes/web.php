@@ -1,14 +1,22 @@
 <?php
 
-use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\Auth\SociaMartController;
+use App\Http\Controllers\Auth\VerifyEmailOtpController;
+use App\Http\Controllers\ReceiptController;
+use App\Http\Middleware\TrackPageVisit;
 use App\Models\Plan;
 use App\Models\PromoCode;
+use App\Models\User;
+use App\Notifications\LoginAlertNotification;
+use App\Notifications\VerifyEmailOtpNotification;
+use App\Notifications\WelcomeNotification;
 use App\Services\Central\DashboardService;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
 
-Route::middleware(\App\Http\Middleware\TrackPageVisit::class)->group(function () {
+Route::middleware(TrackPageVisit::class)->group(function () {
     Route::get('/', function () {
         $publicStats = app(DashboardService::class)->getPublicStats();
 
@@ -51,13 +59,19 @@ Route::middleware(\App\Http\Middleware\TrackPageVisit::class)->group(function ()
     })->name('terms');
 });
 
-Route::middleware(['guest', 'throttle:10,1'])->group(function () {
-    Route::get('auth/google/redirect', [GoogleController::class, 'redirect'])->name('google.redirect');
-    Route::get('auth/google/callback', [GoogleController::class, 'callback'])->name('google.callback');
+// 404 unless SOCIAMART_LINK_ENABLED, so with the flag off sign-in behaves exactly as before.
+Route::middleware(['sociamart.enabled', 'throttle:10,1'])->group(function () {
+    Route::get('auth/sociamart/redirect', [SociaMartController::class, 'redirect'])->name('sociamart.redirect');
+    Route::get('auth/sociamart/callback', [SociaMartController::class, 'callback'])->name('sociamart.callback');
+
+    Route::middleware('guest')->group(function () {
+        Route::get('auth/sociamart/link', [SociaMartController::class, 'showLink'])->name('sociamart.link');
+        Route::post('auth/sociamart/link', [SociaMartController::class, 'confirmLink'])->name('sociamart.link.confirm');
+    });
 });
 
 Route::middleware(['auth', 'throttle:6,1'])->group(function () {
-    Route::post('/email/verify-otp', [\App\Http\Controllers\Auth\VerifyEmailOtpController::class, 'verify'])
+    Route::post('/email/verify-otp', [VerifyEmailOtpController::class, 'verify'])
         ->name('verification.verify-otp');
 });
 
@@ -91,7 +105,7 @@ Route::post('/promo-codes/validate', function (Request $request) {
 
     $message = $promo->discount_type->value === 'percentage'
         ? "{$promo->discount_value}% discount applied!"
-        : '₱' . number_format($promo->discount_value, 2) . ' discount applied!';
+        : '₱'.number_format($promo->discount_value, 2).' discount applied!';
 
     return response()->json([
         'valid' => true,
@@ -105,14 +119,14 @@ Route::post('/promo-codes/validate', function (Request $request) {
 if (app()->isLocal()) {
     Route::get('/mail-preview/{type}', function (string $type) {
         $notification = match ($type) {
-            'welcome' => new \App\Notifications\WelcomeNotification('My Coffee Shop'),
-            'login' => new \App\Notifications\LoginAlertNotification('127.0.0.1', 'Mozilla/5.0 Chrome/120.0'),
-            'verify' => new \App\Notifications\VerifyEmailOtpNotification('482916'),
-            'reset' => new \Illuminate\Auth\Notifications\ResetPassword('fake-token-preview'),
+            'welcome' => new WelcomeNotification('My Coffee Shop'),
+            'login' => new LoginAlertNotification('127.0.0.1', 'Mozilla/5.0 Chrome/120.0'),
+            'verify' => new VerifyEmailOtpNotification('482916'),
+            'reset' => new ResetPassword('fake-token-preview'),
             default => abort(404),
         };
 
-        $user = \App\Models\User::first() ?? new \App\Models\User(['name' => 'John Doe', 'email' => 'john@example.com']);
+        $user = User::first() ?? new User(['name' => 'John Doe', 'email' => 'john@example.com']);
 
         if ($type === 'verify') {
             return $notification->toMail($user)->render();
@@ -123,7 +137,7 @@ if (app()->isLocal()) {
 }
 
 // Public receipt route (no auth required)
-Route::get('/receipts/{token}', [\App\Http\Controllers\ReceiptController::class, 'show'])
+Route::get('/receipts/{token}', [ReceiptController::class, 'show'])
     ->middleware('throttle:60,1')
     ->name('receipts.show')
     ->where('token', '[A-Za-z0-9]{64}');

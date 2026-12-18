@@ -89,7 +89,7 @@ onMounted(() => {
                 <ul>
                     <li>You must provide accurate and complete information when creating an account</li>
                     <li>You are responsible for maintaining the confidentiality of your account credentials</li>
-                    <li>You may register using an email/password combination or through Google OAuth</li>
+                    <li>You may register using an email/password combination or through your SociaMart account</li>
                     <li>You must be at least 18 years old to create an account</li>
                     <li>One person may not maintain multiple accounts for the same tenant</li>
                     <li>You are responsible for all activities that occur under your account</li>

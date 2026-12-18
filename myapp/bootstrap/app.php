@@ -1,13 +1,20 @@
 <?php
 
+use App\Http\Middleware\CheckBranchFeature;
+use App\Http\Middleware\CheckPermission;
+use App\Http\Middleware\CheckPlanAccess;
+use App\Http\Middleware\EnsureSociaMartEnabled;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\IdentifyTenant;
+use App\Http\Middleware\ThrottleRegistration;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -24,7 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         $middleware->web(append: [
-            \App\Http\Middleware\ThrottleRegistration::class,
+            ThrottleRegistration::class,
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
@@ -32,16 +39,17 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
+            'sociamart.enabled' => EnsureSociaMartEnabled::class,
             'tenant' => IdentifyTenant::class,
-            'can-do' => \App\Http\Middleware\CheckPermission::class,
-            'branch-feature' => \App\Http\Middleware\CheckBranchFeature::class,
-            'check-plan' => \App\Http\Middleware\CheckPlanAccess::class,
+            'can-do' => CheckPermission::class,
+            'branch-feature' => CheckBranchFeature::class,
+            'check-plan' => CheckPlanAccess::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Business-rule failures thrown as abort(422, '...') (for example "Only a pending transfer can be shipped")
         // would otherwise show Inertia's generic error page. Send the person back with the message as a toast instead.
-        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpException $e, \Illuminate\Http\Request $request) {
+        $exceptions->render(function (HttpException $e, Request $request) {
             if ($e->getStatusCode() === 422 && $e->getMessage() !== '' && $request->header('X-Inertia')) {
                 return back()->with('error', $e->getMessage());
             }

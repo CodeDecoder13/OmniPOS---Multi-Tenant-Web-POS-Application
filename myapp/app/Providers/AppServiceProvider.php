@@ -6,17 +6,16 @@ use App\Events\LowStockReached;
 use App\Events\OrderCompleted;
 use App\Events\OrderRefunded;
 use App\Events\OrderVoided;
-use App\Listeners\CreateAutoReorderPurchaseOrder;
 use App\Listeners\LogOrderActivity;
 use App\Listeners\SendAutoReceiptEmail;
-use App\Listeners\SendLowStockDatabaseNotification;
-use App\Listeners\SendLowStockEmailNotification;
+use App\Socialite\SociaMartProvider;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Socialite\Facades\Socialite;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -35,6 +34,9 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->registerEvents();
+
+        Socialite::extend('sociamart', fn ($app) => Socialite::buildProvider(SociaMartProvider::class, config('sociamart'))
+            ->setScopes(config('sociamart.scopes')));
 
         // Suppliers, purchase orders, transfers, promotions, tables, refunds etc. live in this subfolder;
         // without this a fresh database never gets them. Each migration skips itself if the table exists.

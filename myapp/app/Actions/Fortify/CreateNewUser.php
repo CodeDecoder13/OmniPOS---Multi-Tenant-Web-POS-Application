@@ -31,25 +31,14 @@ class CreateNewUser implements CreatesNewUsers
      */
     public function create(array $input): User
     {
-        $googleUser = session('google_user');
-        $isGoogleRegistration = ! empty($googleUser);
-
-        // The email Google proved is the only one allowed; never trust the form's copy.
-        if ($isGoogleRegistration) {
-            $input['email'] = $googleUser['email'];
-        }
-
         $rules = [
             ...$this->profileRules(),
             'store_name' => ['required', 'string', 'max:255'],
             'business_type' => ['required', 'string', new Enum(BusinessType::class)],
             'plan' => ['required', 'string', 'exists:plans,slug'],
             'promo_code' => ['nullable', 'string'],
+            'password' => $this->passwordRules(),
         ];
-
-        if (! $isGoogleRegistration) {
-            $rules['password'] = $this->passwordRules();
-        }
 
         Validator::make($input, $rules)->validate();
 
@@ -73,19 +62,12 @@ class CreateNewUser implements CreatesNewUsers
 
         // User and business are created together: if the business step fails (for example the promo
         // code ran out a moment ago), the user must not be left behind with no business and a taken email.
-        $user = DB::transaction(function () use ($input, $isGoogleRegistration, $googleUser) {
+        $user = DB::transaction(function () use ($input) {
             $user = User::create([
                 'name' => $input['name'],
                 'email' => $input['email'],
-                'password' => $isGoogleRegistration ? null : $input['password'],
+                'password' => $input['password'],
             ]);
-
-            if ($isGoogleRegistration) {
-                $user->forceFill([
-                    'google_id' => $googleUser['id'],
-                    'email_verified_at' => now(),
-                ])->save();
-            }
 
             $this->registerService->createTenantForUser(
                 $user,
@@ -97,10 +79,6 @@ class CreateNewUser implements CreatesNewUsers
 
             return $user;
         });
-
-        if ($isGoogleRegistration) {
-            session()->forget('google_user');
-        }
 
         $user->notify(new WelcomeNotification($input['store_name']));
 

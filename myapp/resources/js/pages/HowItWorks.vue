@@ -14,7 +14,7 @@ const steps = [
         icon: UserPlus,
         title: 'Create your account',
         time: '~1 minute',
-        body: 'Sign up with your email or Google. A short guided form asks for your name, your store name, your business type, and your plan. No credit card needed for the Free plan.',
+        body: 'Sign up with your email or with your SociaMart account. A short guided form asks for your name, your store name, your business type, and your plan. No credit card needed for the Free plan.',
         bullets: [
             'Pick your business type, such as cafe, grocery, pharmacy, or bakery',
             'Your workspace gets its own private address',
