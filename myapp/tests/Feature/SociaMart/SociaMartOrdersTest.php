@@ -1,0 +1,306 @@
+<?php
+
+namespace Tests\Feature\SociaMart;
+
+use App\Enums\AdjustmentType;
+use App\Models\Tenant\Inventory;
+use App\Models\Tenant\InventoryAdjustment;
+use App\Models\Tenant\SociamartItemLink;
+use App\Services\SociaMart\PullSociaMartOrders;
+use App\Services\Tenant\InventoryService;
+use App\Services\Tenant\SociaMartStockService;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Factory;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+
+class SociaMartOrdersTest extends SociaMartApiTestCase
+{
+    private function placed(string $no, array $lines): array
+    {
+        return ['order_number' => $no, 'status' => 'placed', 'store_slug' => 'a', 'lines' => $lines];
+    }
+
+    private function line(string $variant, $q): array
+    {
+        return ['variant_id' => $variant, 'quantity' => $q];
+    }
+
+    /** Fakes the orders feed: $pages is a list of order lists, served in turn; stock-result answers with $report. */
+    private function feed(array $pages, $report = null): void
+    {
+        $i = 0;
+        Http::swap(new Factory);
+        Http::preventStrayRequests();
+        Http::fake([
+            'sm.test/oauth/token' => $this->token(),
+            'sm.test/api/pos/v1/sellers/a/orders?*' => function ($request) use ($pages, &$i) {
+                parse_str(parse_url($request->url(), PHP_URL_QUERY), $q);
+                $n = ! empty($q['after']) ? (int) substr($q['after'], 1) : 0; // cursors look like "c3"
+                $orders = $pages[$n] ?? [];
+
+                return Http::response(['store_slug' => 'a', 'orders' => $orders, 'next_cursor' => $orders ? 'c'.($n + 1) : ($q['after'] ?? null), 'has_more' => isset($pages[$n + 1])]);
+            },
+            'sm.test/api/pos/v1/sellers/a/orders/*/stock-result' => $report ?? Http::response(['store_slug' => 'a', 'ok' => true]),
+            'sm.test/api/pos/v1/sellers/*/stock' => Http::response(['ok' => true]),
+        ]);
+    }
+
+    private function pull($tenant): bool
+    {
+        return app(PullSociaMartOrders::class)->handle($tenant);
+    }
+
+    private function reports(): array
+    {
+        return array_map(fn ($r) => $r->data(), $this->apiRequests('/stock-result'));
+    }
+
+    private function cursor($tenant): ?string
+    {
+        return DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->value('cursor');
+    }
+
+    public function test_same_order_number_delivered_twice_lowers_stock_once(): void
+    {
+        [$tenant, $online, $shop, $p] = $this->store('a', 10);
+        $order = $this->placed('ORD-1', [$this->line('v1', 3)]);
+        $this->feed([[$order, $order], [$order]]); // twice in one page, again on the next page
+
+        $this->assertTrue($this->pull($tenant));
+
+        $this->assertSame(7, $this->on($p, $online));
+        $this->assertSame(50, $this->on($p, $shop), 'other branches are never touched');
+        $this->assertSame(1, DB::table('stock_deductions')->count());
+        $this->assertSame(1, InventoryAdjustment::where('type', AdjustmentType::SociamartOrder)->count());
+        $this->assertSame(['deducted', 'deducted', 'deducted'], array_column($this->reports(), 'status'));
+        $this->assertSame('c2', $this->cursor($tenant));
+
+        $this->pull($tenant); // a later poll finds nothing new
+        $this->assertSame(7, $this->on($p, $online));
+    }
+
+    public function test_cancel_puts_stock_back_once_and_a_second_cancel_does_nothing(): void
+    {
+        [$tenant, $online, , $p] = $this->store('a', 10);
+        $cancel = ['order_number' => 'ORD-1', 'status' => 'cancelled', 'store_slug' => 'a'];
+        $this->feed([[$this->placed('ORD-1', [$this->line('v1', 4)]), $cancel, $cancel]]);
+
+        $this->pull($tenant);
+
+        $this->assertSame(10, $this->on($p, $online));
+        $this->assertSame(1, InventoryAdjustment::where('type', AdjustmentType::SociamartCancel)->count());
+        $this->assertSame(['deducted', 'restocked', 'restocked'], array_column($this->reports(), 'status'));
+        $this->assertTrue($this->reports()[2]['items'] === $this->reports()[1]['items']); // second cancel replays the first result
+    }
+
+    public function test_partial_returns_never_exceed_what_was_deducted(): void
+    {
+        [$tenant, $online, , $p] = $this->store('a', 10);
+        $ret = fn ($id, $q) => ['order_number' => 'ORD-1', 'status' => 'returned', 'return_id' => $id, 'lines' => [$this->line('v1', $q)]];
+        $this->feed([[$this->placed('ORD-1', [$this->line('v1', 5)]), $ret('r1', 2), $ret('r1', 2), $ret('r2', 4), $ret('r3', 3)]]);
+
+        $this->pull($tenant);
+
+        $this->assertSame(10, $this->on($p, $online)); // 5 out, 2 back, 4 refused, 3 back
+        $this->assertSame(['deducted', 'restocked', 'restocked', 'skipped', 'restocked'], array_column($this->reports(), 'status'));
+    }
+
+    public function test_cancel_of_an_order_never_deducted_changes_nothing(): void
+    {
+        [$tenant, $online, , $p] = $this->store('a', 1);
+        $this->feed([[$this->placed('BIG', [$this->line('v1', 5)]), ['order_number' => 'BIG', 'status' => 'cancelled'], ['order_number' => 'NEVER', 'status' => 'cancelled']]]);
+
+        $this->pull($tenant);
+
+        $this->assertSame(1, $this->on($p, $online));
+        $this->assertSame(['failed', 'skipped', 'skipped'], array_column($this->reports(), 'status'));
+    }
+
+    public function test_insufficient_stock_is_not_partial_and_is_reported(): void
+    {
+        [$tenant, $online, , $p1] = $this->store('a', 5);
+        $p2 = $this->product($tenant, 'v2', $online, 1);
+        $this->feed([[$this->placed('ORD-1', [$this->line('v1', 2), $this->line('v2', 2)])]]);
+
+        $this->pull($tenant);
+
+        $this->assertSame(5, $this->on($p1, $online));
+        $this->assertSame(1, $this->on($p2, $online));
+        $this->assertSame(0, InventoryAdjustment::count());
+        $report = $this->reports()[0];
+        $this->assertSame(['failed', 'insufficient_stock', 'ORD-1'], [$report['status'], $report['reason'], $report['order_number']]);
+        $this->assertSame('failed', DB::table('stock_deductions')->value('status'));
+
+        // A redelivery never retries it, even after stock arrives: the first result stands.
+        Inventory::where('product_id', $p2->id)->update(['quantity_on_hand' => 9]);
+        $this->feed([[$this->placed('ORD-1', [$this->line('v1', 2), $this->line('v2', 2)])]]);
+        $this->cursorReset($tenant);
+        $this->pull($tenant);
+        $this->assertSame(5, $this->on($p1, $online));
+    }
+
+    private function cursorReset($tenant): void
+    {
+        DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update(['cursor' => null]);
+    }
+
+    public function test_poison_orders_are_recorded_and_skipped_and_the_queue_moves_on(): void
+    {
+        [$tenant, $online, , $p] = $this->store('a', 10);
+        $this->product($tenant, 'svc', $online, 0, ['is_service' => true]);
+        $this->feed([[
+            $this->placed('UNKNOWN', [$this->line('v1', 1), $this->line('ghost', 1)]),
+            $this->placed('SERVICE', [$this->line('svc', 1)]),
+            $this->placed('ZERO', [$this->line('v1', 0)]),
+            $this->placed('FRACTION', [$this->line('v1', 1.5)]),
+            $this->placed('STRING', [$this->line('v1', '2')]),
+            $this->placed('EMPTY', []),
+            ['order_number' => 'NOLINES', 'status' => 'placed'],
+            ['status' => 'placed', 'lines' => [$this->line('v1', 1)]], // no order number at all
+            ['order_number' => 'WEIRD', 'status' => 'teleported'],
+            'not even an array',
+            $this->placed('GOOD', [$this->line('v1', 2)]),
+        ]]);
+
+        $this->assertTrue($this->pull($tenant));
+
+        $this->assertSame(8, $this->on($p, $online)); // only GOOD moved stock
+        $byOrder = collect($this->reports())->keyBy('order_number');
+        $this->assertSame('unknown_variant', $byOrder['UNKNOWN']['reason']);
+        $this->assertSame('unknown_variant', $byOrder['SERVICE']['reason']);
+        foreach (['ZERO', 'FRACTION', 'STRING', 'EMPTY', 'NOLINES'] as $no) {
+            $this->assertSame('invalid_order', $byOrder[$no]['reason'], $no);
+        }
+        $this->assertSame('skipped', $byOrder['WEIRD']['status']);
+        $this->assertSame('deducted', $byOrder['GOOD']['status']);
+        $this->assertSame('c1', $this->cursor($tenant));
+        $this->assertSame(0, (int) DB::table('sociamart_order_cursors')->value('failure_count'));
+    }
+
+    public function test_cursor_advances_page_by_page_and_resumes_after_a_crash_mid_page(): void
+    {
+        [$tenant, $online, , $p] = $this->store('a', 20);
+        $pages = [[$this->placed('A', [$this->line('v1', 1)]), $this->placed('B', [$this->line('v1', 2)])], [$this->placed('C', [$this->line('v1', 4)])]];
+
+        // The stock-result call for B fails with a 500: the process "crashes" mid page.
+        $fail = true;
+        $this->feed($pages, function ($request) use (&$fail) {
+            return $fail && str_contains($request->url(), '/orders/B/') ? Http::response('boom', 500) : Http::response(['store_slug' => 'a', 'ok' => true]);
+        });
+        $this->assertFalse($this->pull($tenant));
+
+        $this->assertNull($this->cursor($tenant), 'the cursor stays before the unfinished page');
+        $this->assertSame(17, $this->on($p, $online), 'A and B are already applied');
+        $row = DB::table('sociamart_order_cursors')->first();
+        $this->assertSame(1, (int) $row->failure_count);
+        $this->assertNotNull($row->last_error_at);
+
+        $fail = false; // the next run resumes from the saved cursor and replays the page
+        $this->assertTrue($this->pull($tenant));
+
+        $this->assertSame(13, $this->on($p, $online), 'A and B not deducted twice; C applied');
+        $this->assertSame(3, DB::table('stock_deductions')->count());
+        $this->assertSame('c2', $this->cursor($tenant));
+        $row = DB::table('sociamart_order_cursors')->first();
+        $this->assertSame(0, (int) $row->failure_count);
+        $this->assertNotNull($row->last_success_at);
+    }
+
+    public function test_a_4xx_on_the_report_does_not_block_the_queue(): void
+    {
+        [$tenant, $online, , $p] = $this->store('a', 10);
+        $this->feed([[$this->placed('A', [$this->line('v1', 1)])]], Http::response(['message' => 'unknown order'], 404));
+
+        $this->assertTrue($this->pull($tenant));
+        $this->assertSame('c1', $this->cursor($tenant));
+        $this->assertSame(9, $this->on($p, $online));
+    }
+
+    public function test_orders_without_a_next_cursor_are_not_accepted(): void
+    {
+        [$tenant, $online, , $p] = $this->store('a', 10);
+        Http::fake(['sm.test/oauth/token' => $this->token(), 'sm.test/api/pos/v1/sellers/a/orders?*' => Http::response(['store_slug' => 'a', 'orders' => [$this->placed('A', [$this->line('v1', 1)])]])]);
+
+        $this->assertFalse($this->pull($tenant));
+        $this->assertSame(10, $this->on($p, $online));
+    }
+
+    public function test_seller_isolation_between_two_stores(): void
+    {
+        [$a, $onlineA, , $pA] = $this->store('a', 10, 'va');
+        [$b, $onlineB, , $pB] = $this->store('b', 10, 'vb');
+
+        // A's feed contains an order that names B: the whole answer is dropped, nothing moves anywhere.
+        Http::fake([
+            'sm.test/oauth/token' => $this->token(),
+            'sm.test/api/pos/v1/sellers/a/orders?*' => Http::response(['store_slug' => 'a', 'next_cursor' => 'c1', 'orders' => [['order_number' => 'X', 'status' => 'placed', 'store_slug' => 'b', 'lines' => [$this->line('vb', 1)]]]]),
+        ]);
+        $this->assertFalse($this->pull($a));
+        $this->assertSame([10, 10], [$this->on($pA, $onlineA), $this->on($pB, $onlineB)]);
+
+        // B's variant inside A's own feed is simply unknown to A; order numbers are per store.
+        $service = app(SociaMartStockService::class);
+        $this->assertSame('failed', $service->deduct($a, $onlineA->id, 'X1', ['vb' => 1])['status']);
+        $this->assertSame('deducted', $service->deduct($a, $onlineA->id, 'SAME', ['va' => 2])['status']);
+        $this->assertSame('deducted', $service->deduct($b, $onlineB->id, 'SAME', ['vb' => 3])['status']);
+        $this->assertSame([8, 7], [$this->on($pA, $onlineA), $this->on($pB, $onlineB)]);
+        $this->assertSame('skipped', $service->restock($a, 'NOPE', 'cancel', null)['status']);
+        $this->assertSame([['variant_id' => 'va', 'quantity' => 8]], $service->levels($a, $onlineA->id));
+    }
+
+    public function test_a_link_pointing_at_another_tenants_product_is_not_used(): void
+    {
+        [$a, $onlineA] = $this->store('a', 10, 'va');
+        [, $onlineB, , $pB] = $this->store('b', 10, 'vb');
+        SociamartItemLink::create(['tenant_id' => $a->id, 'sociamart_variant_id' => 'evil', 'product_id' => $pB->id]);
+
+        $this->assertSame('failed', app(SociaMartStockService::class)->deduct($a, $onlineA->id, 'X', ['evil' => 1])['status']);
+        $this->assertSame(10, $this->on($pB, $onlineB));
+    }
+
+    public function test_history_shows_online_orders_and_a_different_body_under_the_same_number_is_refused(): void
+    {
+        [$tenant, $online, , $p] = $this->store('a', 10);
+        $service = app(SociaMartStockService::class);
+
+        $service->deduct($tenant, $online->id, 'O', ['v1' => 3]);
+        $this->assertSame('order_number_reused', $service->deduct($tenant, $online->id, 'O', ['v1' => 4])['reason']);
+        $this->assertSame(7, $this->on($p, $online));
+
+        $adj = InventoryAdjustment::firstOrFail();
+        $this->assertSame([10, 7, -3, 'sociamart_order'], [$adj->quantity_before, $adj->quantity_after, $adj->quantity_change, $adj->reference_type]);
+    }
+
+    public function test_api_down_the_pos_keeps_selling_and_the_pull_catches_up_without_loss_or_doubling(): void
+    {
+        [$tenant, $online, , $p] = $this->store('a', 10);
+        $inventory = Inventory::where('product_id', $p->id)->where('branch_id', $online->id)->first();
+        Http::fake(fn () => throw new ConnectionException('down'));
+
+        // A POS sale while SociaMart is unreachable: the stock change succeeds and nothing throws (push is best effort).
+        app(InventoryService::class)->adjust($inventory, AdjustmentType::Sale, -2, 'POS sale', null);
+        $this->assertSame(8, $this->on($p, $online));
+        $this->assertFalse($this->pull($tenant)); // pull fails quietly
+        $this->assertSame(8, $this->on($p, $online));
+
+        // SociaMart is back: the missed order arrives once and stock is neither lost nor doubled.
+        $this->feed([[$this->placed('ORD-1', [$this->line('v1', 3)])]]);
+        $this->assertTrue($this->pull($tenant));
+        $this->assertTrue($this->pull($tenant));
+        $this->assertSame(5, $this->on($p, $online));
+    }
+
+    public function test_the_pull_command_runs_each_linked_store_and_skips_unlinked_branches(): void
+    {
+        [$tenant, $online, , $p] = $this->store('a', 10);
+        $this->store('b', 10, 'vb');
+        DB::table('sociamart_links')->where('sociamart_seller_id', 'seller-b')->update(['sync_enabled' => false]);
+        $this->feed([[$this->placed('ORD-1', [$this->line('v1', 1)])]]);
+
+        $this->artisan('sociamart:pull-orders')->assertSuccessful();
+
+        $this->assertSame(9, $this->on($p, $online));
+        $this->assertCount(0, $this->apiRequests('/sellers/b/'));
+    }
+}

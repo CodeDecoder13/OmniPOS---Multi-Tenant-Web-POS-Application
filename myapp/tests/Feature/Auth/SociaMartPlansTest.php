@@ -12,6 +12,7 @@ use App\Models\Tenant\Product;
 use App\Models\TenantUser;
 use App\Models\User;
 use App\Services\Central\RegisterService;
+use App\Services\Central\SyncPlanFromSociaMart;
 use App\Services\PlanLimitService;
 use App\Services\Tenant\BranchService;
 use App\Services\Tenant\ProductService;
@@ -29,8 +30,6 @@ class SociaMartPlansTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const SECRET = 'whsec_test';
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -38,7 +37,6 @@ class SociaMartPlansTest extends TestCase
             'sociamart.enabled' => true, 'sociamart.base_url' => 'https://sm.test',
             'sociamart.client_id' => 'cid', 'sociamart.client_secret' => 'sec',
             'sociamart.redirect' => 'http://localhost/auth/sociamart/callback',
-            'sociamart.webhook_secret' => self::SECRET,
         ]);
     }
 
@@ -166,7 +164,7 @@ class SociaMartPlansTest extends TestCase
             app(BranchService::class)->create($tenant, ['name' => "B$i", 'code' => "B$i"], $tenant->owner_id);
         }
 
-        $this->signedPlanSync(['seller_id' => 'seller-a', 'plan' => 'micro'])->assertOk();
+        app(SyncPlanFromSociaMart::class)->handle($tenant, 'micro');
 
         $this->assertSame(3, Branch::where('tenant_id', $tenant->id)->count());
         $this->assertThrows(fn () => app(BranchService::class)->create($tenant->fresh(), ['name' => 'B4', 'code' => 'B4'], $tenant->owner_id), DomainException::class);
@@ -353,87 +351,5 @@ class SociaMartPlansTest extends TestCase
 
         $this->assertSame('enterprise', $a->fresh()->subscription->plan->slug);
         $this->assertSame('micro', $b->fresh()->subscription->plan->slug);
-    }
-
-    // ---- signed plan-sync call ----
-
-    private function signedPlanSync(array $body, array $over = [])
-    {
-        $json = json_encode($body);
-        $ts = (string) ($over['ts'] ?? time());
-        $sig = $over['sig'] ?? 'sha256='.hash_hmac('sha256', $ts.'.'.$json, $over['secret'] ?? self::SECRET);
-
-        return $this->call('POST', '/api/sociamart/plan-sync', [], [], [], [
-            'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json',
-            'HTTP_X_SOCIAMART_TIMESTAMP' => $ts, 'HTTP_X_SOCIAMART_SIGNATURE' => $sig,
-        ], $json);
-    }
-
-    public function test_signed_call_changes_plan_and_status(): void
-    {
-        $tenant = $this->store('micro');
-
-        $this->signedPlanSync(['seller_id' => 'seller-a', 'plan' => 'medium'])->assertOk();
-        $this->assertSame('medium', $tenant->fresh()->subscription->plan->slug);
-
-        $this->signedPlanSync(['seller_id' => 'seller-a', 'plan' => 'medium', 'plan_status' => 'expired'])->assertOk();
-        $this->assertSame(SubscriptionStatus::Expired, $tenant->fresh()->subscription->status);
-        $this->assertThrows(fn () => PlanLimitService::ensureWithinLimit($tenant->fresh(), 'branches'), DomainException::class);
-    }
-
-    public function test_signed_call_rejections_change_nothing(): void
-    {
-        $tenant = $this->store('micro');
-        $other = $this->store('micro', 'seller-b');
-        $body = ['seller_id' => 'seller-a', 'plan' => 'medium'];
-
-        $this->signedPlanSync($body, ['secret' => 'wrong'])->assertUnauthorized();
-        $this->signedPlanSync($body, ['sig' => 'sha256=abc'])->assertUnauthorized();
-        $this->signedPlanSync($body, ['ts' => time() - 3600])->assertUnauthorized();
-        $this->signedPlanSync($body, ['ts' => time() + 3600])->assertUnauthorized();
-        $this->signedPlanSync(['seller_id' => 'nobody', 'plan' => 'medium'])->assertNotFound();
-        $this->signedPlanSync(['seller_id' => 'seller-a', 'plan' => 'platinum'])->assertStatus(422);
-        $this->signedPlanSync($body + ['plan_status' => 'weird'])->assertStatus(422);
-        $this->postJson('/api/sociamart/plan-sync', $body)->assertUnauthorized(); // unsigned
-        $this->post('/api/sociamart/plan-sync', $body)->assertUnauthorized()->assertJsonPath('message', 'Stale or missing timestamp.'); // no Accept header: still JSON
-
-        $this->assertSame('micro', $tenant->fresh()->subscription->plan->slug);
-        $this->assertSame('micro', $other->fresh()->subscription->plan->slug);
-    }
-
-    public function test_replayed_call_is_rejected(): void
-    {
-        $tenant = $this->store('micro');
-        $ts = time();
-        $body = ['seller_id' => 'seller-a', 'plan' => 'medium'];
-
-        $this->signedPlanSync($body, ['ts' => $ts])->assertOk();
-        $tenant->subscription->update(['plan_id' => Plan::where('slug', 'micro')->value('id')]);
-
-        $this->signedPlanSync($body, ['ts' => $ts])->assertStatus(409);
-        $this->assertSame('micro', $tenant->fresh()->subscription->plan->slug);
-    }
-
-    public function test_signed_call_for_seller_a_cannot_alter_seller_b(): void
-    {
-        $a = $this->store('micro');
-        $b = $this->store('small', 'seller-b');
-
-        $this->signedPlanSync(['seller_id' => 'seller-a', 'plan' => 'enterprise', 'plan_status' => 'past_due'])->assertOk();
-
-        $this->assertSame('small', $b->fresh()->subscription->plan->slug);
-        $this->assertSame(SubscriptionStatus::Active, $b->fresh()->subscription->status);
-        $this->assertSame('enterprise', $a->fresh()->subscription->plan->slug);
-    }
-
-    public function test_endpoint_is_off_without_the_flag_or_secret(): void
-    {
-        $this->store('micro');
-
-        config(['sociamart.enabled' => false]);
-        $this->signedPlanSync(['seller_id' => 'seller-a', 'plan' => 'medium'])->assertNotFound();
-
-        config(['sociamart.enabled' => true, 'sociamart.webhook_secret' => '']);
-        $this->signedPlanSync(['seller_id' => 'seller-a', 'plan' => 'medium'], ['secret' => ''])->assertStatus(503);
     }
 }

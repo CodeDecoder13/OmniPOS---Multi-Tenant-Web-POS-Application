@@ -12,12 +12,23 @@ return [
     'client_secret' => env('SOCIAMART_CLIENT_SECRET'),
     'redirect' => env('SOCIAMART_REDIRECT_URI', rtrim((string) env('APP_URL', ''), '/').'/auth/sociamart/callback'),
 
-    // Shared HMAC secret for the signed plan-sync call from SociaMart; empty means the endpoint refuses everything.
-    'webhook_secret' => env('SOCIAMART_WEBHOOK_SECRET'),
-    // Static bearer token SociaMart sends on /api/v1 stock calls; empty means those endpoints answer 503.
-    'service_token' => env('SOCIAMART_SERVICE_TOKEN'),
+    // ---- Private SociaMart API (OmniPOS calls it; OmniPOS exposes no API of its own). See docs/sociamart-api-client.md. ----
 
-    'webhook_window' => (int) env('SOCIAMART_WEBHOOK_WINDOW', 300), // seconds a signed call stays valid
+    // Master switch for every API call (plan/staff sync, order pull, stock push). Off: no HTTP request is ever made.
+    'api_enabled' => (bool) env('SOCIAMART_API_ENABLED', false),
+    // Origin of the SociaMart API, https only (for example https://sociamart.com). Paths are fixed under /api/pos/v1.
+    'api_url' => env('SOCIAMART_API_URL'),
+    // Used by tests only (not read from the environment): allows an http:// api_url.
+    'api_allow_insecure_http' => false,
+    // client_id and client_secret above also serve the client_credentials login. The signing secret is separate.
+    'signing_secret' => env('SOCIAMART_SIGNING_SECRET'),
+    'api_scopes' => ['pos:seller:read', 'pos:orders:read', 'pos:stock:write', 'pos:coupons:redeem'],
+    'api_timeout' => 5, // seconds
+    'api_retries' => 3, // retries after the first attempt, on connection errors and 5xx only
+    'api_backoff_ms' => [200, 1000, 3000],
+    'sync_interval_minutes' => (int) env('SOCIAMART_SYNC_INTERVAL', 15),
+    'order_poll_minutes' => (int) env('SOCIAMART_ORDER_POLL_MINUTES', 1),
+    'stock_push_debounce_seconds' => (int) env('SOCIAMART_STOCK_PUSH_DEBOUNCE', 30),
 
     // A SociaMart sign-in lasts at most this long, however active; then the user signs in again and the role is re-checked.
     'session_max_minutes' => (int) env('SOCIAMART_SESSION_MAX_MINUTES', 480),

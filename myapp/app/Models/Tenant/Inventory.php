@@ -2,6 +2,7 @@
 
 namespace App\Models\Tenant;
 
+use App\Jobs\PushSociaMartStock;
 use App\Models\Tenant;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -21,6 +22,16 @@ class Inventory extends Model
         'reorder_point',
         'reorder_quantity',
     ];
+
+    protected static function booted(): void
+    {
+        // The one place every stock change passes (sales, refunds, adjustments, transfers, purchases, online orders).
+        static::saved(function (Inventory $inventory) {
+            if ($inventory->wasRecentlyCreated || $inventory->wasChanged('quantity_on_hand')) {
+                PushSociaMartStock::stockChanged($inventory);
+            }
+        });
+    }
 
     protected function casts(): array
     {
