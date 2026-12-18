@@ -19,16 +19,17 @@ class SyncSociaMartSeller
     public function __construct(private SociaMartApiClient $api, private SyncPlanFromSociaMart $plans, private SyncSociaMartRole $roles) {}
 
     /** True when the store was synced; false when the API is off, the link is off, or SociaMart could not be read. */
-    public function handle(Tenant $tenant): bool
+    public function handle(Tenant $tenant, ?SociaMartApiClient $api = null): bool
     {
+        $api ??= $this->api; // sign-in passes a copy with a short time budget
         $link = $tenant->sociamartLink;
         if (! config('sociamart.api_enabled') || ! $link || ! $link->sync_enabled) {
             return false;
         }
 
         try {
-            $plan = $this->api->sellerPlan($tenant->slug);
-            $staff = $this->api->sellerStaff($tenant->slug);
+            $plan = $api->sellerPlan($tenant->slug);
+            $staff = $api->sellerStaff($tenant->slug);
         } catch (SociaMartApiException $e) {
             Log::warning('SociaMart sync failed; keeping the last known plan and roles.', ['store' => $tenant->slug, 'status' => $e->status]);
 
@@ -48,6 +49,7 @@ class SyncSociaMartSeller
         }
 
         $this->applyStaff($tenant, $staff['staff']);
+        SociaMartHealth::touch($tenant->id, 'last_plan_sync_at');
 
         return true;
     }

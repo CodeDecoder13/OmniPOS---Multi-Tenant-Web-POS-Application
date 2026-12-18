@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\Central\ProvisionSociaMartStore;
 use App\Services\Central\SyncPlanFromSociaMart;
 use App\Services\Central\SyncSociaMartRole;
+use App\Services\SociaMart\SociaMartApiClient;
 use App\Services\SociaMart\SyncSociaMartSeller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -182,17 +183,19 @@ class SociaMartController extends Controller
         } elseif ($sm) {
             // With the API on, SociaMart's staff list is the source of truth for every store the user belongs to (it also catches a
             // removed role when the payload carries no seller_id). On an API failure the last known roles stay.
+            // null: no API in play, the payload applies in full. true: the API answered, the payload is ignored.
+            // false: the API is on but failed: the payload may only take access away (removal, downgrade), never add.
             $viaApi = $this->syncFromApi($user);
-            if (! $viaApi) {
-                app(SyncSociaMartRole::class)->handle($user, $sellerKey, $sm->pos_role);
+            if ($viaApi !== true) {
+                app(SyncSociaMartRole::class)->handle($user, $sellerKey, $sm->pos_role, downgradeOnly: $viaApi === false);
             }
 
             if (! TenantUser::where('user_id', $user->id)->where('is_active', true)->exists()) {
                 return $this->fail('Your SociaMart account no longer has access to this store. Ask the store owner.');
             }
 
-            if (! $viaApi) {
-                $this->syncPlan($user, $sellerKey, $sm);
+            if ($viaApi !== true) {
+                $this->syncPlan($user, $sellerKey, $sm, downgradeOnly: $viaApi === false);
             }
         }
 
@@ -212,7 +215,7 @@ class SociaMartController extends Controller
     }
 
     /** Best effort: a bad plan in the payload must never block a sign-in. Only members of that seller's store can trigger it. */
-    private function syncPlan(User $user, string $sellerKey, SocialUser $sm): void
+    private function syncPlan(User $user, string $sellerKey, SocialUser $sm, bool $downgradeOnly = false): void
     {
         $tenant = Tenant::where('sociamart_seller_id', $sellerKey)->first();
         if (! $tenant || ! TenantUser::where('tenant_id', $tenant->id)->where('user_id', $user->id)->where('is_active', true)->exists()) {
@@ -220,28 +223,36 @@ class SociaMartController extends Controller
         }
 
         try {
-            app(SyncPlanFromSociaMart::class)->handle($tenant, $sm->plan, $sm->plan_status);
+            app(SyncPlanFromSociaMart::class)->handle($tenant, $sm->plan, $sm->plan_status, $downgradeOnly);
         } catch (InvalidArgumentException $e) {
             logger()->warning('SociaMart plan not applied', ['tenant' => $tenant->id, 'error' => $e->getMessage()]);
         }
     }
 
     /**
-     * Pulls plan and staff from the SociaMart API for each linked store this user belongs to. True when the API is on and the
-     * user has such a store (so the payload is not used for roles or plan, even if a call failed: the last known state stays).
+     * Pulls plan and staff from the SociaMart API for each linked store this user belongs to, within one short time budget
+     * (about 8 seconds in all, 3 second timeout, one retry), so a sick API can never hang the sign-in.
+     * Null when the API is off or the user has no linked store (the payload applies as before); true when every store synced;
+     * false when any call failed (the payload may then only remove or lower access).
      */
-    private function syncFromApi(User $user): bool
+    private function syncFromApi(User $user): ?bool
     {
         if (! config('sociamart.api_enabled')) {
-            return false;
+            return null;
         }
 
         $tenants = $user->tenants()->whereHas('sociamartLink', fn ($q) => $q->where('sync_enabled', true))->get();
-        foreach ($tenants as $tenant) {
-            app(SyncSociaMartSeller::class)->handle($tenant);
+        if ($tenants->isEmpty()) {
+            return null;
         }
 
-        return $tenants->isNotEmpty();
+        $api = app(SociaMartApiClient::class)->withBudget(8);
+        $allOk = true;
+        foreach ($tenants as $tenant) {
+            $allOk = app(SyncSociaMartSeller::class)->handle($tenant, $api) && $allOk;
+        }
+
+        return $allOk;
     }
 
     private function fail(string $message): RedirectResponse

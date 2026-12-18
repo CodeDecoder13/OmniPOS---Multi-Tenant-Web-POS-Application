@@ -7,6 +7,7 @@ use App\Models\Tenant;
 use App\Models\Tenant\Inventory;
 use App\Models\Tenant\SociamartItemLink;
 use App\Services\SociaMart\SociaMartApiClient;
+use App\Services\SociaMart\SociaMartHealth;
 use App\Services\Tenant\SociaMartStockService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
@@ -14,13 +15,13 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * Pushes the online branch's counts to SociaMart. The delta job is debounced: changed products pile up in a cache
- * set, one delayed job per store (unique until it starts) sends them all. The full job sends every linked product.
+ * Pushes the online branch's counts to SociaMart. The delta job is debounced: changed products pile up in the
+ * sociamart_dirty_products table (one row per product, so adding is atomic), one delayed job per store (unique until it starts) sends them all. The full job sends every linked product.
  */
 class PushSociaMartStock implements ShouldBeUniqueUntilProcessing, ShouldQueue
 {
@@ -58,8 +59,7 @@ class PushSociaMartStock implements ShouldBeUniqueUntilProcessing, ShouldQueue
                 return;
             }
 
-            $key = self::dirtyKey($inventory->tenant_id);
-            Cache::put($key, array_values(array_unique([...Cache::get($key, []), $inventory->product_id])), 86400);
+            self::markDirty($inventory->tenant_id, [$inventory->product_id]);
 
             self::dispatch($inventory->tenant_id)->delay(now()->addSeconds((int) config('sociamart.stock_push_debounce_seconds')));
         } catch (Throwable $e) {
@@ -75,8 +75,7 @@ class PushSociaMartStock implements ShouldBeUniqueUntilProcessing, ShouldQueue
             return;
         }
 
-        $key = self::dirtyKey($tenant->id);
-        $dirty = $this->full ? null : Cache::pull($key, []);
+        $dirty = $this->full ? null : self::takeDirty($tenant->id);
         if (! $this->full && ! $dirty) {
             return;
         }
@@ -95,10 +94,12 @@ class PushSociaMartStock implements ShouldBeUniqueUntilProcessing, ShouldQueue
             }
         } catch (Throwable $e) {
             if ($dirty) {
-                Cache::put($key, array_values(array_unique([...Cache::get($key, []), ...$dirty])), 86400); // retry sends them again
+                self::markDirty($tenant->id, $dirty); // the retry sends them again
             }
             throw $e;
         }
+
+        SociaMartHealth::touch($tenant->id, 'last_stock_push_at');
     }
 
     public function failed(Throwable $e): void
@@ -107,8 +108,25 @@ class PushSociaMartStock implements ShouldBeUniqueUntilProcessing, ShouldQueue
         Log::warning('SociaMart stock push failed.', ['store' => $this->tenantId, 'full' => $this->full, 'error' => class_basename($e)]);
     }
 
-    private static function dirtyKey(string $tenantId): string
+    /** Atomic: concurrent calls can never overwrite each other (insert-or-ignore on the primary key). */
+    private static function markDirty(string $tenantId, array $productIds): void
     {
-        return "sociamart:dirty:{$tenantId}";
+        DB::table('sociamart_dirty_products')->insertOrIgnore(array_map(fn ($id) => ['tenant_id' => $tenantId, 'product_id' => $id, 'created_at' => now()], array_values($productIds)));
+    }
+
+    /**
+     * Takes the pending products. Only the rows that were read are deleted, so a product added a moment later stays for the next
+     * push instead of being lost.
+     *
+     * @return list<int>
+     */
+    private static function takeDirty(string $tenantId): array
+    {
+        $ids = DB::table('sociamart_dirty_products')->where('tenant_id', $tenantId)->pluck('product_id')->all();
+        if ($ids) {
+            DB::table('sociamart_dirty_products')->where('tenant_id', $tenantId)->whereIn('product_id', $ids)->delete();
+        }
+
+        return array_map('intval', $ids);
     }
 }

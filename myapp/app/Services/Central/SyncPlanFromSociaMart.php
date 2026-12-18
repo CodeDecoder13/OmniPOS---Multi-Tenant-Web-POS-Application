@@ -25,7 +25,7 @@ class SyncPlanFromSociaMart
     /**
      * @throws InvalidArgumentException when the tier or status is unknown; nothing is changed then.
      */
-    public function handle(Tenant $tenant, ?string $tier, ?string $status = null): void
+    public function handle(Tenant $tenant, ?string $tier, ?string $status = null, bool $downgradeOnly = false): void
     {
         $plan = null;
         if ($tier !== null && $tier !== '') {
@@ -39,6 +39,18 @@ class SyncPlanFromSociaMart
         $newStatus = null;
         if ($status !== null && $status !== '') {
             $newStatus = self::STATUSES[strtolower(trim($status))] ?? throw new InvalidArgumentException("Unknown plan status [{$status}].");
+        }
+
+        if ($downgradeOnly) { // never give more than the store has now: only a lower tier or a worse status goes through
+            $tiers = array_values(array_unique(array_values(config('sociamart.plan_map'))));
+            $now = $tenant->subscription?->plan?->slug;
+            if ($plan && (! in_array($now, $tiers, true) || array_search($plan->slug, $tiers, true) >= array_search($now, $tiers, true))) {
+                $plan = null;
+            }
+            $badness = [SubscriptionStatus::Active->value => 0, SubscriptionStatus::PastDue->value => 1, SubscriptionStatus::Expired->value => 2, SubscriptionStatus::Cancelled->value => 2];
+            if ($newStatus && ($badness[$newStatus->value] ?? 0) <= ($badness[$tenant->subscription?->status?->value] ?? 0)) {
+                $newStatus = null;
+            }
         }
 
         if (! $plan && ! $newStatus) {

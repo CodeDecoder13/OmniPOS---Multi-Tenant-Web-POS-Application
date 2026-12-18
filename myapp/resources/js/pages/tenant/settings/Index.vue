@@ -26,6 +26,18 @@ const props = defineProps<{
     businessType: string;
     businessTypes: { value: string; label: string; icon: string }[];
     isOwner: boolean;
+    /** SociaMart link state and last-success times; null when this store is not linked. */
+    sociamart?: {
+        sync_enabled: boolean;
+        online_branch_id: number | null;
+        api_enabled: boolean;
+        branches: { id: number; name: string }[];
+        status: 'off' | 'ok' | 'attention';
+        problems: string[];
+        orders_at: string | null;
+        plan_at: string | null;
+        stock_at: string | null;
+    } | null;
 }>();
 
 const { tenant, tenantUrl } = useTenant();
@@ -100,6 +112,14 @@ function setLanguage(value: string) {
     form.default_language = value;
     setLocale(value);
 }
+
+// SociaMart sync (owner only): on or off, and which branch is sold online.
+const linkForm = useForm({
+    sync_enabled: props.sociamart?.sync_enabled ?? false,
+    online_branch_id: props.sociamart?.online_branch_id ?? null,
+});
+const saveLink = () => linkForm.put(tenantUrl('settings/sociamart'), { preserveScroll: true });
+const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : 'Never');
 
 // Live tax preview
 const samplePrice = 100;
@@ -422,6 +442,53 @@ const taxPreview = computed(() => {
                         <a href="mailto:support@omnipos.shop?subject=Change%20my%20OmniPOS%20plan">Request a plan change</a>
                     </Button>
                 </div>
+            </div>
+
+            <!-- SociaMart sync -->
+            <div v-if="sociamart" class="mt-6 rounded-xl border bg-card p-6 shadow-sm">
+                <div class="mb-5 flex items-center gap-3">
+                    <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+                        <Store class="h-5 w-5 text-primary" />
+                    </div>
+                    <div class="flex-1">
+                        <h2 class="text-base font-semibold">SociaMart sync</h2>
+                        <p class="text-xs text-muted-foreground">Plan, staff, online orders and stock</p>
+                    </div>
+                    <span
+                        class="rounded-full px-3 py-1 text-xs font-semibold"
+                        :class="sociamart.status === 'attention' ? 'bg-red-100 text-red-700' : sociamart.status === 'ok' ? 'bg-green-100 text-green-700' : 'bg-muted text-muted-foreground'"
+                    >
+                        {{ sociamart.status === 'attention' ? 'Needs attention' : sociamart.status === 'ok' ? 'Working' : 'Off' }}
+                    </span>
+                </div>
+                <ul v-if="sociamart.problems.length" class="mb-4 list-disc space-y-1 pl-5 text-sm text-red-600">
+                    <li v-for="problem in sociamart.problems" :key="problem">{{ problem }}</li>
+                </ul>
+                <ul class="grid gap-2 text-sm sm:grid-cols-3">
+                    <li class="rounded-lg bg-muted/50 px-3 py-2">Orders fetched: {{ when(sociamart.orders_at) }}</li>
+                    <li class="rounded-lg bg-muted/50 px-3 py-2">Plan and staff synced: {{ when(sociamart.plan_at) }}</li>
+                    <li class="rounded-lg bg-muted/50 px-3 py-2">Stock pushed: {{ when(sociamart.stock_at) }}</li>
+                </ul>
+                <p v-if="!sociamart.api_enabled" class="mt-3 text-xs text-muted-foreground">The SociaMart connection is switched off on the server, so nothing syncs yet.</p>
+                <form v-if="isOwner" class="mt-4 flex flex-wrap items-end gap-3" @submit.prevent="saveLink">
+                    <div class="w-full sm:w-64">
+                        <Label for="online_branch">Branch sold online</Label>
+                        <select
+                            id="online_branch"
+                            v-model="linkForm.online_branch_id"
+                            class="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                        >
+                            <option :value="null">Not set</option>
+                            <option v-for="b in sociamart.branches" :key="b.id" :value="b.id">{{ b.name }}</option>
+                        </select>
+                        <p v-if="linkForm.errors.online_branch_id" class="mt-1 text-sm text-red-500">{{ linkForm.errors.online_branch_id }}</p>
+                    </div>
+                    <label class="flex h-9 items-center gap-2 text-sm">
+                        <Checkbox :model-value="linkForm.sync_enabled" @update:model-value="linkForm.sync_enabled = Boolean($event)" />
+                        Sync with SociaMart
+                    </label>
+                    <Button type="submit" size="sm" :disabled="linkForm.processing">Save</Button>
+                </form>
             </div>
 
             <!-- Business Type (owner only) -->

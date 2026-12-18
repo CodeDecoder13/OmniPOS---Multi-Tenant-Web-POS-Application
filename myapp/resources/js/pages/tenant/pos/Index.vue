@@ -78,6 +78,8 @@ const props = defineProps<{
     categories: Pick<Category, 'id' | 'name'>[];
     tables: Pick<Table, 'id' | 'name' | 'capacity' | 'status'>[];
     presetDiscounts?: { id: number; code: string; name: string; type: string; value: string }[];
+    /** Shared SociaMart coupon codes can be redeemed (link and API are on for this store). */
+    sharedCouponsEnabled?: boolean;
     branchSettings?: Record<string, boolean> | null;
     staff?: { id: number; name: string }[];
     /** A booking being checked out: its services are put in the cart and the sale completes it. */
@@ -172,6 +174,35 @@ const appliedPromo = ref<{ id: number; code: string; name: string; type: string;
 const promoDiscount = ref(0);
 const promoLoading = ref(false);
 const promoError = ref('');
+// Set when the applied code is a shared SociaMart coupon: the server's id for the redemption. The amount always comes from the server.
+const couponRedemptionId = ref<string | null>(null);
+
+function postJson(path: string, body: Record<string, unknown>) {
+    const xsrfToken = decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '');
+
+    return fetch(tenantUrl(path), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-XSRF-TOKEN': xsrfToken },
+        body: JSON.stringify(body),
+    });
+}
+
+// A code the store does not know itself is tried as a shared SociaMart coupon. If SociaMart cannot be reached the cashier sees the
+// message and simply sells without the code.
+async function redeemSharedCoupon(code: string) {
+    const res = await postJson('pos/coupons/redeem', { code, subtotal: afterDiscount.value });
+    const data = await res.json().catch(() => ({}));
+
+    if (res.ok && data.success) {
+        appliedPromo.value = { id: 0, code: 'SOCIAMART', name: data.coupon.name, type: 'fixed', value: String(data.discount) };
+        promoDiscount.value = data.discount;
+        couponRedemptionId.value = data.coupon.redemption_id;
+        promoCode.value = '';
+        showDiscountModal.value = false;
+    } else {
+        promoError.value = data.message ?? 'Could not use that coupon.';
+    }
+}
 
 async function applyPromoCode() {
     if (!promoCode.value.trim()) return;
@@ -201,6 +232,8 @@ async function applyPromoCode() {
             promoDiscount.value = data.discount;
             promoCode.value = '';
             showDiscountModal.value = false;
+        } else if (data.message === 'Promo code not found.' && props.sharedCouponsEnabled && operatorCan('pos.discount')) {
+            await redeemSharedCoupon(promoCode.value.trim());
         } else {
             promoError.value = data.message;
         }
@@ -236,6 +269,7 @@ function removePresetDiscount() {
 
 function removePromo() {
     appliedPromo.value = null;
+    couponRedemptionId.value = null;
     promoDiscount.value = 0;
     promoError.value = '';
 }
@@ -622,7 +656,7 @@ function clearCartWithUndo() {
     const snap = JSON.parse(JSON.stringify({
         cart: cart.value, orderType: orderType.value, selectedTable: selectedTable.value, discountAmount: discountAmount.value,
         orderNotes: orderNotes.value, selectedCustomer: selectedCustomer.value, appliedPromo: appliedPromo.value,
-        promoCode: promoCode.value, promoDiscount: promoDiscount.value, appliedPresetDiscount: appliedPresetDiscount.value,
+        promoCode: promoCode.value, promoDiscount: promoDiscount.value, couponRedemptionId: couponRedemptionId.value, appliedPresetDiscount: appliedPresetDiscount.value,
         discountCustomer: discountCustomer.value, recalledOrderId: recalledOrderId.value,
     }));
     clearCart();
@@ -640,6 +674,7 @@ function clearCartWithUndo() {
                 appliedPromo.value = snap.appliedPromo;
                 promoCode.value = snap.promoCode;
                 promoDiscount.value = snap.promoDiscount;
+                couponRedemptionId.value = snap.couponRedemptionId;
                 appliedPresetDiscount.value = snap.appliedPresetDiscount;
                 discountCustomer.value = snap.discountCustomer;
                 recalledOrderId.value = snap.recalledOrderId;
@@ -656,6 +691,7 @@ function clearCart() {
     orderNotes.value = '';
     selectedCustomer.value = null;
     appliedPromo.value = null;
+    couponRedemptionId.value = null;
     promoCode.value = '';
     promoDiscount.value = 0;
     appliedPresetDiscount.value = null;
@@ -760,7 +796,8 @@ async function processCheckout() {
             order_type: orderType.value,
             pos_operator_id: operatorUserId.value,
             table_id: selectedTable.value ?? null,
-            promotion_id: appliedPromo.value?.id ?? null,
+            promotion_id: couponRedemptionId.value ? null : (appliedPromo.value?.id ?? null),
+            coupon_redemption_id: couponRedemptionId.value,
             discount_customer_name: discountCustomer.value?.name ?? null,
             discount_customer_id_number: discountCustomer.value?.id_number ?? null,
             discount_customer_birthday: discountCustomer.value?.birthday ?? null,

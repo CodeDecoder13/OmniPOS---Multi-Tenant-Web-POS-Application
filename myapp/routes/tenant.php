@@ -190,6 +190,7 @@ Route::prefix('{tenant}')
             Route::post('pos/checkout', [PosController::class, 'checkout'])
                 ->middleware('throttle:60,1')
                 ->name('tenant.pos.checkout');
+            Route::post('pos/coupons/redeem', [PromotionController::class, 'redeemShared'])->middleware(['can-do:pos.discount', 'throttle:20,1'])->name('tenant.pos.coupons.redeem');
             Route::post('pos/promotions/apply', [PromotionController::class, 'applyCode'])->name('tenant.pos.promotions.apply');
             Route::post('pos/hold', [PosController::class, 'holdOrder'])->name('tenant.pos.hold');
             Route::get('pos/held-orders', [PosController::class, 'heldOrders'])->name('tenant.pos.held-orders');
@@ -362,6 +363,7 @@ Route::prefix('{tenant}')
         Route::middleware('can-do:settings.manage')->group(function () {
             Route::get('settings', [SettingsController::class, 'edit'])->name('tenant.settings.edit');
             Route::put('settings', [SettingsController::class, 'update'])->name('tenant.settings.update');
+            Route::put('settings/sociamart', [SettingsController::class, 'updateSociamart'])->name('tenant.settings.sociamart');
             Route::put('settings/business-type', [SettingsController::class, 'changeBusinessType'])->name('tenant.settings.business-type');
         });
 

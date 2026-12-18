@@ -30,6 +30,10 @@ return [
     'order_poll_minutes' => (int) env('SOCIAMART_ORDER_POLL_MINUTES', 1),
     'stock_push_debounce_seconds' => (int) env('SOCIAMART_STOCK_PUSH_DEBOUNCE', 30),
 
+    // Alerts (sociamart:check-health): minutes without a successful order fetch, and failed pulls in a row.
+    'alert_orders_stale_minutes' => (int) env('SOCIAMART_ALERT_STALE_MINUTES', 10),
+    'alert_failure_threshold' => (int) env('SOCIAMART_ALERT_FAILURES', 5),
+
     // A SociaMart sign-in lasts at most this long, however active; then the user signs in again and the role is re-checked.
     'session_max_minutes' => (int) env('SOCIAMART_SESSION_MAX_MINUTES', 480),
 

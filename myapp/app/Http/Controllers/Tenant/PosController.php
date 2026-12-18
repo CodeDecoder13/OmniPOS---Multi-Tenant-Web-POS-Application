@@ -49,6 +49,7 @@ class PosController extends Controller
                 ->get(['id', 'name']),
             'tables' => app(TableService::class)->getAvailableForBranch($tenant, $branchId),
             'presetDiscounts' => $this->promotionService->getPresetDiscounts($tenant),
+            'sharedCouponsEnabled' => \App\Services\SociaMart\RedeemSociaMartCoupon::enabled($tenant),
             'branchSettings' => $branch?->getSettings(),
             // Who can be picked on a sale line (only when this branch tracks staff).
             'staff' => $branch?->getSetting('staff_tracking')
