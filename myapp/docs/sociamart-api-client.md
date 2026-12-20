@@ -39,7 +39,7 @@ keeps the branch; without `--online-branch` the current branch is kept. The stor
 ## Login
 
 `POST /oauth/token`, form body: `grant_type=client_credentials`, `client_id`, `client_secret`,
-`scope=pos:seller:read pos:orders:read pos:buyers:read pos:stock:write pos:coupons:redeem`.
+`scope=pos:seller:read pos:orders:read pos:stock:write pos:coupons:redeem` plus the optional `pos:buyers:read`; if SociaMart refuses that one as `invalid_scope`, the login is repeated without it and not retried for an hour.
 Answer: `{"access_token": "...", "token_type": "Bearer", "expires_in": 3600}`.
 Cached (encrypted) until 5 minutes before expiry (half of `expires_in` when that is 10 minutes or less), under a cache lock so
 only one process fetches. The cache key includes a hash of the client id and the API URL, so a changed client or address never

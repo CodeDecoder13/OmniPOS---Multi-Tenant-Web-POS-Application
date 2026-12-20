@@ -295,6 +295,17 @@ class SociaMartApiClient
         });
     }
 
+    /** @param array<int,string> $scopes */
+    private function requestToken(array $scopes): Response
+    {
+        return $this->send('POST', '/oauth/token', [], http_build_query([
+            'grant_type' => 'client_credentials',
+            'client_id' => config('sociamart.client_id'),
+            'client_secret' => config('sociamart.client_secret'),
+            'scope' => implode(' ', $scopes),
+        ]), 'application/x-www-form-urlencoded', null);
+    }
+
     /** A token belongs to one client at one API address: a changed client id or URL never reuses another's token. */
     private function tokenKey(): string
     {
@@ -310,12 +321,16 @@ class SociaMartApiClient
 
     private function fetchToken(): string
     {
-        $response = $this->send('POST', '/oauth/token', [], http_build_query([
-            'grant_type' => 'client_credentials',
-            'client_id' => config('sociamart.client_id'),
-            'client_secret' => config('sociamart.client_secret'),
-            'scope' => implode(' ', (array) config('sociamart.api_scopes')),
-        ]), 'application/x-www-form-urlencoded', null);
+        $base = (array) config('sociamart.api_scopes');
+        $optional = Cache::has('sociamart:optional-scopes-refused') ? [] : (array) config('sociamart.api_optional_scopes', []);
+
+        $response = $this->requestToken([...$base, ...$optional]);
+        if ($optional !== [] && ! $response->successful() && $response->json('error') === 'invalid_scope') {
+            // An older SociaMart does not know the extra scopes: carry on without them, and ask again later.
+            Log::warning('SociaMart refused an optional scope; continuing without it for an hour.', ['scopes' => $optional]);
+            Cache::put('sociamart:optional-scopes-refused', true, now()->addHour());
+            $response = $this->requestToken($base);
+        }
 
         $token = $response->json('access_token');
         if (! $response->successful() || ! is_string($token) || $token === '') {

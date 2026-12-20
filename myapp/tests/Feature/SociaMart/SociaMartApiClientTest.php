@@ -189,7 +189,7 @@ class SociaMartApiClientTest extends SociaMartApiTestCase
         $this->assertNotSame('t2', Cache::get($key)); // stored encrypted
     }
 
-    public function test_the_login_asks_for_exactly_the_four_scopes(): void
+    public function test_the_login_asks_for_the_base_scopes_and_the_optional_buyer_scope(): void
     {
         $this->store('a');
         Http::fake(['sm.test/oauth/token' => $this->token(), 'sm.test/api/pos/v1/*' => $this->plan()]);
@@ -197,7 +197,37 @@ class SociaMartApiClientTest extends SociaMartApiTestCase
 
         parse_str($this->apiRequests('/oauth/token')[0]->body(), $form);
         $this->assertSame('client_credentials', $form['grant_type']);
-        $this->assertSame('pos:seller:read pos:orders:read pos:buyers:read pos:stock:write pos:coupons:redeem', $form['scope']);
+        $this->assertSame('pos:seller:read pos:orders:read pos:stock:write pos:coupons:redeem pos:buyers:read', $form['scope']);
+    }
+
+    public function test_an_older_sociamart_that_refuses_the_buyer_scope_still_logs_in_without_it(): void
+    {
+        $this->store('a');
+        Cache::forget('sociamart:optional-scopes-refused');
+        Http::fake(function ($request) {
+            if (str_contains($request->url(), '/oauth/token')) {
+                parse_str($request->body(), $form);
+
+                return str_contains($form['scope'], 'pos:buyers:read')
+                    ? Http::response(['error' => 'invalid_scope', 'message' => 'unknown scope'], 400)
+                    : $this->token();
+            }
+
+            return $this->plan();
+        });
+
+        $this->client()->sellerPlan('a');
+
+        $logins = $this->apiRequests('/oauth/token');
+        $this->assertCount(2, $logins);
+        parse_str($logins[1]->body(), $retry);
+        $this->assertSame('pos:seller:read pos:orders:read pos:stock:write pos:coupons:redeem', $retry['scope']);
+        $this->assertTrue(Cache::has('sociamart:optional-scopes-refused'));
+
+        // Later logins skip the extra scope without asking again.
+        Cache::forget('sociamart:api:token:'.substr(hash('sha256', config('sociamart.client_id').'|'.config('sociamart.api_url')), 0, 16));
+        $this->client()->sellerPlan('a');
+        $this->assertCount(3, $this->apiRequests('/oauth/token'));
     }
 
     public function test_another_sellers_slug_or_id_in_a_response_is_dropped_and_logged(): void

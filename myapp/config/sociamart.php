@@ -22,7 +22,9 @@ return [
     'api_allow_insecure_http' => false,
     // client_id and client_secret above also serve the client_credentials login. The signing secret is separate.
     'signing_secret' => env('SOCIAMART_SIGNING_SECRET'),
-    'api_scopes' => ['pos:seller:read', 'pos:orders:read', 'pos:buyers:read', 'pos:stock:write', 'pos:coupons:redeem'],
+    'api_scopes' => ['pos:seller:read', 'pos:orders:read', 'pos:stock:write', 'pos:coupons:redeem'],
+    // Asked for as well, but dropped (for an hour) when an older SociaMart refuses it as an unknown scope.
+    'api_optional_scopes' => ['pos:buyers:read'],
     'api_timeout' => 5, // seconds
     'api_retries' => 3, // retries after the first attempt, on connection errors and 5xx only
     'api_backoff_ms' => [200, 1000, 3000],
