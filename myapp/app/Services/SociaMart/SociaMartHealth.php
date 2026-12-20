@@ -21,14 +21,14 @@ class SociaMartHealth
     /** Records "worked just now" for one of the *_at columns. */
     public static function touch(string $tenantId, string $column): void
     {
-        abort_unless(in_array($column, ['last_plan_sync_at', 'last_stock_push_at'], true), 500);
+        abort_unless(in_array($column, ['last_plan_sync_at', 'last_stock_push_at', 'last_product_sync_at'], true), 500);
 
         DB::table('sociamart_order_cursors')->insertOrIgnore(['tenant_id' => $tenantId, 'failure_count' => 0, 'created_at' => now(), 'updated_at' => now()]);
         DB::table('sociamart_order_cursors')->where('tenant_id', $tenantId)->update([$column => now()]);
     }
 
     /**
-     * @return array{status: 'off'|'ok'|'attention', problems: list<string>, orders_at: ?Carbon, plan_at: ?Carbon, stock_at: ?Carbon, failure_count: int}
+     * @return array{status: 'off'|'ok'|'attention', problems: list<string>, orders_at: ?Carbon, plan_at: ?Carbon, products_at: ?Carbon, products_skipped: int, stock_at: ?Carbon, failure_count: int}
      */
     public function status(SociamartLink $link): array
     {
@@ -37,6 +37,7 @@ class SociaMartHealth
         $out = [
             'status' => 'off', 'problems' => [], 'failure_count' => (int) ($row->failure_count ?? 0),
             'orders_at' => $at($row->last_success_at ?? null), 'plan_at' => $at($row->last_plan_sync_at ?? null), 'stock_at' => $at($row->last_stock_push_at ?? null),
+            'products_at' => $at($row->last_product_sync_at ?? null), 'products_skipped' => (int) ($row->products_skipped ?? 0),
         ];
         if (! config('sociamart.api_enabled') || ! $link->sync_enabled) {
             return $out;

@@ -438,6 +438,7 @@ class SociaMartOpsTest extends SociaMartApiTestCase
 
     public function test_a_sign_in_with_a_dead_api_finishes_quickly_and_makes_few_requests(): void
     {
+        Queue::fake(); // the product import is queued in production, not part of sign in
         $this->signInStore('admin');
         $tries = 0;
         $this->signInWith(['pos_role' => 'manager'], ['sm.test/oauth/token' => function () use (&$tries) {

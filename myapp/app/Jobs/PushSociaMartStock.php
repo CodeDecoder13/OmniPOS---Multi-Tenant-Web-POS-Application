@@ -59,6 +59,12 @@ class PushSociaMartStock implements ShouldBeUniqueUntilProcessing, ShouldQueue
                 return;
             }
 
+            // Once it has a real count, later zeros are real too and are pushed.
+            if ((int) $inventory->quantity_on_hand !== 0) {
+                SociamartItemLink::where('tenant_id', $inventory->tenant_id)->where('product_id', $inventory->product_id)
+                    ->where('awaiting_stock', true)->update(['awaiting_stock' => false]);
+            }
+
             self::markDirty($inventory->tenant_id, [$inventory->product_id]);
 
             self::dispatch($inventory->tenant_id)->delay(now()->addSeconds((int) config('sociamart.stock_push_debounce_seconds')));

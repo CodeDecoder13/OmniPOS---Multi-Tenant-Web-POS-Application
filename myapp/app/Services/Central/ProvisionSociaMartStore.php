@@ -42,7 +42,8 @@ class ProvisionSociaMartStore
                     $tenant = $this->register->createTenantForUser(
                         $owner, $storeName, $this->planSlug($planTier), BusinessType::Other, null, $sellerId,
                     );
-                    SociamartLink::create(['tenant_id' => $tenant->id, 'sociamart_seller_id' => $sellerId]);
+                    // Sync is on from the start; the online branch is picked once the store has one.
+                    SociamartLink::create(['tenant_id' => $tenant->id, 'sociamart_seller_id' => $sellerId, 'sync_enabled' => true]);
 
                     return $tenant;
                 });

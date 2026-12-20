@@ -14,7 +14,18 @@ class SociamartItemLink extends Model
         'tenant_id',
         'sociamart_variant_id',
         'product_id',
+        'sociamart_product_id',
+        'variant_label',
+        'variant_sku',
+        'synced_name',
+        'synced_price',
+        'awaiting_stock',
     ];
+
+    protected function casts(): array
+    {
+        return ['synced_price' => 'decimal:2', 'awaiting_stock' => 'boolean'];
+    }
 
     public function scopeForTenant(Builder $query, Tenant $tenant): Builder
     {

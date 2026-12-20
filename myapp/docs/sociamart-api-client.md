@@ -98,6 +98,17 @@ checked if present.
 Owner, Admin, Cashier. A member known to SociaMart but absent from `staff` (or with another role) is deactivated; the store
 owner is never touched; people never join a store through this list. A missing or non-array `staff` changes nothing.
 
+### Catalog: `GET /sellers/{slug}/catalog?page=1` (scope `pos:seller:read`)
+
+```json
+{"store_slug": "acme", "seller_id": "123", "next_page": null,
+ "products": [{"product_id": "1", "name": "Castle", "sku": "CAS", "active": true,
+   "variants": [{"variant_id": "p1", "sku": "CAS", "attributes": [], "price": 250.5, "stock": 7}]}]}
+```
+
+Each variant becomes one store product linked in `sociamart_item_links`. `stock` (integer) and `active` are optional;
+stock is taken once, when the product is first imported, and the store counts it from then on. Products are never deleted.
+
 ### Orders: `GET /sellers/{slug}/orders?after={cursor}&limit=50` (scope `pos:orders:read`)
 
 `after` is omitted on the first call. Events are returned oldest first.
@@ -208,6 +219,7 @@ fails the incident is not recorded and the next run tries again. Times live in `
 
 | Command | Schedule | What |
 | ------- | -------- | ---- |
+| `sociamart:sync-products` | every `sync_interval_minutes`, no overlap | product import for each store with `sync_enabled`; also queued on sign-in and when settings are saved |
 | `sociamart:sync-sellers` | every 15 min | plan, status and staff for each store with `sync_enabled`; also run for the user's stores on each sign-in (when the API is on) |
 | `sociamart:pull-orders` | every minute, no overlap | orders after the cursor in `sociamart_order_cursors`, one lock per store |
 | `sociamart:push-stock-full` | daily 03:00 | queues a full push per store |

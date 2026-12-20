@@ -53,6 +53,8 @@ class SettingsController extends Controller
             'orders_at' => $iso($health['orders_at']),
             'plan_at' => $iso($health['plan_at']),
             'stock_at' => $iso($health['stock_at']),
+            'products_at' => $iso($health['products_at']),
+            'products_skipped' => $health['products_skipped'],
         ];
     }
 

@@ -45,6 +45,11 @@ class SociaMartApiClient
         return $copy;
     }
 
+    public function catalog(string $slug, int $page = 1): array
+    {
+        return $this->request('GET', $slug, "/sellers/{$slug}/catalog", 'seller.catalog', ['page' => $page], requireSlug: true);
+    }
+
     public function sellerPlan(string $slug): array
     {
         return $this->request('GET', $slug, "/sellers/{$slug}/plan", 'seller.plan', requireSlug: true);

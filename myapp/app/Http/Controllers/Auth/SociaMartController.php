@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\SyncSociaMartProductsJob;
 use App\Models\Tenant;
 use App\Models\TenantUser;
 use App\Models\User;
@@ -196,6 +197,12 @@ class SociaMartController extends Controller
 
             if ($viaApi !== true) {
                 $this->syncPlan($user, $sellerKey, $sm, downgradeOnly: $viaApi === false);
+            }
+        }
+
+        if ($sm) {
+            foreach ($user->tenants()->whereHas('sociamartLink', fn ($q) => $q->where('sync_enabled', true))->get() as $store) {
+                SyncSociaMartProductsJob::dispatchFor($store);
             }
         }
 

@@ -42,7 +42,8 @@ class SociaMartStockService
         $qty = Inventory::where('tenant_id', $tenant->id)->where('branch_id', $branchId)
             ->whereIn('product_id', $links->pluck('product_id'))->pluck('quantity_on_hand', 'product_id');
 
-        return $links->map(fn ($l) => ['variant_id' => $l->sociamart_variant_id, 'quantity' => (int) ($qty[$l->product_id] ?? 0)])->values()->all();
+        // An imported product nobody has counted yet is left out: its 0 is "unknown", not "sold out".
+        return $links->reject(fn ($l) => $l->awaiting_stock && (int) ($qty[$l->product_id] ?? 0) === 0)->map(fn ($l) => ['variant_id' => $l->sociamart_variant_id, 'quantity' => (int) ($qty[$l->product_id] ?? 0)])->values()->all();
     }
 
     /**

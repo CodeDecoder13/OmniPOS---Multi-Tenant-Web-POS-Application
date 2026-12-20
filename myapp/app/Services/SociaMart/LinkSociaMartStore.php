@@ -2,6 +2,7 @@
 
 namespace App\Services\SociaMart;
 
+use App\Jobs\SyncSociaMartProductsJob;
 use App\Models\SociamartLink;
 use App\Models\Tenant;
 use App\Models\Tenant\Branch;
@@ -33,6 +34,10 @@ class LinkSociaMartStore
         }
         $link->sync_enabled = $enabled;
         $link->save();
+
+        if ($enabled) {
+            SyncSociaMartProductsJob::dispatchFor($tenant);
+        }
 
         return $link;
     }

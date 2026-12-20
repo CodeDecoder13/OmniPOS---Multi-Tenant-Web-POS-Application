@@ -40,6 +40,8 @@ const props = defineProps<{
         orders_at: string | null;
         plan_at: string | null;
         stock_at: string | null;
+        products_at: string | null;
+        products_skipped: number;
     } | null;
 }>();
 
@@ -455,7 +457,7 @@ const taxPreview = computed(() => {
                     </div>
                     <div class="flex-1">
                         <h2 class="text-base font-semibold">SociaMart sync</h2>
-                        <p class="text-xs text-muted-foreground">Plan, staff, online orders and stock</p>
+                        <p class="text-xs text-muted-foreground">Products, plan, staff, online orders and stock</p>
                     </div>
                     <span
                         class="rounded-full px-3 py-1 text-xs font-semibold"
@@ -467,11 +469,15 @@ const taxPreview = computed(() => {
                 <ul v-if="sociamart.problems.length" class="mb-4 list-disc space-y-1 pl-5 text-sm text-red-600">
                     <li v-for="problem in sociamart.problems" :key="problem">{{ problem }}</li>
                 </ul>
-                <ul class="grid gap-2 text-sm sm:grid-cols-3">
+                <ul class="grid gap-2 text-sm sm:grid-cols-2">
+                    <li class="rounded-lg bg-muted/50 px-3 py-2">Products synced: {{ when(sociamart.products_at) }}</li>
                     <li class="rounded-lg bg-muted/50 px-3 py-2">Orders fetched: {{ when(sociamart.orders_at) }}</li>
                     <li class="rounded-lg bg-muted/50 px-3 py-2">Plan and staff synced: {{ when(sociamart.plan_at) }}</li>
                     <li class="rounded-lg bg-muted/50 px-3 py-2">Stock pushed: {{ when(sociamart.stock_at) }}</li>
                 </ul>
+                <p v-if="sociamart.products_skipped" class="mt-3 text-xs text-red-600">
+                    {{ sociamart.products_skipped }} SociaMart product(s) not imported. Check your plan's product limit.
+                </p>
                 <p v-if="!sociamart.api_enabled" class="mt-3 text-xs text-muted-foreground">The SociaMart connection is switched off on the server, so nothing syncs yet.</p>
                 <form v-if="isOwner" class="mt-4 flex flex-wrap items-end gap-3" @submit.prevent="saveLink">
                     <div class="w-full sm:w-64">
