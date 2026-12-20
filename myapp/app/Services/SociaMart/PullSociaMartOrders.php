@@ -19,7 +19,7 @@ class PullSociaMartOrders
 {
     private const MAX_PAGES = 20;
 
-    public function __construct(private SociaMartApiClient $api, private SociaMartStockService $stock) {}
+    public function __construct(private SociaMartApiClient $api, private SociaMartStockService $stock, private MirrorSociaMartOrder $mirror) {}
 
     /** True when the store was caught up without error. */
     public function handle(Tenant $tenant): bool
@@ -94,11 +94,16 @@ class PullSociaMartOrders
                 ? $this->stock->deduct($tenant, $branchId, $number, $lines)
                 : $this->stock->rejectOrder($tenant, $branchId, $number, 'invalid_order', 'Order lines are missing or malformed.');
             $key = $number;
+            if ($result['status'] === 'deducted') {
+                $this->mirror->placed($tenant, $branchId, $number, $order);
+            }
         } elseif ($status === 'cancelled') {
             $result = $this->stock->restock($tenant, $number, 'cancel', null);
+            $this->mirror->cancelled($tenant, $number);
             $key = "{$number}:cancel";
         } elseif ($status === 'returned' && $returnId !== null && $returnId !== '' && $returnId !== 'cancel' && ($lines || ! isset($order['lines']))) {
             $result = $this->stock->restock($tenant, $number, $returnId, $lines);
+            $this->mirror->returned($tenant, $number, $returnId, $lines);
             $key = "{$number}:return:{$returnId}";
         } else {
             $result = ['status' => 'skipped', 'reason' => 'invalid_order', 'replayed' => false, 'items' => []];

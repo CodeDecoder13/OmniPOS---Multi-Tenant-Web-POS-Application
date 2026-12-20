@@ -109,6 +109,8 @@ owner is never touched; people never join a store through this list. A missing o
 Each variant becomes one store product linked in `sociamart_item_links`. `stock` (integer) and `active` are optional;
 stock is taken once, when the product is first imported, and the store counts it from then on. Products are never deleted.
 
+Optional product field `category`: a name (`"Toys"`) or `{"id": "5", "name": "Toys"}`. The store's category with that name (any case) is used, or created. It is set only on products this import created and only while the product has no category, so a category the store chose is never changed.
+
 ### Orders: `GET /sellers/{slug}/orders?after={cursor}&limit=50` (scope `pos:orders:read`)
 
 `after` is omitted on the first call. Events are returned oldest first.
@@ -121,6 +123,16 @@ stock is taken once, when the product is first imported, and the store counts it
    {"order_number": "SM-1002", "status": "returned", "return_id": "r-1", "store_slug": "acme", "lines": [{"variant_id": "v-1", "quantity": 1}]}
  ]}
 ```
+
+Optional fields on a `placed` event, used to show the order under Orders and the buyer under Customers (all may be absent):
+
+```json
+{"order_number": "SM-1001", "status": "placed", "total": 280.00, "placed_at": "2026-12-20T10:00:00Z",
+ "lines": [{"variant_id": "v-1", "quantity": 2, "name": "Castle", "price": 150.00}],
+ "buyer": {"name": "Ana Cruz", "email": "ana@example.com", "phone": "0917"}}
+```
+
+The order is written once per `order_number` after its stock is deducted, as a completed take-out order noted "SociaMart online order". Without `price`, the linked product's price is used. `total` is the amount paid (the difference from the lines is shown as a discount). A buyer is matched by email, then phone, and added to Customers only when new. `cancelled` voids the order. `returned` adds the returned lines' value to refunded, once per `return_id`; a return without `lines` refunds everything.
 
 * `status`: `placed` (deduct `lines`), `cancelled` (restock everything still outstanding), `returned` (restock `lines`, or everything outstanding when `lines` is absent; needs `return_id`, which must not be `cancel`).
 * `quantity`: integer 1 to 100000. `variant_id` is looked up in `sociamart_item_links`; only goods that track stock, only the link's online branch.

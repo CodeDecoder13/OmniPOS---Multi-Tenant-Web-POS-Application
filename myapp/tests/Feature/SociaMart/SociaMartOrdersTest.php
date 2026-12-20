@@ -3,8 +3,11 @@
 namespace Tests\Feature\SociaMart;
 
 use App\Enums\AdjustmentType;
+use App\Enums\OrderStatus;
+use App\Models\Tenant\Customer;
 use App\Models\Tenant\Inventory;
 use App\Models\Tenant\InventoryAdjustment;
+use App\Models\Tenant\Order;
 use App\Models\Tenant\SociamartItemLink;
 use App\Services\SociaMart\PullSociaMartOrders;
 use App\Services\Tenant\InventoryService;
@@ -78,6 +81,61 @@ class SociaMartOrdersTest extends SociaMartApiTestCase
 
         $this->pull($tenant); // a later poll finds nothing new
         $this->assertSame(7, $this->on($p, $online));
+    }
+
+    public function test_a_placed_order_shows_under_orders_with_its_buyer_once(): void
+    {
+        [$tenant, $online, , $p] = $this->store('a', 10);
+        $order = $this->placed('ORD-1', [['variant_id' => 'v1', 'quantity' => 2, 'name' => 'Castle', 'price' => 150]])
+            + ['total' => 280, 'placed_at' => '2026-12-20T10:00:00Z', 'buyer' => ['name' => 'Ana Cruz', 'email' => 'Ana@Example.com', 'phone' => '0917']];
+        $second = $this->placed('ORD-2', [$this->line('v1', 1)]) + ['buyer' => ['name' => 'Ana C.', 'email' => 'ana@example.com']];
+        $this->feed([[$order, $order, $second]]);
+
+        $this->pull($tenant);
+
+        $row = Order::forTenant($tenant)->where('order_number', 'ORD-1')->first();
+        $this->assertSame(1, Order::forTenant($tenant)->where('order_number', 'ORD-1')->count());
+        $this->assertSame(['300.00', '280.00', OrderStatus::Completed], [$row->subtotal, $row->total, $row->status]);
+        $this->assertSame([['Castle', 2, '300.00']], $row->items->map(fn ($i) => [$i->product_name, $i->quantity, $i->subtotal])->all());
+        $this->assertSame($p->id, $row->items->first()->product_id);
+        $this->assertSame('2026-12-20 10:00', $row->created_at->utc()->format('Y-m-d H:i'));
+        // The same buyer on a second order is one customer, left as first saved.
+        $this->assertSame(1, Customer::forTenant($tenant)->count());
+        $this->assertSame('Ana Cruz', Customer::forTenant($tenant)->first()->name);
+        $this->assertSame(Customer::forTenant($tenant)->first()->id, Order::forTenant($tenant)->where('order_number', 'ORD-2')->value('customer_id'));
+        $this->assertSame(7, $this->on($p, $online), 'stock was deducted once, not by the mirror');
+    }
+
+    public function test_cancel_voids_the_order_and_returns_refund_it_once(): void
+    {
+        [$tenant, , , $p] = $this->store('a', 10);
+        $ret = fn ($id, $q) => ['order_number' => 'ORD-1', 'status' => 'returned', 'return_id' => $id, 'lines' => [$this->line('v1', $q)]];
+        $this->feed([[
+            $this->placed('ORD-1', [['variant_id' => 'v1', 'quantity' => 4, 'name' => 'Castle', 'price' => 100]]),
+            $ret('r1', 1), $ret('r1', 1), $ret('r2', 3),
+            $this->placed('ORD-2', [['variant_id' => 'v1', 'quantity' => 1, 'price' => 50]]),
+            ['order_number' => 'ORD-2', 'status' => 'cancelled', 'store_slug' => 'a'],
+        ]]);
+
+        $this->pull($tenant);
+
+        $one = Order::forTenant($tenant)->where('order_number', 'ORD-1')->first();
+        $this->assertSame(['400.00', OrderStatus::Refunded], [$one->refunded_amount, $one->status]);
+        $two = Order::forTenant($tenant)->where('order_number', 'ORD-2')->first();
+        $this->assertSame(OrderStatus::Voided, $two->status);
+    }
+
+    public function test_an_order_without_buyer_or_prices_still_shows_using_the_linked_product(): void
+    {
+        [$tenant, , , $p] = $this->store('a', 10);
+        $this->feed([[$this->placed('ORD-1', [$this->line('v1', 2)])]]);
+
+        $this->pull($tenant);
+
+        $row = Order::forTenant($tenant)->first();
+        $this->assertNotNull($row);
+        $this->assertNull($row->customer_id);
+        $this->assertSame($p->name, $row->items->first()->product_name);
     }
 
     public function test_cancel_puts_stock_back_once_and_a_second_cancel_does_nothing(): void

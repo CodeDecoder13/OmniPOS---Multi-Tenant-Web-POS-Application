@@ -6,6 +6,7 @@ use App\Enums\AdjustmentType;
 use App\Models\SociamartLink;
 use App\Models\Tenant;
 use App\Models\Tenant\Branch;
+use App\Models\Tenant\Category;
 use App\Models\Tenant\Inventory;
 use App\Models\Tenant\Product;
 use App\Models\Tenant\SociamartItemLink;
@@ -86,7 +87,7 @@ class SyncSociaMartProducts
     /**
      * The whole catalog first, so a failed page changes nothing and vanished variant ids can be told apart.
      *
-     * @return list<array{id: string, product_id: string, name: string, label: string, sku: ?string, price: float, stock: ?int, active: bool}>
+     * @return list<array{id: string, product_id: string, name: string, label: string, sku: ?string, price: float, stock: ?int, active: bool, category: ?string}>
      */
     private function fetch(Tenant $tenant): array
     {
@@ -124,6 +125,7 @@ class SyncSociaMartProducts
                         'price' => round((float) $price, 2),
                         'stock' => is_int($stock) && $stock >= 0 && $stock <= 1000000000 ? $stock : null,
                         'active' => ($product['active'] ?? true) !== false,
+                        'category' => $this->categoryName($product['category'] ?? null),
                     ];
                 }
             }
@@ -157,6 +159,12 @@ class SyncSociaMartProducts
                 $product->price = $v['price'];
                 $link->synced_price = $v['price'];
             }
+            $product->save();
+        }
+
+        // Only a product this sync created, and only while the store has not picked a category itself.
+        if ($link->synced_name !== null && $product->category_id === null && $v['category'] !== null) {
+            $product->category_id = $this->categoryId($tenant, $v['category']);
             $product->save();
         }
 
@@ -202,13 +210,39 @@ class SyncSociaMartProducts
         }
         $product = Product::create([
             'tenant_id' => $tenant->id, 'name' => $v['name'], 'slug' => $slug, 'sku' => $own ? null : $v['sku'],
-            'price' => $v['price'], 'is_active' => $v['active'], 'created_by' => $tenant->owner_id,
+            'price' => $v['price'], 'category_id' => $v['category'] !== null ? $this->categoryId($tenant, $v['category']) : null,
+            'is_active' => $v['active'], 'created_by' => $tenant->owner_id,
         ]);
 
         return SociamartItemLink::create([
             'tenant_id' => $tenant->id, 'sociamart_variant_id' => $v['id'], 'product_id' => $product->id,
             'synced_name' => $v['name'], 'synced_price' => $v['price'], 'awaiting_stock' => true,
         ]);
+    }
+
+    /** SociaMart sends a category as a name or as {id, name}. */
+    private function categoryName(mixed $raw): ?string
+    {
+        $name = is_array($raw) ? ($raw['name'] ?? null) : $raw;
+        $name = is_string($name) ? trim($name) : '';
+
+        return $name === '' ? null : Str::limit($name, 100, '');
+    }
+
+    /** The store's category with this name (any case); created when it does not exist yet. */
+    private function categoryId(Tenant $tenant, string $name): int
+    {
+        $existing = Category::forTenant($tenant)->whereRaw('lower(name) = ?', [Str::lower($name)])->first();
+        if ($existing) {
+            return $existing->id;
+        }
+
+        $slug = Str::slug($name) ?: 'category';
+        if (Category::forTenant($tenant)->where('slug', $slug)->exists()) {
+            $slug .= '-'.Str::lower(Str::random(5));
+        }
+
+        return Category::create(['tenant_id' => $tenant->id, 'name' => $name, 'slug' => $slug, 'is_active' => true])->id;
     }
 
     /** Gives an imported product its stock row, and SociaMart's count once while nobody has counted it here. */

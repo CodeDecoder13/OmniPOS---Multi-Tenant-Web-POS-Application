@@ -8,6 +8,7 @@ use App\Models\Plan;
 use App\Models\SociamartLink;
 use App\Models\Tenant;
 use App\Models\Tenant\Branch;
+use App\Models\Tenant\Category;
 use App\Models\Tenant\Inventory;
 use App\Models\Tenant\Product;
 use App\Models\Tenant\SociamartItemLink;
@@ -105,6 +106,31 @@ class SociaMartProductSyncTest extends SociaMartApiTestCase
         $this->assertSame($online->id, SociamartLink::forTenant($tenant)->value('online_branch_id'));
         // Unknown stock is never pushed as 0.
         $this->assertSame(['p1' => 7], $this->levels($tenant, $online));
+    }
+
+    public function test_products_get_their_sociamart_category_and_a_stores_own_choice_is_kept(): void
+    {
+        [$tenant] = $this->linkedStore();
+        Category::create(['tenant_id' => $tenant->id, 'name' => 'Toys', 'slug' => 'toys', 'is_active' => true]);
+        $this->catalog = [
+            $this->item('1', 'Castle', [$this->variant('p1')]) + ['category' => ['id' => '5', 'name' => 'toys']],
+            $this->item('2', 'Brick', [$this->variant('p2')]) + ['category' => 'Building'],
+            $this->item('3', 'Plain', [$this->variant('p3')]),
+        ];
+
+        $this->sync($tenant);
+
+        $this->assertSame(2, Category::where('tenant_id', $tenant->id)->count());
+        $this->assertSame('Toys', $this->linked('p1')->category->name);
+        $this->assertSame('Building', $this->linked('p2')->category->name);
+        $this->assertNull($this->linked('p3')->category_id);
+
+        // The store moves a product to its own category; a later sync leaves it there.
+        $mine = Category::create(['tenant_id' => $tenant->id, 'name' => 'Mine', 'slug' => 'mine', 'is_active' => true]);
+        $this->linked('p2')->update(['category_id' => $mine->id]);
+        $this->sync($tenant);
+        $this->assertSame($mine->id, $this->linked('p2')->category_id);
+        $this->assertSame(3, Category::where('tenant_id', $tenant->id)->count());
     }
 
     public function test_stock_is_seeded_when_sociamart_starts_sending_it_and_never_again(): void

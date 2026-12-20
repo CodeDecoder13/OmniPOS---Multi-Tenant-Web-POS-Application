@@ -1,0 +1,181 @@
+<?php
+
+namespace App\Services\SociaMart;
+
+use App\Enums\OrderStatus;
+use App\Enums\OrderType;
+use App\Models\Tenant;
+use App\Models\Tenant\Customer;
+use App\Models\Tenant\Order;
+use App\Models\Tenant\SociamartItemLink;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Throwable;
+
+/**
+ * Shows a SociaMart online order under Orders (and its buyer under Customers).
+ *
+ * Stock is handled by SociaMartStockService; this only writes the sales record, so it never moves stock.
+ * Every method is safe to repeat (orders are unique per store by number) and never throws: a failed mirror
+ * must not stop the stock cursor.
+ */
+class MirrorSociaMartOrder
+{
+    public const NOTE = 'SociaMart online order';
+
+    /** @param array<string,mixed> $order the raw order event */
+    public function placed(Tenant $tenant, int $branchId, string $number, array $order): void
+    {
+        $this->safely($tenant, $number, function () use ($tenant, $branchId, $number, $order) {
+            $items = $this->items($tenant, $order['lines'] ?? null);
+            if ($items === []) {
+                return;
+            }
+
+            $subtotal = round(array_sum(array_column($items, 'subtotal')), 2);
+            $total = $this->money($order['total'] ?? null) ?? $subtotal;
+
+            DB::transaction(function () use ($tenant, $branchId, $number, $order, $items, $subtotal, $total) {
+                if (Order::forTenant($tenant)->where('order_number', $number)->exists()) {
+                    return;
+                }
+
+                $created = $this->placedAt($order['placed_at'] ?? null);
+                $row = Order::create([
+                    'tenant_id' => $tenant->id, 'branch_id' => $branchId, 'customer_id' => $this->customer($tenant, $order['buyer'] ?? null)?->id,
+                    'order_number' => $number, 'subtotal' => $subtotal, 'discount_amount' => max(0, round($subtotal - $total, 2)),
+                    'tax_amount' => 0, 'total' => $total, 'refunded_amount' => 0, 'notes' => self::NOTE,
+                    'order_type' => OrderType::TakeOut, 'status' => OrderStatus::Completed, 'created_by' => $tenant->owner_id,
+                    'receipt_token' => Str::random(40),
+                ]);
+                if ($created) {
+                    $row->forceFill(['created_at' => $created, 'updated_at' => $created])->saveQuietly();
+                }
+                $row->items()->createMany($items);
+            });
+        });
+    }
+
+    public function cancelled(Tenant $tenant, string $number): void
+    {
+        $this->safely($tenant, $number, function () use ($tenant, $number) {
+            $row = Order::forTenant($tenant)->where('order_number', $number)->first();
+            if ($row && $row->status === OrderStatus::Completed) {
+                $row->forceFill(['status' => OrderStatus::Voided, 'voided_at' => now(), 'void_reason' => 'Cancelled on SociaMart'])->save();
+            }
+        });
+    }
+
+    /** @param array<string,int>|null $lines variant_id => quantity returned; null returns the whole order */
+    public function returned(Tenant $tenant, string $number, string $returnId, ?array $lines): void
+    {
+        $this->safely($tenant, $number, function () use ($tenant, $number, $returnId, $lines) {
+            DB::transaction(function () use ($tenant, $number, $returnId, $lines) {
+                $row = Order::forTenant($tenant)->where('order_number', $number)->lockForUpdate()->first();
+                if (! $row || $row->status === OrderStatus::Voided) {
+                    return;
+                }
+                // One refund per return id, so a replayed event cannot refund twice.
+                $marker = "[return {$returnId}]";
+                if (str_contains((string) $row->notes, $marker)) {
+                    return;
+                }
+
+                $refund = 0.0;
+                if ($lines === null) {
+                    $refund = (float) $row->total - (float) $row->refunded_amount;
+                } else {
+                    $links = SociamartItemLink::forTenant($tenant)->whereIn('sociamart_variant_id', array_keys($lines))->pluck('product_id', 'sociamart_variant_id');
+                    foreach ($lines as $variant => $qty) {
+                        $price = $links->has($variant) ? $row->items()->where('product_id', $links[$variant])->value('product_price') : null;
+                        $refund += (float) ($price ?? 0) * $qty;
+                    }
+                }
+
+                $refunded = min((float) $row->total, round((float) $row->refunded_amount + $refund, 2));
+                $row->forceFill([
+                    'refunded_amount' => $refunded,
+                    'status' => $refunded >= (float) $row->total ? OrderStatus::Refunded : $row->status,
+                    'notes' => trim($row->notes.' '.$marker),
+                ])->save();
+            });
+        });
+    }
+
+    /** @return list<array<string,mixed>> */
+    private function items(Tenant $tenant, mixed $lines): array
+    {
+        if (! is_array($lines)) {
+            return [];
+        }
+
+        $links = SociamartItemLink::forTenant($tenant)->with('product:id,name,price')->get()->keyBy('sociamart_variant_id');
+        $items = [];
+        foreach ($lines as $line) {
+            $variant = is_array($line) && is_scalar($line['variant_id'] ?? null) ? (string) $line['variant_id'] : '';
+            $qty = is_array($line) ? ($line['quantity'] ?? null) : null;
+            if ($variant === '' || ! is_int($qty) || $qty < 1) {
+                continue;
+            }
+
+            $product = $links->get($variant)?->product;
+            $price = $this->money($line['price'] ?? null) ?? (float) ($product?->price ?? 0);
+            $name = is_string($line['name'] ?? null) && trim($line['name']) !== '' ? trim($line['name']) : ($product?->name ?? 'SociaMart item');
+            $items[] = [
+                'product_id' => $product?->id, 'product_name' => Str::limit($name, 250, ''), 'product_price' => $price,
+                'quantity' => $qty, 'subtotal' => round($price * $qty, 2),
+            ];
+        }
+
+        return $items;
+    }
+
+    /** Finds the store's customer by email, then phone; a new buyer is added, an existing one is left as it is. */
+    private function customer(Tenant $tenant, mixed $buyer): ?Customer
+    {
+        if (! is_array($buyer)) {
+            return null;
+        }
+        $email = is_string($buyer['email'] ?? null) ? Str::lower(trim($buyer['email'])) : '';
+        $email = filter_var($email, FILTER_VALIDATE_EMAIL) && strlen($email) <= 255 ? $email : '';
+        $phone = is_string($buyer['phone'] ?? null) ? Str::limit(trim($buyer['phone']), 50, '') : '';
+        $name = is_string($buyer['name'] ?? null) ? Str::limit(trim($buyer['name']), 250, '') : '';
+        if ($email === '' && $phone === '') {
+            return null;
+        }
+
+        $found = Customer::forTenant($tenant)
+            ->where(fn ($q) => $email !== '' ? $q->whereRaw('lower(email) = ?', [$email]) : $q->where('phone', $phone))
+            ->first();
+
+        return $found ?? Customer::create([
+            'tenant_id' => $tenant->id, 'name' => $name !== '' ? $name : ($email ?: $phone),
+            'email' => $email ?: null, 'phone' => $phone ?: null, 'is_active' => true, 'created_by' => $tenant->owner_id,
+        ]);
+    }
+
+    private function money(mixed $v): ?float
+    {
+        return is_numeric($v) && $v >= 0 && $v <= 99999999 ? round((float) $v, 2) : null;
+    }
+
+    private function placedAt(mixed $v): ?Carbon
+    {
+        try {
+            return is_string($v) && $v !== '' ? Carbon::parse($v) : null;
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    private function safely(Tenant $tenant, string $number, callable $work): void
+    {
+        try {
+            $work();
+        } catch (Throwable $e) {
+            Log::warning('SociaMart order could not be shown under Orders.', ['store' => $tenant->slug, 'order' => $number, 'error' => class_basename($e)]);
+        }
+    }
+}
