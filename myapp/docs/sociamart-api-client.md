@@ -39,7 +39,7 @@ keeps the branch; without `--online-branch` the current branch is kept. The stor
 ## Login
 
 `POST /oauth/token`, form body: `grant_type=client_credentials`, `client_id`, `client_secret`,
-`scope=pos:seller:read pos:orders:read pos:stock:write pos:coupons:redeem`.
+`scope=pos:seller:read pos:orders:read pos:buyers:read pos:stock:write pos:coupons:redeem`.
 Answer: `{"access_token": "...", "token_type": "Bearer", "expires_in": 3600}`.
 Cached (encrypted) until 5 minutes before expiry (half of `expires_in` when that is 10 minutes or less), under a cache lock so
 only one process fetches. The cache key includes a hash of the client id and the API URL, so a changed client or address never
@@ -109,7 +109,7 @@ owner is never touched; people never join a store through this list. A missing o
 Each variant becomes one store product linked in `sociamart_item_links`. `stock` (integer) and `active` are optional;
 stock is taken once, when the product is first imported, and the store counts it from then on. Products are never deleted.
 
-Optional product field `category`: a name (`"Toys"`) or `{"id": "5", "name": "Toys"}`. The store's category with that name (any case) is used, or created. It is set only on products this import created and only while the product has no category, so a category the store chose is never changed.
+Optional product field `category`: `{"category_id": 5, "name": "Toys", "slug": "toys", "parent_id": null}` or `null` (a plain name also works). The store's category with that name (any case) is used, or created. It is set only on products this import created and only while the product has no category, so a category the store chose is never changed. `image_url` and `GET /sellers/{slug}/categories` exist on SociaMart but are not used yet.
 
 ### Orders: `GET /sellers/{slug}/orders?after={cursor}&limit=50` (scope `pos:orders:read`)
 
@@ -124,15 +124,16 @@ Optional product field `category`: a name (`"Toys"`) or `{"id": "5", "name": "To
  ]}
 ```
 
-Optional fields on a `placed` event, used to show the order under Orders and the buyer under Customers (all may be absent):
+Money, buyer and time fields on a `placed` event (all optional; scope `pos:buyers:read` is needed for `buyer`, without it orders still arrive with no buyer):
 
 ```json
-{"order_number": "SM-1001", "status": "placed", "total": 280.00, "placed_at": "2026-12-20T10:00:00Z",
- "lines": [{"variant_id": "v-1", "quantity": 2, "name": "Castle", "price": 150.00}],
- "buyer": {"name": "Ana Cruz", "email": "ana@example.com", "phone": "0917"}}
+{"order_number": "SM-1001", "status": "placed", "order_status": "paid", "placed_at": "2026-12-20T10:00:00Z", "payment_method": "gcash", "payment_status": "paid",
+ "subtotal": 300.00, "shipping_fee": 0, "discount": 20.00, "total": 280.00,
+ "lines": [{"variant_id": "v-1", "quantity": 2, "unit_price": 150.00, "line_total": 300.00}],
+ "buyer": {"buyer_id": 9, "name": "Ana Cruz", "email": "ana@example.com", "phone": "0917"}}
 ```
 
-The order is written once per `order_number` after its stock is deducted, as a completed take-out order noted "SociaMart online order". Without `price`, the linked product's price is used. `total` is the amount paid (the difference from the lines is shown as a discount). A buyer is matched by email, then phone, and added to Customers only when new. `cancelled` voids the order. `returned` adds the returned lines' value to refunded, once per `return_id`; a return without `lines` refunds everything.
+The order is written once per `order_number` after its stock is deducted, as a completed take-out order noted "SociaMart online order (payment method)". Line name is not sent: the linked product's name is used. Without `unit_price` the linked product's price is used. A buyer is matched by email, then phone, and added to Customers only when new. `cancelled` voids the order. `returned` adds the returned lines' value to refunded, once per `return_id`; a return without `lines` refunds everything.
 
 * `status`: `placed` (deduct `lines`), `cancelled` (restock everything still outstanding), `returned` (restock `lines`, or everything outstanding when `lines` is absent; needs `return_id`, which must not be `cancel`).
 * `quantity`: integer 1 to 100000. `variant_id` is looked up in `sociamart_item_links`; only goods that track stock, only the link's online branch.

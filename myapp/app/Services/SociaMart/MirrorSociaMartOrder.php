@@ -34,10 +34,13 @@ class MirrorSociaMartOrder
                 return;
             }
 
-            $subtotal = round(array_sum(array_column($items, 'subtotal')), 2);
+            $sum = round(array_sum(array_column($items, 'subtotal')), 2);
+            $subtotal = $this->money($order['subtotal'] ?? null) ?? $sum;
             $total = $this->money($order['total'] ?? null) ?? $subtotal;
+            $discount = $this->money($order['discount'] ?? null) ?? max(0, round($subtotal - $total, 2));
+            $method = is_string($order['payment_method'] ?? null) ? Str::limit(trim($order['payment_method']), 40, '') : '';
 
-            DB::transaction(function () use ($tenant, $branchId, $number, $order, $items, $subtotal, $total) {
+            DB::transaction(function () use ($tenant, $branchId, $number, $order, $items, $subtotal, $total, $discount, $method) {
                 if (Order::forTenant($tenant)->where('order_number', $number)->exists()) {
                     return;
                 }
@@ -45,8 +48,8 @@ class MirrorSociaMartOrder
                 $created = $this->placedAt($order['placed_at'] ?? null);
                 $row = Order::create([
                     'tenant_id' => $tenant->id, 'branch_id' => $branchId, 'customer_id' => $this->customer($tenant, $order['buyer'] ?? null)?->id,
-                    'order_number' => $number, 'subtotal' => $subtotal, 'discount_amount' => max(0, round($subtotal - $total, 2)),
-                    'tax_amount' => 0, 'total' => $total, 'refunded_amount' => 0, 'notes' => self::NOTE,
+                    'order_number' => $number, 'subtotal' => $subtotal, 'discount_amount' => $discount,
+                    'tax_amount' => 0, 'total' => $total, 'refunded_amount' => 0, 'notes' => self::NOTE.($method !== '' ? " ({$method})" : ''),
                     'order_type' => OrderType::TakeOut, 'status' => OrderStatus::Completed, 'created_by' => $tenant->owner_id,
                     'receipt_token' => Str::random(40),
                 ]);
@@ -121,11 +124,11 @@ class MirrorSociaMartOrder
             }
 
             $product = $links->get($variant)?->product;
-            $price = $this->money($line['price'] ?? null) ?? (float) ($product?->price ?? 0);
+            $price = $this->money($line['unit_price'] ?? $line['price'] ?? null) ?? (float) ($product?->price ?? 0);
             $name = is_string($line['name'] ?? null) && trim($line['name']) !== '' ? trim($line['name']) : ($product?->name ?? 'SociaMart item');
             $items[] = [
                 'product_id' => $product?->id, 'product_name' => Str::limit($name, 250, ''), 'product_price' => $price,
-                'quantity' => $qty, 'subtotal' => round($price * $qty, 2),
+                'quantity' => $qty, 'subtotal' => $this->money($line['line_total'] ?? null) ?? round($price * $qty, 2),
             ];
         }
 

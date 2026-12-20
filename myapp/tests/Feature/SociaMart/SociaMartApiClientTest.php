@@ -197,7 +197,7 @@ class SociaMartApiClientTest extends SociaMartApiTestCase
 
         parse_str($this->apiRequests('/oauth/token')[0]->body(), $form);
         $this->assertSame('client_credentials', $form['grant_type']);
-        $this->assertSame('pos:seller:read pos:orders:read pos:stock:write pos:coupons:redeem', $form['scope']);
+        $this->assertSame('pos:seller:read pos:orders:read pos:buyers:read pos:stock:write pos:coupons:redeem', $form['scope']);
     }
 
     public function test_another_sellers_slug_or_id_in_a_response_is_dropped_and_logged(): void

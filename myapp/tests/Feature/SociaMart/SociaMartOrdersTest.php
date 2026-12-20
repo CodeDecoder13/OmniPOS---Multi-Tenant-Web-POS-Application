@@ -86,8 +86,9 @@ class SociaMartOrdersTest extends SociaMartApiTestCase
     public function test_a_placed_order_shows_under_orders_with_its_buyer_once(): void
     {
         [$tenant, $online, , $p] = $this->store('a', 10);
-        $order = $this->placed('ORD-1', [['variant_id' => 'v1', 'quantity' => 2, 'name' => 'Castle', 'price' => 150]])
-            + ['total' => 280, 'placed_at' => '2026-12-20T10:00:00Z', 'buyer' => ['name' => 'Ana Cruz', 'email' => 'Ana@Example.com', 'phone' => '0917']];
+        $order = $this->placed('ORD-1', [['variant_id' => 'v1', 'quantity' => 2, 'unit_price' => 150, 'line_total' => 300]])
+            + ['order_status' => 'paid', 'subtotal' => 300, 'shipping_fee' => 0, 'discount' => 20, 'total' => 280, 'payment_method' => 'gcash', 'placed_at' => '2026-12-20T10:00:00Z',
+                'buyer' => ['buyer_id' => 9, 'name' => 'Ana Cruz', 'email' => 'Ana@Example.com', 'phone' => '0917']];
         $second = $this->placed('ORD-2', [$this->line('v1', 1)]) + ['buyer' => ['name' => 'Ana C.', 'email' => 'ana@example.com']];
         $this->feed([[$order, $order, $second]]);
 
@@ -96,8 +97,9 @@ class SociaMartOrdersTest extends SociaMartApiTestCase
         $row = Order::forTenant($tenant)->where('order_number', 'ORD-1')->first();
         $this->assertSame(1, Order::forTenant($tenant)->where('order_number', 'ORD-1')->count());
         $this->assertSame(['300.00', '280.00', OrderStatus::Completed], [$row->subtotal, $row->total, $row->status]);
-        $this->assertSame([['Castle', 2, '300.00']], $row->items->map(fn ($i) => [$i->product_name, $i->quantity, $i->subtotal])->all());
+        $this->assertSame([[$p->name, 2, '300.00']], $row->items->map(fn ($i) => [$i->product_name, $i->quantity, $i->subtotal])->all());
         $this->assertSame($p->id, $row->items->first()->product_id);
+        $this->assertSame(['20.00', 'SociaMart online order (gcash)'], [$row->discount_amount, $row->notes]);
         $this->assertSame('2026-12-20 10:00', $row->created_at->utc()->format('Y-m-d H:i'));
         // The same buyer on a second order is one customer, left as first saved.
         $this->assertSame(1, Customer::forTenant($tenant)->count());
@@ -111,9 +113,9 @@ class SociaMartOrdersTest extends SociaMartApiTestCase
         [$tenant, , , $p] = $this->store('a', 10);
         $ret = fn ($id, $q) => ['order_number' => 'ORD-1', 'status' => 'returned', 'return_id' => $id, 'lines' => [$this->line('v1', $q)]];
         $this->feed([[
-            $this->placed('ORD-1', [['variant_id' => 'v1', 'quantity' => 4, 'name' => 'Castle', 'price' => 100]]),
+            $this->placed('ORD-1', [['variant_id' => 'v1', 'quantity' => 4, 'unit_price' => 100]]),
             $ret('r1', 1), $ret('r1', 1), $ret('r2', 3),
-            $this->placed('ORD-2', [['variant_id' => 'v1', 'quantity' => 1, 'price' => 50]]),
+            $this->placed('ORD-2', [['variant_id' => 'v1', 'quantity' => 1, 'unit_price' => 50]]),
             ['order_number' => 'ORD-2', 'status' => 'cancelled', 'store_slug' => 'a'],
         ]]);
 

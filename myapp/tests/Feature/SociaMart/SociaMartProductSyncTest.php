@@ -113,7 +113,7 @@ class SociaMartProductSyncTest extends SociaMartApiTestCase
         [$tenant] = $this->linkedStore();
         Category::create(['tenant_id' => $tenant->id, 'name' => 'Toys', 'slug' => 'toys', 'is_active' => true]);
         $this->catalog = [
-            $this->item('1', 'Castle', [$this->variant('p1')]) + ['category' => ['id' => '5', 'name' => 'toys']],
+            $this->item('1', 'Castle', [$this->variant('p1')]) + ['category' => ['category_id' => 5, 'name' => 'toys', 'slug' => 'toys', 'parent_id' => null]],
             $this->item('2', 'Brick', [$this->variant('p2')]) + ['category' => 'Building'],
             $this->item('3', 'Plain', [$this->variant('p3')]),
         ];
