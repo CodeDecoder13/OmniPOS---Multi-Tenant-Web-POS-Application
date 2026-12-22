@@ -41,7 +41,12 @@ class MirrorSociaMartOrder
             $method = is_string($order['payment_method'] ?? null) ? Str::limit(trim($order['payment_method']), 40, '') : '';
 
             DB::transaction(function () use ($tenant, $branchId, $number, $order, $items, $subtotal, $total, $discount, $method) {
-                if (Order::forTenant($tenant)->where('order_number', $number)->exists()) {
+                $status = $this->statusFor($order);
+                $existing = Order::forTenant($tenant)->where('order_number', $number)->lockForUpdate()->first();
+                if ($existing) {
+                    // Seen before (history replay): fill in what the earlier, poorer event could not say.
+                    $this->enrich($tenant, $existing, $order, $items, $subtotal, $total, $discount, $status);
+
                     return;
                 }
 
@@ -50,7 +55,7 @@ class MirrorSociaMartOrder
                     'tenant_id' => $tenant->id, 'branch_id' => $branchId, 'customer_id' => $this->customer($tenant, $order['buyer'] ?? null)?->id,
                     'order_number' => $number, 'subtotal' => $subtotal, 'discount_amount' => $discount,
                     'tax_amount' => 0, 'total' => $total, 'refunded_amount' => 0, 'notes' => self::NOTE.($method !== '' ? " ({$method})" : ''),
-                    'order_type' => OrderType::TakeOut, 'status' => OrderStatus::Completed, 'created_by' => $tenant->owner_id,
+                    'order_type' => OrderType::TakeOut, 'status' => $status, 'created_by' => $tenant->owner_id,
                     'receipt_token' => Str::random(40),
                 ]);
                 if ($created) {
@@ -65,7 +70,7 @@ class MirrorSociaMartOrder
     {
         $this->safely($tenant, $number, function () use ($tenant, $number) {
             $row = Order::forTenant($tenant)->where('order_number', $number)->first();
-            if ($row && $row->status === OrderStatus::Completed) {
+            if ($row && in_array($row->status, [OrderStatus::Completed, OrderStatus::Pending], true)) {
                 $row->forceFill(['status' => OrderStatus::Voided, 'voided_at' => now(), 'void_reason' => 'Cancelled on SociaMart'])->save();
             }
         });
@@ -105,6 +110,41 @@ class MirrorSociaMartOrder
                 ])->save();
             });
         });
+    }
+
+    /** Waiting for payment shows as pending; cancelled shows as voided; everything else is a sale. */
+    private function statusFor(array $order): OrderStatus
+    {
+        $state = Str::lower((string) ($order['order_status'] ?? ''));
+        $payment = Str::lower((string) ($order['payment_status'] ?? ''));
+
+        return match (true) {
+            in_array($state, ['cancelled', 'canceled'], true) => OrderStatus::Voided,
+            in_array($payment, ['pending', 'unpaid', 'awaiting_payment', 'pending_payment'], true), str_contains($state, 'pending') => OrderStatus::Pending,
+            default => OrderStatus::Completed,
+        };
+    }
+
+    /** @param list<array<string,mixed>> $items */
+    private function enrich(Tenant $tenant, Order $row, array $order, array $items, float $subtotal, float $total, float $discount, OrderStatus $status): void
+    {
+        if ($row->customer_id === null && ($customer = $this->customer($tenant, $order['buyer'] ?? null))) {
+            $row->customer_id = $customer->id;
+        }
+
+        // Real figures (and a changed payment state) only once SociaMart sends them, and never after money went back.
+        if (isset($order['total']) && (float) $row->refunded_amount === 0.0 && $row->status !== OrderStatus::Voided && $row->status !== OrderStatus::Refunded) {
+            $row->fill(['subtotal' => $subtotal, 'total' => $total, 'discount_amount' => $discount]);
+            if ($row->status === OrderStatus::Pending && $status === OrderStatus::Completed || $row->status === OrderStatus::Completed && $status === OrderStatus::Pending) {
+                $row->status = $status;
+            }
+            $row->items()->delete();
+            $row->items()->createMany($items);
+        }
+
+        if ($row->isDirty()) {
+            $row->save();
+        }
     }
 
     /** @return list<array<string,mixed>> */

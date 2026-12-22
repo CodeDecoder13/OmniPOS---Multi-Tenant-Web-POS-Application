@@ -108,6 +108,62 @@ class SociaMartOrdersTest extends SociaMartApiTestCase
         $this->assertSame(7, $this->on($p, $online), 'stock was deducted once, not by the mirror');
     }
 
+    public function test_old_orders_already_seen_by_stock_are_replayed_into_orders_without_taking_stock_again(): void
+    {
+        [$tenant, $online, , $p] = $this->store('a', 10);
+        $order = $this->placed('ORD-1', [$this->line('v1', 3)]);
+        $this->feed([[$order]]);
+        $this->pull($tenant);
+        $this->assertSame(7, $this->on($p, $online));
+
+        // Orders as they were before this feature: stock saw them, Orders never did.
+        Order::forTenant($tenant)->delete();
+        DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update(['backfill_stage' => 0, 'backfill_at' => null, 'cursor' => 'c1']);
+
+        $this->pull($tenant);
+
+        $this->assertSame(7, $this->on($p, $online), 'history never takes stock twice');
+        $this->assertSame(1, Order::forTenant($tenant)->where('order_number', 'ORD-1')->count());
+        $this->assertSame(1, DB::table('stock_deductions')->count());
+
+        $this->pull($tenant); // done: the next poll does not replay again
+        $this->assertSame(1, DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->value('backfill_stage'));
+    }
+
+    public function test_history_is_replayed_again_until_the_feed_carries_totals_and_buyers(): void
+    {
+        [$tenant] = $this->store('a', 10);
+        $poor = $this->placed('ORD-1', [$this->line('v1', 2)]);
+        $this->feed([[$poor]]);
+        $this->pull($tenant);
+        $row = Order::forTenant($tenant)->first();
+        $this->assertNull($row->customer_id);
+
+        $rich = $poor + ['order_status' => 'pending_payment', 'payment_status' => 'pending', 'subtotal' => 300, 'total' => 280, 'discount' => 20,
+            'buyer' => ['name' => 'Kyle B', 'email' => 'kyle@example.com']];
+        $rich['lines'] = [['variant_id' => 'v1', 'quantity' => 2, 'unit_price' => 150, 'line_total' => 300]];
+        $this->feed([[$rich]]);
+
+        $this->pull($tenant); // within the hour: no replay
+        $this->assertNull($row->fresh()->customer_id);
+
+        DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update(['backfill_at' => now()->subHours(2)]);
+        $this->pull($tenant);
+
+        $row = $row->fresh();
+        $this->assertSame(['280.00', OrderStatus::Pending], [$row->total, $row->status]);
+        $this->assertSame('Kyle B', $row->customer->name);
+        $this->assertSame(1, Order::forTenant($tenant)->count());
+        $this->assertSame(1, $row->items()->count());
+        $this->assertSame(2, DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->value('backfill_stage'));
+
+        // Paid later: the stored order turns into a sale.
+        $this->feed([[array_merge($rich, ['payment_status' => 'paid', 'order_status' => 'to_ship'])]]);
+        DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update(['backfill_stage' => 1, 'backfill_at' => now()->subHours(2)]);
+        $this->pull($tenant);
+        $this->assertSame(OrderStatus::Completed, $row->fresh()->status);
+    }
+
     public function test_cancel_voids_the_order_and_returns_refund_it_once(): void
     {
         [$tenant, , , $p] = $this->store('a', 10);

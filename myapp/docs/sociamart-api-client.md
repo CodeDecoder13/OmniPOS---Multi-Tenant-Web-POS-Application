@@ -240,3 +240,13 @@ fails the incident is not recorded and the next run tries again. Times live in `
 | `PushSociaMartStock` job | queued, 30 s delay, unique per store until it starts | delta push after any stock change on a linked product; pending products live in `sociamart_dirty_products` (one row per product, added atomically, only the rows read are deleted) |
 
 On any API failure the last known plan and roles stay; the sync never grants more than it last knew.
+
+## Order history backfill
+
+When a store is linked, or was linked before the order mirror existed, OmniPOS replays the orders feed from the beginning once, then again about hourly until the feed carries `total` (and buyers). Replaying is safe:
+
+- Stock is never taken twice. Every order number already has a `stock_deductions` row, so a replayed `placed` event is answered from that row.
+- Orders and Customers are filled per order number without duplicates. An existing order is enriched, not recreated.
+- Without `total`, lines are priced at the linked product's current price. With it, the order is corrected on the next replay.
+- Status: `order_status` cancelled gives Voided. `payment_status` pending, unpaid or awaiting payment (or an `order_status` containing "pending") gives Pending. Everything else is Completed. A `cancelled` event also voids a Pending order.
+- Buyers appear only once SociaMart sends `buyer` (scope `pos:buyers:read`).

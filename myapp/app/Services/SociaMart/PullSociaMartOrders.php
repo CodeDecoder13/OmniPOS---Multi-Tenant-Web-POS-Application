@@ -36,7 +36,19 @@ class PullSociaMartOrders
 
         try {
             DB::table('sociamart_order_cursors')->insertOrIgnore(['tenant_id' => $tenant->id, 'failure_count' => 0, 'created_at' => now(), 'updated_at' => now()]);
-            $cursor = DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->value('cursor');
+            $row = DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->first();
+            $cursor = $row->cursor;
+            $replay = (bool) $row->backfill_running;
+            $rich = (bool) $row->backfill_rich;
+
+            // Show the orders SociaMart already has: replay the whole feed once, and again each hour until it carries totals and buyers.
+            // Safe for stock: an order already seen is answered from stock_deductions and never deducts twice.
+            if (! $replay && $row->backfill_stage < 2 && ($row->backfill_at === null || now()->subHour()->gt($row->backfill_at))) {
+                $cursor = null;
+                $replay = true;
+                $rich = false;
+                DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update(['cursor' => null, 'backfill_running' => true, 'backfill_rich' => false]);
+            }
 
             for ($page = 0; $page < self::MAX_PAGES; $page++) {
                 $answer = $this->api->orders($tenant->slug, $cursor);
@@ -48,14 +60,22 @@ class PullSociaMartOrders
                 }
 
                 foreach ($orders as $order) {
-                    $this->process($tenant, $branchId, is_array($order) ? $order : []);
+                    $order = is_array($order) ? $order : [];
+                    $rich = $rich || isset($order['total']);
+                    $this->process($tenant, $branchId, $order);
                 }
 
                 if ($next) {
                     $cursor = $next;
-                    DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update(['cursor' => $cursor, 'updated_at' => now()]);
+                    DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update(['cursor' => $cursor, 'backfill_rich' => $rich, 'updated_at' => now()]);
                 }
                 if (($answer['has_more'] ?? false) !== true || ! $next) {
+                    if ($replay) {
+                        DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update([
+                            'backfill_running' => false, 'backfill_stage' => $rich ? 2 : 1, 'backfill_at' => now(),
+                        ]);
+                    }
+
                     break;
                 }
             }
@@ -94,7 +114,7 @@ class PullSociaMartOrders
                 ? $this->stock->deduct($tenant, $branchId, $number, $lines)
                 : $this->stock->rejectOrder($tenant, $branchId, $number, 'invalid_order', 'Order lines are missing or malformed.');
             $key = $number;
-            if ($result['status'] === 'deducted') {
+            if ($lines) {
                 $this->mirror->placed($tenant, $branchId, $number, $order);
             }
         } elseif ($status === 'cancelled') {
