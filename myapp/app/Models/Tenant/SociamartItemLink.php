@@ -12,6 +12,7 @@ class SociamartItemLink extends Model
 {
     protected $fillable = [
         'tenant_id',
+        'stock_imported_at',
         'sociamart_variant_id',
         'product_id',
         'sociamart_product_id',
@@ -24,7 +25,7 @@ class SociamartItemLink extends Model
 
     protected function casts(): array
     {
-        return ['synced_price' => 'decimal:2', 'awaiting_stock' => 'boolean'];
+        return ['synced_price' => 'decimal:2', 'awaiting_stock' => 'boolean', 'stock_imported_at' => 'datetime'];
     }
 
     public function scopeForTenant(Builder $query, Tenant $tenant): Builder

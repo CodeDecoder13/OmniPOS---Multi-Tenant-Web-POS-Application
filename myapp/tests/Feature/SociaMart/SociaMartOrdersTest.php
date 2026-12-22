@@ -149,6 +149,75 @@ class SociaMartOrdersTest extends SociaMartApiTestCase
         $this->assertCount(1, $this->reports(), 'only the live order is reported back');
     }
 
+    /** A store like production: cursor already at the very start, stock copied from SociaMart on 21 Dec. */
+    private function importedStore(?string $importedAt = '2026-12-21 10:00:00'): array
+    {
+        [$tenant, $online, $shop, $p] = $this->store('a', 10);
+        SociamartItemLink::where('tenant_id', $tenant->id)->update(['stock_imported_at' => $importedAt]);
+        DB::table('sociamart_order_cursors')->insert(['tenant_id' => $tenant->id, 'cursor' => 'c0', 'failure_count' => 0, 'created_at' => now(), 'updated_at' => now()]);
+
+        return [$tenant, $online, $p];
+    }
+
+    public function test_an_order_placed_before_the_stock_was_imported_is_history_even_when_it_is_past_the_cursor(): void
+    {
+        [$tenant, $online, $p] = $this->importedStore();
+        $oct31 = $this->placed('SM202610313918DF', [$this->line('v1', 1)]) + ['placed_at' => '2026-10-31T09:00:00+08:00', 'order_status' => 'pending'];
+        $this->feed([[$oct31]]);
+
+        $this->pull($tenant);
+
+        $this->assertSame(1, Order::forTenant($tenant)->where('order_number', 'SM202610313918DF')->count(), 'it shows in Orders');
+        $this->assertSame(10, $this->on($p, $online), 'the imported stock already contains this sale');
+        $this->assertSame(0, DB::table('stock_deductions')->count());
+        $this->assertCount(0, $this->reports(), 'history is not reported back to SociaMart');
+    }
+
+    public function test_an_order_placed_after_the_stock_import_still_deducts_once(): void
+    {
+        [$tenant, $online, $p] = $this->importedStore();
+        $live = $this->placed('LIVE-1', [$this->line('v1', 2)]) + ['placed_at' => '2026-12-22T09:00:00+08:00'];
+        $this->feed([[$live]]);
+
+        $this->pull($tenant);
+        $this->pull($tenant);
+
+        $this->assertSame(8, $this->on($p, $online));
+        $this->assertSame(1, DB::table('stock_deductions')->where('order_number', 'LIVE-1')->count());
+        $this->assertCount(1, $this->reports());
+    }
+
+    public function test_without_placed_at_the_old_rule_applies(): void
+    {
+        [$tenant, $online, $p] = $this->importedStore();
+        $this->feed([[$this->placed('NO-DATE', [$this->line('v1', 1)])]]);
+        $this->pull($tenant);
+        $this->assertSame(9, $this->on($p, $online), 'no placed_at: past the cursor, so it is live');
+    }
+
+    public function test_without_a_known_import_time_an_old_order_is_still_live(): void
+    {
+        [$tenant, $online, $p] = $this->importedStore(null);
+        $this->feed([[$this->placed('OLD-DATE', [$this->line('v1', 1)]) + ['placed_at' => '2026-10-31T09:00:00+08:00']]]);
+        $this->pull($tenant);
+        $this->assertSame(9, $this->on($p, $online), 'nothing proves the stock already has it');
+    }
+
+    public function test_an_order_already_deducted_stays_live_and_is_not_deducted_twice(): void
+    {
+        [$tenant, $online, $p] = $this->importedStore();
+        $this->feed([[$this->placed('SEEN-1', [$this->line('v1', 2)])]]);
+        $this->pull($tenant); // no placed_at: live, deducted
+        $this->assertSame(8, $this->on($p, $online));
+
+        $this->feed([[$this->placed('SEEN-1', [$this->line('v1', 2)]) + ['placed_at' => '2026-10-31T09:00:00+08:00']]]);
+        DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update(['cursor' => 'c0', 'backfill_stage' => 0, 'backfill_running' => false, 'backfill_at' => now()->subHours(2)]);
+        $this->pull($tenant);
+
+        $this->assertSame(8, $this->on($p, $online));
+        $this->assertSame(1, DB::table('stock_deductions')->where('order_number', 'SEEN-1')->count());
+    }
+
     public function test_history_is_replayed_again_until_the_feed_carries_totals_and_buyers(): void
     {
         [$tenant] = $this->store('a', 10);

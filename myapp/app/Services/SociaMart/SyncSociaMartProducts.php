@@ -257,7 +257,7 @@ class SyncSociaMartProducts
             return;
         }
 
-        $link->update(['awaiting_stock' => false]);
+        $link->update(['awaiting_stock' => false, 'stock_imported_at' => now()]); // sales before this moment are already inside the count
         if ($stock > 0) {
             $this->inventory->adjust($row, AdjustmentType::Initial, $stock, 'Stock imported from SociaMart', $tenant->owner_id);
         }

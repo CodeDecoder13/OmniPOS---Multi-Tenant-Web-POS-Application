@@ -3,7 +3,9 @@
 namespace App\Services\SociaMart;
 
 use App\Models\Tenant;
+use App\Models\Tenant\SociamartItemLink;
 use App\Services\Tenant\SociaMartStockService;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -122,6 +124,9 @@ class PullSociaMartOrders
         $returnId = is_scalar($order['return_id'] ?? null) ? (string) $order['return_id'] : null;
         $lines = $this->lines($order['lines'] ?? null);
 
+        // Placed before the stock count was copied from SociaMart: that count already contains this sale.
+        $historical = $historical || ($status === 'placed' && $lines !== null && $this->predatesStockImport($tenant, $number, $lines, $order['placed_at'] ?? null));
+
         if ($historical) {
             $this->mirrorHistory($tenant, $branchId, $number, $status, $returnId, $lines, $order);
 
@@ -160,6 +165,35 @@ class PullSociaMartOrders
             }
             Log::warning('SociaMart refused a stock result.', ['store' => $tenant->slug, 'status' => $e->status]);
         }
+    }
+
+    /**
+     * True when every product on the order took its stock count from SociaMart after the order was placed, so the sale is
+     * already inside that count. Without a usable placed_at, an unlinked product, or a product whose count was not imported,
+     * this is false and the order is treated as live (an order we already deducted is always live: it replays from its record).
+     *
+     * @param  array<string,int>  $lines
+     */
+    private function predatesStockImport(Tenant $tenant, string $number, array $lines, mixed $placedAt): bool
+    {
+        try {
+            $placed = is_string($placedAt) && $placedAt !== '' ? Carbon::parse($placedAt) : null;
+        } catch (Throwable) {
+            $placed = null;
+        }
+        if (! $placed || DB::table('stock_deductions')->where('tenant_id', $tenant->id)->where('order_number', $number)->exists()) {
+            return false;
+        }
+
+        $links = SociamartItemLink::forTenant($tenant)->whereIn('sociamart_variant_id', array_map('strval', array_keys($lines)))->get()->keyBy('sociamart_variant_id');
+        foreach (array_keys($lines) as $variant) {
+            $imported = $links[(string) $variant]->stock_imported_at ?? null;
+            if (! $imported || $placed->gt($imported)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /** Orders from before this store's cursor: shown in Orders and Customers, never taken from stock again. */

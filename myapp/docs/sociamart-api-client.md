@@ -251,3 +251,9 @@ When a store is linked, or was linked before the order mirror existed, OmniPOS r
 - Without `total`, lines are priced at the linked product's current price. With it, the order is corrected on the next replay.
 - Status: `order_status` cancelled gives Voided. `payment_status` pending, unpaid or awaiting payment (or an `order_status` containing "pending") gives Pending. Everything else is Completed. A `cancelled` event also voids a Pending order.
 - Buyers appear only once SociaMart sends `buyer` (scope `pos:buyers:read`).
+
+### History by date (no second stock deduction)
+
+SociaMart's stock count is copied into a product once (`sociamart_item_links.stock_imported_at`). An order whose `placed_at` is on or before that moment, for every product on the order, is already inside the count: it is recorded in Orders and Customers only. Stock is not touched and nothing is reported to SociaMart. This holds even when the order sits after the store's saved cursor, so a store whose cursor is 0 is covered.
+
+Falls back to the cursor rule (history is everything up to the cursor the store had when the replay began) when `placed_at` is missing, a product has no recorded import time, or the order was already deducted (it then replays from its record, so it is never deducted twice). If an order has some products imported before it and some after, it is treated as live.
