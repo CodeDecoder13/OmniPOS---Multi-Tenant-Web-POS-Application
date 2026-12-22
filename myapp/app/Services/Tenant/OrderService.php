@@ -22,7 +22,7 @@ class OrderService
     public function list(Tenant $tenant, Request $request, ?int $branchId = null, int $perPage = 15): LengthAwarePaginator
     {
         $query = Order::forTenant($tenant)
-            ->with(['customer:id,name', 'creator:id,name'])
+            ->with(['customer:id,name,email,phone', 'creator:id,name', 'payments:id,order_id,refund_id,method,status,amount', 'items:id,order_id,product_id,product_name,quantity', 'items.product:id,tenant_id,name,image_path'])
             ->withCount('items');
 
         if ($branchId) {
@@ -56,7 +56,7 @@ class OrderService
     public function findForTenant(Tenant $tenant, int $orderId, ?int $branchId = null): Order
     {
         $query = Order::forTenant($tenant)
-            ->with(['items.product:id,name', 'items.staff:id,name', 'items.assistant:id,name', 'items.variations', 'items.itemAddons', 'payments', 'customer', 'creator:id,name', 'branch:id,name', 'voidedByUser:id,name', 'refunds.creator:id,name', 'refunds.items.orderItem']);
+            ->with(['items.product:id,tenant_id,name,image_path', 'items.staff:id,name', 'items.assistant:id,name', 'items.variations', 'items.itemAddons', 'payments', 'customer', 'creator:id,name', 'branch:id,name', 'voidedByUser:id,name', 'refunds.creator:id,name', 'refunds.items.orderItem']);
 
         if ($branchId) {
             $query->where('branch_id', $branchId);

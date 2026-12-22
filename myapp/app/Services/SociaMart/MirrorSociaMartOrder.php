@@ -4,9 +4,12 @@ namespace App\Services\SociaMart;
 
 use App\Enums\OrderStatus;
 use App\Enums\OrderType;
+use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
 use App\Models\Tenant;
 use App\Models\Tenant\Customer;
 use App\Models\Tenant\Order;
+use App\Models\Tenant\Payment;
 use App\Models\Tenant\SociamartItemLink;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -25,6 +28,8 @@ class MirrorSociaMartOrder
 {
     public const NOTE = 'SociaMart online order';
 
+    public const CHANNEL = 'sociamart';
+
     /** @param array<string,mixed> $order the raw order event */
     public function placed(Tenant $tenant, int $branchId, string $number, array $order): void
     {
@@ -37,15 +42,16 @@ class MirrorSociaMartOrder
             $sum = round(array_sum(array_column($items, 'subtotal')), 2);
             $subtotal = $this->money($order['subtotal'] ?? null) ?? $sum;
             $total = $this->money($order['total'] ?? null) ?? $subtotal;
-            $discount = $this->money($order['discount'] ?? null) ?? max(0, round($subtotal - $total, 2));
+            $shipping = $this->money($order['shipping_fee'] ?? null) ?? 0.0;
+            $discount = $this->money($order['discount'] ?? null) ?? max(0, round($subtotal + $shipping - $total, 2));
             $method = is_string($order['payment_method'] ?? null) ? Str::limit(trim($order['payment_method']), 40, '') : '';
 
-            DB::transaction(function () use ($tenant, $branchId, $number, $order, $items, $subtotal, $total, $discount, $method) {
+            DB::transaction(function () use ($tenant, $branchId, $number, $order, $items, $subtotal, $total, $discount, $shipping, $method) {
                 $status = $this->statusFor($order);
                 $existing = Order::forTenant($tenant)->where('order_number', $number)->lockForUpdate()->first();
                 if ($existing) {
                     // Seen before (history replay): fill in what the earlier, poorer event could not say.
-                    $this->enrich($tenant, $existing, $order, $items, $subtotal, $total, $discount, $status);
+                    $this->enrich($tenant, $existing, $order, $items, $subtotal, $total, $discount, $shipping, $status);
 
                     return;
                 }
@@ -54,7 +60,7 @@ class MirrorSociaMartOrder
                 $row = Order::create([
                     'tenant_id' => $tenant->id, 'branch_id' => $branchId, 'customer_id' => $this->customer($tenant, $order['buyer'] ?? null)?->id,
                     'order_number' => $number, 'subtotal' => $subtotal, 'discount_amount' => $discount,
-                    'tax_amount' => 0, 'total' => $total, 'refunded_amount' => 0, 'notes' => self::NOTE.($method !== '' ? " ({$method})" : ''),
+                    'tax_amount' => 0, 'shipping_amount' => $shipping, 'channel' => self::CHANNEL, 'total' => $total, 'refunded_amount' => 0, 'notes' => self::NOTE.($method !== '' ? " ({$method})" : ''),
                     'order_type' => OrderType::TakeOut, 'status' => $status, 'created_by' => $tenant->owner_id,
                     'receipt_token' => Str::random(40),
                 ]);
@@ -62,6 +68,7 @@ class MirrorSociaMartOrder
                     $row->forceFill(['created_at' => $created, 'updated_at' => $created])->saveQuietly();
                 }
                 $row->items()->createMany($items);
+                $this->recordPayment($row, $order, $created);
             });
         });
     }
@@ -126,15 +133,16 @@ class MirrorSociaMartOrder
     }
 
     /** @param list<array<string,mixed>> $items */
-    private function enrich(Tenant $tenant, Order $row, array $order, array $items, float $subtotal, float $total, float $discount, OrderStatus $status): void
+    private function enrich(Tenant $tenant, Order $row, array $order, array $items, float $subtotal, float $total, float $discount, float $shipping, OrderStatus $status): void
     {
+        $row->channel ??= self::CHANNEL;
         if ($row->customer_id === null && ($customer = $this->customer($tenant, $order['buyer'] ?? null))) {
             $row->customer_id = $customer->id;
         }
 
         // Real figures (and a changed payment state) only once SociaMart sends them, and never after money went back.
         if (isset($order['total']) && (float) $row->refunded_amount === 0.0 && $row->status !== OrderStatus::Voided && $row->status !== OrderStatus::Refunded) {
-            $row->fill(['subtotal' => $subtotal, 'total' => $total, 'discount_amount' => $discount]);
+            $row->fill(['subtotal' => $subtotal, 'total' => $total, 'discount_amount' => $discount, 'shipping_amount' => $shipping]);
             if ($row->status === OrderStatus::Pending && $status === OrderStatus::Completed || $row->status === OrderStatus::Completed && $status === OrderStatus::Pending) {
                 $row->status = $status;
             }
@@ -145,6 +153,63 @@ class MirrorSociaMartOrder
         if ($row->isDirty()) {
             $row->save();
         }
+
+        // Fills in the payment of an order imported before payments were read, and moves it from unpaid to paid.
+        $this->recordPayment($row, $order, null);
+    }
+
+    /**
+     * Keeps one payment row per online order, as SociaMart reports it. An unpaid cash-on-delivery order stays pending;
+     * nothing here marks an order paid unless the feed says so, and nothing here touches stock.
+     *
+     * @param  array<string,mixed>  $order
+     */
+    private function recordPayment(Order $row, array $order, ?Carbon $placedAt): void
+    {
+        $method = PaymentMethod::fromFeed($order['payment_method'] ?? null);
+        $status = PaymentStatus::fromFeed($order['payment_status'] ?? null);
+        if ($method === null || $status === null) {
+            return;
+        }
+
+        $payment = $row->payments()->whereNull('refund_id')->lockForUpdate()->first();
+        if (! $payment) {
+            $paidAt = $status === PaymentStatus::Completed ? ($placedAt ?? $row->created_at ?? now()) : null;
+            $payment = $row->payments()->create([
+                'amount' => $row->total, 'method' => $method, 'status' => $status, 'paid_at' => $paidAt,
+                'reference_number' => $this->reference($order),
+            ]);
+            $stamp = $placedAt ?? $row->created_at;
+            if ($stamp) {
+                $payment->forceFill(['created_at' => $stamp, 'updated_at' => $stamp])->saveQuietly();
+            }
+
+            return;
+        }
+
+        $payment->method = $method;
+        // Only forward: pending becomes paid or failed; a settled payment is never reopened by a replay.
+        if ($payment->status === PaymentStatus::Pending && $status !== PaymentStatus::Pending) {
+            $payment->status = $status;
+            $payment->paid_at = $status === PaymentStatus::Completed ? now() : null;
+        }
+        if ($payment->status === PaymentStatus::Completed && $status === PaymentStatus::Refunded) {
+            $payment->status = PaymentStatus::Refunded;
+        }
+        $payment->reference_number ??= $this->reference($order);
+        if ((float) $row->refunded_amount === 0.0) {
+            $payment->amount = $row->total;
+        }
+        if ($payment->isDirty()) {
+            $payment->save();
+        }
+    }
+
+    private function reference(array $order): ?string
+    {
+        $ref = $order['payment_reference'] ?? $order['payment_ref'] ?? null;
+
+        return is_string($ref) && trim($ref) !== '' ? Str::limit(trim($ref), 250, '') : null;
     }
 
     /** @return list<array<string,mixed>> */

@@ -283,8 +283,8 @@ export interface PosOperator {
 export type OrderType = 'dine_in' | 'take_out';
 export type OrderStatus = 'pending' | 'completed' | 'voided' | 'refunded';
 export type KitchenStatus = 'new' | 'preparing' | 'ready' | 'served';
-export type PaymentMethod = 'cash' | 'card' | 'e_wallet' | 'bank_transfer' | 'other' | 'online';
-export type PaymentStatus = 'pending' | 'completed' | 'failed';
+export type PaymentMethod = 'cash' | 'card' | 'e_wallet' | 'bank_transfer' | 'other' | 'online' | 'cod' | 'gcash' | 'maya' | 'socialpay';
+export type PaymentStatus = 'pending' | 'completed' | 'failed' | 'refunded';
 export type DiscountType = 'percentage' | 'fixed';
 
 export interface Customer {
@@ -326,6 +326,8 @@ export interface Order {
     discount_customer_id_number: string | null;
     discount_customer_birthday: string | null;
     tax_amount: string;
+    shipping_amount?: string | null;
+    channel?: string | null;
     total: string;
     notes: string | null;
     order_type: OrderType;
@@ -388,7 +390,7 @@ export interface OrderItem {
     quantity: number;
     subtotal: string;
     notes?: string | null;
-    product?: { id: number; name: string } | null;
+    product?: { id: number; name: string; image_url?: string | null } | null;
     variations?: OrderItemVariation[];
     item_addons?: OrderItemAddon[];
 }
@@ -402,6 +404,7 @@ export interface Payment {
     status: PaymentStatus;
     amount_tendered: string | null;
     change_amount: string | null;
+    paid_at?: string | null;
     created_at: string;
     updated_at: string;
 }

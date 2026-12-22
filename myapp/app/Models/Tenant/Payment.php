@@ -11,7 +11,7 @@ class Payment extends Model
 {
     protected $fillable = [
         'order_id', 'refund_id', 'amount', 'method', 'reference_number',
-        'status', 'amount_tendered', 'change_amount',
+        'status', 'amount_tendered', 'change_amount', 'paid_at',
     ];
 
     protected function casts(): array
@@ -22,6 +22,7 @@ class Payment extends Model
             'amount' => 'decimal:2',
             'amount_tendered' => 'decimal:2',
             'change_amount' => 'decimal:2',
+            'paid_at' => 'datetime',
         ];
     }
 

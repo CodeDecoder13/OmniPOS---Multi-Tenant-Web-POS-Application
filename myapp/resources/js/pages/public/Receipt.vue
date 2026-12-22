@@ -51,7 +51,9 @@ function formatDate(date: string) {
 function paymentMethodLabel(method: string) {
     const labels: Record<string, string> = {
         cash: 'Cash', card: 'Card', e_wallet: 'E-Wallet', bank_transfer: 'Bank Transfer', other: 'Other',
+        cod: 'Cash on Delivery', gcash: 'GCash', maya: 'Maya', socialpay: 'SocialPay', online: 'Online',
     };
+
     return labels[method] ?? method;
 }
 </script>

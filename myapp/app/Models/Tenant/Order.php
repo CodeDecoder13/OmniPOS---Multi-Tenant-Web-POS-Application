@@ -17,7 +17,7 @@ class Order extends Model
 {
     protected $fillable = [
         'tenant_id', 'branch_id', 'customer_id', 'order_number',
-        'subtotal', 'discount_amount', 'discount_type', 'tax_amount',
+        'subtotal', 'discount_amount', 'discount_type', 'tax_amount', 'shipping_amount', 'channel',
         'total', 'refunded_amount', 'notes', 'order_type', 'status', 'created_by', 'shift_id',
         'table_id', 'promotion_id', 'promotion_discount',
         'kitchen_status', 'kitchen_sent_at', 'kitchen_completed_at', 'kitchen_notes',
@@ -37,6 +37,7 @@ class Order extends Model
             'subtotal' => 'decimal:2',
             'discount_amount' => 'decimal:2',
             'tax_amount' => 'decimal:2',
+            'shipping_amount' => 'decimal:2',
             'total' => 'decimal:2',
             'promotion_discount' => 'decimal:2',
             'tip_amount' => 'decimal:2',

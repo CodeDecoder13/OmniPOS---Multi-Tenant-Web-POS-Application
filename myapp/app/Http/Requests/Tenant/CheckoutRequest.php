@@ -56,11 +56,11 @@ class CheckoutRequest extends FormRequest
             'customer_id' => ['nullable', 'integer', Rule::exists('customers', 'id')->where('tenant_id', $tenant->id)],
             // Split payments
             'payments' => ['required', 'array', 'min:1'],
-            'payments.*.method' => ['required', new Enum(PaymentMethod::class)],
+            'payments.*.method' => ['required', (new Enum(PaymentMethod::class))->only(PaymentMethod::tillMethods())],
             'payments.*.amount' => ['required', 'numeric', 'min:0'],
             'payments.*.reference_number' => ['nullable', 'string', 'max:255'],
             // Backward compat single payment fields (ignored if payments array is present)
-            'payment_method' => ['nullable', new Enum(PaymentMethod::class)],
+            'payment_method' => ['nullable', (new Enum(PaymentMethod::class))->only(PaymentMethod::tillMethods())],
             'amount_tendered' => ['nullable', 'numeric', 'min:0'],
             'reference_number' => ['nullable', 'string', 'max:255'],
             'discount_amount' => ['nullable', 'numeric', 'min:0'],

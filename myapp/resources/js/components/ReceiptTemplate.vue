@@ -65,7 +65,12 @@ function formatCurrency(amount: number | string) {
 }
 
 function formatPaymentMethod(method: string) {
-    if (method === 'e_wallet') return 'E-Wallet';
+    const known: Record<string, string> = { e_wallet: 'E-Wallet', bank_transfer: 'Bank Transfer', cod: 'Cash on Delivery', gcash: 'GCash', maya: 'Maya', socialpay: 'SocialPay' };
+
+    if (known[method]) {
+return known[method];
+}
+
     return method.charAt(0).toUpperCase() + method.slice(1);
 }
 </script>

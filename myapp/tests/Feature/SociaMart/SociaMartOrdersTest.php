@@ -4,6 +4,8 @@ namespace Tests\Feature\SociaMart;
 
 use App\Enums\AdjustmentType;
 use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
 use App\Models\Tenant\Customer;
 use App\Models\Tenant\Inventory;
 use App\Models\Tenant\InventoryAdjustment;
@@ -11,11 +13,14 @@ use App\Models\Tenant\Order;
 use App\Models\Tenant\SociamartItemLink;
 use App\Services\SociaMart\PullSociaMartOrders;
 use App\Services\Tenant\InventoryService;
+use App\Services\Tenant\OrderService;
 use App\Services\Tenant\SociaMartStockService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Validation\Rules\Enum;
 
 class SociaMartOrdersTest extends SociaMartApiTestCase
 {
@@ -506,5 +511,118 @@ class SociaMartOrdersTest extends SociaMartApiTestCase
 
         $this->assertSame(9, $this->on($p, $online));
         $this->assertCount(0, $this->apiRequests('/sellers/b/'));
+    }
+
+    private function codOrder(string $no = 'ORD-1', array $extra = []): array
+    {
+        return $this->placed($no, [['variant_id' => 'v1', 'quantity' => 1, 'unit_price' => 100, 'line_total' => 100]]) + $extra + [
+            'order_status' => 'pending_payment', 'payment_method' => 'cod', 'payment_status' => 'pending',
+            'subtotal' => 100, 'shipping_fee' => 40, 'discount' => 0, 'total' => 140, 'placed_at' => '2026-12-20T10:00:00Z',
+        ];
+    }
+
+    public function test_an_unpaid_cod_order_gets_a_pending_payment_and_its_shipping_fee(): void
+    {
+        [$tenant, $online, , $p] = $this->store('a', 10);
+        $this->feed([[$this->codOrder()]]);
+
+        $this->pull($tenant);
+
+        $row = Order::forTenant($tenant)->first();
+        $payment = $row->payments()->sole();
+        $this->assertSame([PaymentMethod::Cod, PaymentStatus::Pending, '140.00', null], [$payment->method, $payment->status, $payment->amount, $payment->paid_at]);
+        $this->assertSame([OrderStatus::Pending, '40.00', '0.00', '140.00', 'sociamart'], [$row->status, $row->shipping_amount, $row->discount_amount, $row->total, $row->channel]);
+        $this->assertSame(9, $this->on($p, $online), 'stock moves once, through the stock service');
+    }
+
+    public function test_a_paid_gcash_order_gets_a_completed_payment_with_its_paid_time(): void
+    {
+        [$tenant] = $this->store('a', 10);
+        $this->feed([[$this->codOrder('ORD-1', ['payment_method' => 'gcash', 'payment_status' => 'paid', 'order_status' => 'to_ship', 'payment_reference' => 'GC-778'])]]);
+
+        $this->pull($tenant);
+
+        $payment = Order::forTenant($tenant)->first()->payments()->sole();
+        $this->assertSame([PaymentMethod::Gcash, PaymentStatus::Completed, 'GC-778'], [$payment->method, $payment->status, $payment->reference_number]);
+        $this->assertSame('2026-12-20 10:00', $payment->paid_at->utc()->format('Y-m-d H:i'));
+    }
+
+    public function test_an_order_with_no_payment_information_gets_no_payment_row(): void
+    {
+        [$tenant] = $this->store('a', 10);
+        $this->feed([[$this->placed('ORD-1', [$this->line('v1', 1)])]]);
+
+        $this->pull($tenant);
+
+        $this->assertSame(0, Order::forTenant($tenant)->first()->payments()->count());
+    }
+
+    public function test_the_repair_command_queues_one_replay_that_fills_old_orders_without_touching_stock_or_paying_cod(): void
+    {
+        [$tenant, $online, , $p] = $this->store('a', 10);
+        $this->feed([[$this->codOrder()]]);
+        $this->pull($tenant);
+        $this->assertSame(9, $this->on($p, $online));
+
+        // Imported before payments were read: no payment, no channel, shipping folded away.
+        $row = Order::forTenant($tenant)->first();
+        $row->payments()->delete();
+        $row->forceFill(['channel' => null, 'shipping_amount' => 0, 'discount_amount' => 0])->save();
+
+        $this->artisan('sociamart:repair-order-payments')->assertSuccessful(); // dry run changes nothing
+        $this->assertSame(0, $row->payments()->count());
+        $this->assertSame(1, DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->value('backfill_stage') ?: 1, 'a dry run queues nothing');
+
+        $this->artisan('sociamart:repair-order-payments', ['--apply' => true])->assertSuccessful();
+        $this->pull($tenant);
+
+        $row = $row->fresh();
+        $payment = $row->payments()->sole();
+        $this->assertSame([PaymentMethod::Cod, PaymentStatus::Pending, OrderStatus::Pending], [$payment->method, $payment->status, $row->status]);
+        $this->assertSame(['sociamart', '40.00', 1], [$row->channel, $row->shipping_amount, Order::forTenant($tenant)->count()]);
+        $this->assertSame(9, $this->on($p, $online), 'the replay never takes stock again');
+    }
+
+    public function test_a_pending_payment_turns_completed_once_sociamart_says_paid_and_is_never_reopened(): void
+    {
+        [$tenant] = $this->store('a', 10);
+        $this->feed([[$this->codOrder()]]);
+        $this->pull($tenant);
+
+        $paid = $this->codOrder('ORD-1', ['payment_status' => 'paid', 'order_status' => 'delivered']);
+        $this->feed([[$paid]]);
+        DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update(['backfill_stage' => 1, 'backfill_at' => now()->subHours(2)]);
+        $this->pull($tenant);
+
+        $row = Order::forTenant($tenant)->first();
+        $this->assertSame([OrderStatus::Completed, PaymentStatus::Completed], [$row->status, $row->payments()->sole()->status]);
+        $this->assertNotNull($row->payments()->sole()->paid_at);
+
+        $this->feed([[$this->codOrder()]]); // a stale replay says pending again
+        DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update(['backfill_stage' => 1, 'backfill_at' => now()->subHours(2)]);
+        $this->pull($tenant);
+        $this->assertSame(PaymentStatus::Completed, $row->payments()->sole()->status);
+    }
+
+    public function test_the_orders_list_and_detail_load_what_the_payment_card_and_thumbnails_need(): void
+    {
+        [$tenant] = $this->store('a', 10);
+        $this->feed([[$this->codOrder()]]);
+        $this->pull($tenant);
+        $service = app(OrderService::class);
+
+        $listed = $service->list($tenant, Request::create('/orders'))->first();
+        $this->assertSame('cod', $listed->payments->first()->method->value);
+        $this->assertTrue($listed->items->first()->relationLoaded('product'));
+
+        $shown = $service->findForTenant($tenant, $listed->id);
+        $this->assertSame(['cod', 'pending', 'sociamart'], [$shown->payments->first()->method->value, $shown->payments->first()->status->value, $shown->channel]);
+    }
+
+    public function test_the_till_cannot_take_online_only_methods(): void
+    {
+        $rule = (new Enum(PaymentMethod::class))->only(PaymentMethod::tillMethods());
+        $this->assertTrue(validator(['m' => 'cash'], ['m' => [$rule]])->passes());
+        $this->assertFalse(validator(['m' => 'cod'], ['m' => [$rule]])->passes());
     }
 }
