@@ -28,6 +28,9 @@ class MirrorSociaMartOrder
 {
     public const NOTE = 'SociaMart online order';
 
+    /** How many orders could not be shown since the last reset; the puller reads it to schedule another replay. */
+    public int $failures = 0;
+
     public const CHANNEL = 'sociamart';
 
     /** @param array<string,mixed> $order the raw order event */
@@ -240,7 +243,11 @@ class MirrorSociaMartOrder
         return $items;
     }
 
-    /** Finds the store's customer by email, then phone; a new buyer is added, an existing one is left as it is. */
+    /**
+     * Finds the store's customer by email, then by phone; a new buyer is added, an existing one is left as it is.
+     * Phones are unique per store but family members share one, so a number already held by a different person
+     * (another email) is not reused: that buyer is added without the number. An order is never blocked by a buyer.
+     */
     private function customer(Tenant $tenant, mixed $buyer): ?Customer
     {
         if (! is_array($buyer)) {
@@ -254,13 +261,18 @@ class MirrorSociaMartOrder
             return null;
         }
 
-        $found = Customer::forTenant($tenant)
-            ->where(fn ($q) => $email !== '' ? $q->whereRaw('lower(email) = ?', [$email]) : $q->where('phone', $phone))
-            ->first();
+        if ($email !== '' && ($byEmail = Customer::forTenant($tenant)->whereRaw('lower(email) = ?', [$email])->first())) {
+            return $byEmail;
+        }
 
-        return $found ?? Customer::create([
+        $byPhone = $phone !== '' ? Customer::forTenant($tenant)->where('phone', $phone)->first() : null;
+        if ($byPhone && ($email === '' || $byPhone->email === null || Str::lower((string) $byPhone->email) === $email)) {
+            return $byPhone;
+        }
+
+        return Customer::create([
             'tenant_id' => $tenant->id, 'name' => $name !== '' ? $name : ($email ?: $phone),
-            'email' => $email ?: null, 'phone' => $phone ?: null, 'is_active' => true, 'created_by' => $tenant->owner_id,
+            'email' => $email ?: null, 'phone' => $byPhone ? null : ($phone ?: null), 'is_active' => true, 'created_by' => $tenant->owner_id,
         ]);
     }
 
@@ -283,6 +295,9 @@ class MirrorSociaMartOrder
         try {
             $work();
         } catch (Throwable $e) {
+            $this->failures++;
+            // Stock is already handled, so just ask the puller to replay the feed within the hour: the replay shows it.
+            DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->where('backfill_stage', '>=', 2)->update(['backfill_stage' => 1]);
             Log::warning('SociaMart order could not be shown under Orders.', ['store' => $tenant->slug, 'order' => $number, 'error' => class_basename($e)]);
         }
     }

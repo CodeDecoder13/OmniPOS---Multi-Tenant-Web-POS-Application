@@ -251,8 +251,11 @@ const breadcrumbs = [
                     <section v-if="order.status === 'voided'" class="space-y-2 rounded-2xl border border-destructive/50 bg-destructive/5 p-5">
                         <h3 class="text-sm font-semibold text-destructive">Void Details</h3>
                         <div class="space-y-1 text-sm">
-                            <div class="flex justify-between"><span class="text-muted-foreground">Voided by</span><span>{{ order.voided_by_user?.name ?? '—' }}</span></div>
-                            <div class="flex justify-between"><span class="text-muted-foreground">Voided at</span><span>{{ formatDateTime(order.voided_at) }}</span></div>
+                            <div v-if="order.notes?.startsWith('SociaMart online order')" class="flex justify-between"><span class="text-muted-foreground">Voided</span><span>Voided on SociaMart</span></div>
+                            <template v-else>
+                                <div v-if="order.voided_by_user?.name" class="flex justify-between"><span class="text-muted-foreground">Voided by</span><span>{{ order.voided_by_user.name }}</span></div>
+                                <div v-if="order.voided_at" class="flex justify-between"><span class="text-muted-foreground">Voided at</span><span>{{ formatDateTime(order.voided_at) }}</span></div>
+                            </template>
                             <div v-if="order.void_reason"><span class="text-muted-foreground">Reason</span><p class="mt-1">{{ order.void_reason }}</p></div>
                         </div>
                     </section>

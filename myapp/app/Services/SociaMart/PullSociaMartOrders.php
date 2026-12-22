@@ -36,6 +36,8 @@ class PullSociaMartOrders
             return false;
         }
 
+        $this->mirror->failures = 0;
+
         try {
             DB::table('sociamart_order_cursors')->insertOrIgnore(['tenant_id' => $tenant->id, 'failure_count' => 0, 'created_at' => now(), 'updated_at' => now()]);
             $row = DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->first();
@@ -81,7 +83,7 @@ class PullSociaMartOrders
                 if (($answer['has_more'] ?? false) !== true || ! $next) {
                     if ($replay) {
                         DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update([
-                            'backfill_running' => false, 'backfill_stage' => $rich ? 2 : 1, 'backfill_at' => now(), 'backfill_ceiling' => null,
+                            'backfill_running' => false, 'backfill_stage' => $rich && $this->mirror->failures === 0 ? 2 : 1, 'backfill_at' => now(), 'backfill_ceiling' => null,
                         ]);
                     }
 

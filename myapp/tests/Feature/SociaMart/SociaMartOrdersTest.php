@@ -625,4 +625,37 @@ class SociaMartOrdersTest extends SociaMartApiTestCase
         $this->assertTrue(validator(['m' => 'cash'], ['m' => [$rule]])->passes());
         $this->assertFalse(validator(['m' => 'cod'], ['m' => [$rule]])->passes());
     }
+
+    public function test_two_buyers_sharing_a_phone_both_get_their_order_shown(): void
+    {
+        [$tenant, $online, , $p] = $this->store('a', 10);
+        $one = $this->placed('ORD-1', [$this->line('v1', 1)]) + ['buyer' => ['name' => 'Ana Cruz', 'email' => 'ana@example.com', 'phone' => '0917']];
+        $two = $this->placed('ORD-2', [$this->line('v1', 2)]) + ['buyer' => ['name' => 'Ben Cruz', 'email' => 'ben@example.com', 'phone' => '0917']];
+        $this->feed([[$one, $two]]);
+
+        $this->pull($tenant);
+
+        $this->assertSame(2, Order::forTenant($tenant)->count(), 'the second order is not lost');
+        $this->assertSame(2, Customer::forTenant($tenant)->count());
+        $this->assertSame('0917', Customer::forTenant($tenant)->where('email', 'ana@example.com')->value('phone'));
+        $this->assertNull(Customer::forTenant($tenant)->where('email', 'ben@example.com')->value('phone'));
+        $this->assertSame(7, $this->on($p, $online), 'stock went down by 3 once');
+    }
+
+    public function test_an_order_that_failed_to_show_is_shown_on_the_next_replay_without_touching_stock(): void
+    {
+        [$tenant, $online, , $p] = $this->store('a', 10);
+        $order = $this->placed('ORD-1', [$this->line('v1', 3)]);
+        $this->feed([[$order]]);
+        $this->pull($tenant);
+        // Stock took it, Orders never showed it (the old failure), and the replay is re-armed.
+        Order::forTenant($tenant)->delete();
+        DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update(['backfill_stage' => 1, 'backfill_at' => now()->subHours(2)]);
+
+        $this->pull($tenant);
+
+        $this->assertSame(1, Order::forTenant($tenant)->where('order_number', 'ORD-1')->count());
+        $this->assertSame(7, $this->on($p, $online), 'stock is unchanged by the repair');
+        $this->assertSame(1, DB::table('stock_deductions')->count());
+    }
 }
