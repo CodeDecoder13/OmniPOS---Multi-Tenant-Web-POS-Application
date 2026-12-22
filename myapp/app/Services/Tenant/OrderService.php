@@ -53,6 +53,60 @@ class OrderService
         return $query->latest()->paginate($perPage)->withQueryString();
     }
 
+    /**
+     * Store-wide KPI figures for the Orders page. Honours the search and date
+     * filters (and the cashier's branch) but not the status filter, so the
+     * cards stay meaningful while the status tabs are used.
+     *
+     * @return array{total:int,pending:int,completed:int,voided:int,refunded:int,revenue:float,awaiting_count:int,awaiting_amount:float}
+     */
+    public function stats(Tenant $tenant, Request $request, ?int $branchId = null): array
+    {
+        $query = Order::forTenant($tenant);
+
+        if ($branchId) {
+            $query->where('branch_id', $branchId);
+        }
+
+        if ($search = $request->input('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('order_number', Like::op(), Like::contains($search))
+                  ->orWhereHas('customer', function ($q) use ($search) {
+                      $q->where('name', Like::op(), Like::contains($search));
+                  });
+            });
+        }
+
+        if ($dateFrom = $request->input('date_from')) {
+            $query->where('created_at', '>=', BusinessTime::startOfDay($dateFrom));
+        }
+
+        if ($dateTo = $request->input('date_to')) {
+            $query->where('created_at', '<=', BusinessTime::endOfDay($dateTo));
+        }
+
+        $byStatus = (clone $query)->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
+
+        $revenue = (float) (clone $query)->where('status', 'completed')
+            ->selectRaw('coalesce(sum(total - coalesce(refunded_amount, 0)), 0) as revenue')
+            ->value('revenue');
+
+        // Pending orders with no money collected yet (e.g. cash on delivery).
+        $awaiting = (clone $query)->where('status', 'pending')
+            ->whereDoesntHave('payments', fn ($q) => $q->where('status', 'completed')->where('amount', '>', 0));
+
+        return [
+            'total' => (int) $byStatus->sum(),
+            'pending' => (int) ($byStatus['pending'] ?? 0),
+            'completed' => (int) ($byStatus['completed'] ?? 0),
+            'voided' => (int) ($byStatus['voided'] ?? 0),
+            'refunded' => (int) ($byStatus['refunded'] ?? 0),
+            'revenue' => $revenue,
+            'awaiting_count' => (clone $awaiting)->count(),
+            'awaiting_amount' => (float) (clone $awaiting)->sum('total'),
+        ];
+    }
+
     public function findForTenant(Tenant $tenant, int $orderId, ?int $branchId = null): Order
     {
         $query = Order::forTenant($tenant)

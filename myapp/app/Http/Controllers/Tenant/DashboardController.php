@@ -123,7 +123,12 @@ class DashboardController extends Controller
                 ->where('status', OrderStatus::Completed)
                 ->where('created_at', '>=', Carbon::now()->subDays($windowDays));
         })
-            ->select('product_name', DB::raw('sum(quantity) as qty'), DB::raw('sum(subtotal) as revenue'))
+            // Net of refunded items, like the revenue figures.
+            ->select(
+                'product_name',
+                DB::raw('sum(quantity - coalesce((select sum(ri.quantity) from refund_items ri where ri.order_item_id = order_items.id), 0)) as qty'),
+                DB::raw('sum(subtotal - coalesce((select sum(ri.amount) from refund_items ri where ri.order_item_id = order_items.id), 0)) as revenue'),
+            )
             ->groupBy('product_name')
             ->orderByDesc('revenue')
             ->limit(5)

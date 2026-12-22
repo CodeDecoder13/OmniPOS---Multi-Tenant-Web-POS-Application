@@ -28,6 +28,7 @@ class OrderController extends Controller
 
         return Inertia::render('tenant/orders/Index', [
             'orders' => $this->orderService->list($tenant, $request, $tenantUser->branch_id ?? null),
+            'stats' => $this->orderService->stats($tenant, $request, $tenantUser->branch_id ?? null),
             'filters' => $request->only(['search', 'status', 'date_from', 'date_to']),
         ]);
     }

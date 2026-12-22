@@ -658,4 +658,20 @@ class SociaMartOrdersTest extends SociaMartApiTestCase
         $this->assertSame(7, $this->on($p, $online), 'stock is unchanged by the repair');
         $this->assertSame(1, DB::table('stock_deductions')->count());
     }
+
+    public function test_the_orders_kpi_stats_cover_the_whole_store_and_ignore_the_status_tab(): void
+    {
+        [$tenant] = $this->store('a', 10);
+        $this->feed([[$this->codOrder()]]);
+        $this->pull($tenant);
+        $service = app(OrderService::class);
+        $total = (float) Order::forTenant($tenant)->sole()->total;
+
+        $stats = $service->stats($tenant, Request::create('/orders', 'GET', ['status' => 'completed']));
+        $this->assertSame([1, 1, 0], [$stats['total'], $stats['pending'], $stats['completed']]);
+        $this->assertSame([1, $total, 0.0], [$stats['awaiting_count'], $stats['awaiting_amount'], $stats['revenue']], 'unpaid COD is to collect, not revenue');
+
+        $none = $service->stats($tenant, Request::create('/orders', 'GET', ['search' => 'no-such-order']));
+        $this->assertSame([0, 0, 0.0], [$none['total'], $none['pending'], $none['awaiting_amount']]);
+    }
 }

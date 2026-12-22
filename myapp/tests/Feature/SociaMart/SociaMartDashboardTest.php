@@ -7,6 +7,7 @@ use App\Enums\OrderType;
 use App\Http\Controllers\Tenant\DashboardController;
 use App\Models\Tenant;
 use App\Models\Tenant\Order;
+use App\Models\Tenant\Refund;
 use App\Services\SociaMart\MirrorSociaMartOrder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -91,5 +92,22 @@ class SociaMartDashboardTest extends SociaMartApiTestCase
 
         $this->assertSame(0, $props['range']);
         $this->assertCount(7, $props['salesTrend']);
+    }
+
+    public function test_top_products_and_the_payments_chart_are_net_of_a_refund(): void
+    {
+        [$tenant, $online, , $p] = $this->store('b', 10);
+        $order = $this->order($tenant, $online->id, $p->id, OrderStatus::Completed, 2, 100, 40);
+        $order->payments()->create(['amount' => 100, 'method' => 'cash', 'status' => 'completed']);
+
+        $refund = Refund::create(['tenant_id' => $tenant->id, 'order_id' => $order->id, 'refund_number' => 'R-1', 'type' => 'partial', 'amount' => 40, 'created_by' => $tenant->owner_id]);
+        $refund->items()->create(['order_item_id' => $order->items()->first()->id, 'quantity' => 1, 'amount' => 40]);
+        $order->payments()->create(['refund_id' => $refund->id, 'amount' => -40, 'method' => 'cash', 'status' => 'completed']);
+
+        $props = $this->props($tenant, ['range' => 30]);
+
+        $this->assertSame([['name' => 'Lego', 'qty' => 1, 'revenue' => 60.0]], $props['topProducts']);
+        $this->assertSame(['cash' => 60.0], $props['paymentsByMethod']);
+        $this->assertEqualsWithDelta(60.0, array_sum(array_column($props['salesTrend'], 'revenue')), 0.001);
     }
 }

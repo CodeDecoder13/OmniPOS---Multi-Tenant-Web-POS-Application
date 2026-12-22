@@ -10,12 +10,13 @@ import { Input } from '@/components/ui/input';
 import { useCurrency } from '@/composables/useCurrency';
 import { useTenant } from '@/composables/useTenant';
 import TenantLayout from '@/layouts/TenantLayout.vue';
-import { initials, isOnlineOrder, paymentSummary } from '@/lib/orderPresentation';
+import { initials, isOnlineOrder } from '@/lib/orderPresentation';
 import type { Order, PaginatedData } from '@/types';
 
 const props = defineProps<{
     orders: PaginatedData<Order>;
     filters: { search?: string; status?: string; date_from?: string; date_to?: string };
+    stats: { total: number; pending: number; completed: number; voided: number; refunded: number; revenue: number; awaiting_count: number; awaiting_amount: number };
 }>();
 
 const { tenantUrl } = useTenant();
@@ -34,23 +35,16 @@ const tabs = [
     { value: 'refunded', label: 'Refunded' },
 ];
 
-// Cards describe the orders in view (filters and page); the total follows the filters.
-const stats = computed(() => {
-    const data = props.orders.data;
-    const completed = data.filter((o) => o.status === 'completed');
-    const pending = data.filter((o) => o.status === 'pending');
-    const awaiting = pending.filter((o) => paymentSummary(o).tone === 'unpaid');
-
-    return {
-        total: props.orders.total,
-        shown: data.length,
-        completed: completed.length,
-        pending: pending.length,
-        revenue: completed.reduce((sum, o) => sum + Number(o.total), 0),
-        awaitingAmount: awaiting.reduce((sum, o) => sum + Number(o.total), 0),
-        awaitingCount: awaiting.length,
-    };
-});
+// Cards cover the whole store for the current search and dates (not the page, not the status tab).
+const stats = computed(() => ({
+    total: props.orders.total,
+    pending: props.stats.pending,
+    completed: props.stats.completed,
+    all: props.stats.total,
+    revenue: props.stats.revenue,
+    awaitingAmount: props.stats.awaiting_amount,
+    awaitingCount: props.stats.awaiting_count,
+}));
 
 const hasFilters = computed(() => !!(search.value || dateFrom.value || dateTo.value || statusFilter.value !== 'all'));
 
@@ -110,7 +104,7 @@ const breadcrumbs = [{ title: 'Orders', href: tenantUrl('orders') }];
 
 <template>
     <TenantLayout :breadcrumbs="breadcrumbs">
-        <div class="flex flex-col gap-5 p-4 sm:gap-6 sm:p-6">
+        <div class="flex flex-col gap-5 p-4 pb-28 sm:gap-6 sm:p-6 sm:pb-28">
             <!-- Header -->
             <div class="relative overflow-hidden rounded-2xl border bg-gradient-to-br from-brand-600 via-brand-600 to-brand-700 p-5 text-white shadow-sm sm:p-6">
                 <div class="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-white/10 blur-2xl" aria-hidden="true" />
@@ -154,7 +148,7 @@ const breadcrumbs = [{ title: 'Orders', href: tenantUrl('orders') }];
                         <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-300"><CheckCircle2 class="h-4 w-4" /></span>
                     </div>
                     <p class="mt-2 text-2xl font-bold tracking-tight tabular-nums">{{ stats.completed }}</p>
-                    <p class="mt-0.5 text-xs text-muted-foreground">of {{ stats.shown }} shown</p>
+                    <p class="mt-0.5 text-xs text-muted-foreground">of {{ stats.all }} orders</p>
                 </div>
                 <div class="group rounded-2xl border bg-card p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
                     <div class="flex items-start justify-between">
@@ -162,7 +156,7 @@ const breadcrumbs = [{ title: 'Orders', href: tenantUrl('orders') }];
                         <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-300"><Wallet class="h-4 w-4" /></span>
                     </div>
                     <p class="mt-2 text-2xl font-bold tracking-tight tabular-nums">{{ formatCurrency(stats.revenue) }}</p>
-                    <p class="mt-0.5 text-xs text-muted-foreground">from completed orders shown</p>
+                    <p class="mt-0.5 text-xs text-muted-foreground">completed, net of refunds</p>
                 </div>
             </div>
 
@@ -256,34 +250,32 @@ const breadcrumbs = [{ title: 'Orders', href: tenantUrl('orders') }];
 
             <!-- Cards (below md) -->
             <div class="flex flex-col gap-3 md:hidden">
-                <Link v-for="order in orders.data" :key="order.id" :href="tenantUrl(`orders/${order.id}`)" class="rounded-2xl border bg-card p-4 shadow-sm transition-shadow hover:shadow-md">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="min-w-0">
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="font-mono text-xs font-semibold">{{ order.order_number }}</span>
-                                <span v-if="isOnlineOrder(order)" class="inline-flex items-center gap-1 rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-semibold text-violet-700 ring-1 ring-inset ring-violet-200 dark:bg-violet-900/30 dark:text-violet-300 dark:ring-violet-800"><Globe2 class="h-3 w-3" />SociaMart</span>
-                            </div>
-                            <p class="text-xs text-muted-foreground">{{ formatDate(order.created_at) }}</p>
-                        </div>
-                        <OrderStatusPill :status="order.status" />
-                    </div>
-                    <div class="mt-3 flex items-center gap-3">
+                <Link v-for="order in orders.data" :key="order.id" :href="tenantUrl(`orders/${order.id}`)" class="rounded-2xl border bg-card p-3.5 shadow-sm transition-shadow hover:shadow-md">
+                    <div class="flex items-start gap-3">
                         <div class="flex -space-x-3">
-                            <div v-for="item in thumbs(order)" :key="item.id" class="h-11 w-11 overflow-hidden rounded-lg border-2 border-card bg-muted">
+                            <div v-for="item in thumbs(order)" :key="item.id" class="h-12 w-12 shrink-0 overflow-hidden rounded-lg border-2 border-card bg-muted">
                                 <img v-if="item.product?.image_url" :src="item.product.image_url" :alt="item.product_name" class="h-full w-full object-cover" loading="lazy" />
                                 <div v-else class="flex h-full w-full items-center justify-center text-muted-foreground"><ImageOff class="h-4 w-4" /></div>
                             </div>
                         </div>
-                        <p class="min-w-0 truncate text-sm">{{ firstName(order) }}<span v-if="moreCount(order)" class="text-muted-foreground"> +{{ moreCount(order) }} more</span></p>
-                    </div>
-                    <div class="mt-3 flex items-end justify-between border-t pt-3">
-                        <div class="flex items-center gap-2">
-                            <span class="flex h-7 w-7 items-center justify-center rounded-full bg-brand-100 text-[11px] font-bold text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">{{ initials(order.customer?.name) }}</span>
-                            <span class="text-sm">{{ order.customer?.name ?? 'Walk-in' }}</span>
+                        <div class="min-w-0 flex-1">
+                            <p class="line-clamp-2 text-sm font-medium leading-tight">{{ firstName(order) }}<span v-if="moreCount(order)" class="text-muted-foreground"> +{{ moreCount(order) }} more</span></p>
+                            <div class="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                                <span class="font-mono text-[11px] font-semibold">{{ order.order_number }}</span>
+                                <span v-if="isOnlineOrder(order)" class="inline-flex items-center gap-1 rounded-full bg-violet-50 px-1.5 py-0.5 text-[10px] font-semibold text-violet-700 ring-1 ring-inset ring-violet-200 dark:bg-violet-900/30 dark:text-violet-300 dark:ring-violet-800"><Globe2 class="h-3 w-3" />SociaMart</span>
+                            </div>
+                            <p class="text-[11px] text-muted-foreground">{{ formatDate(order.created_at) }}</p>
                         </div>
-                        <div class="flex flex-col items-end gap-1">
-                            <span class="text-base font-bold tabular-nums">{{ formatCurrency(order.total) }}</span>
+                        <OrderStatusPill :status="order.status" class="shrink-0" />
+                    </div>
+                    <div class="mt-3 flex items-center justify-between gap-3 border-t pt-3">
+                        <div class="flex min-w-0 items-center gap-2">
+                            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-100 text-[11px] font-bold text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">{{ initials(order.customer?.name) }}</span>
+                            <span class="truncate text-sm">{{ order.customer?.name ?? 'Walk-in' }}</span>
+                        </div>
+                        <div class="flex shrink-0 items-center gap-2">
                             <PaymentChip :order="order" />
+                            <span class="text-sm font-bold tabular-nums">{{ formatCurrency(order.total) }}</span>
                         </div>
                     </div>
                 </Link>

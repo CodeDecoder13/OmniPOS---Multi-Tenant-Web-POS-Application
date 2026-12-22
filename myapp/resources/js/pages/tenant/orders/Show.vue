@@ -163,7 +163,7 @@ const breadcrumbs = [
 
 <template>
     <TenantLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
+        <div class="mx-auto max-w-6xl space-y-6 p-4 pb-28 sm:p-6 sm:pb-28">
             <!-- Header -->
             <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div class="flex items-start gap-3">
