@@ -37,11 +37,12 @@ const props = defineProps<{
     todayRevenue: number;
     todayOrderCount: number;
     yesterdayRevenue: number;
+    range: number;
     salesTrend: { date: string; day: string; revenue: number; orders: number }[];
     ordersByStatus: Record<string, number>;
     paymentsByMethod: Record<string, number>;
     topProducts: { name: string; qty: number; revenue: number }[];
-    recentOrders: { id: number; order_number: string; total: number; status: string; branch: string; created_at: string }[];
+    recentOrders: { id: number; order_number: string; total: number; status: string; branch: string; sociamart?: boolean; created_at: string }[];
     releaseNotes?: ReleaseNote[];
     needsPinSetup?: boolean;
     aiInsights: AIInsightsSummary | null;
@@ -266,6 +267,16 @@ const paymentOptions = computed(() => ({
 }));
 
 // Tab state for combined chart cards
+// 0 = the default windows (trend 7 days, the rest 30); a longer range shows older orders such as SociaMart history.
+const ranges = [
+    { value: 0, label: 'Default' }, { value: 30, label: '30 days' }, { value: 90, label: '90 days' },
+    { value: 180, label: '180 days' }, { value: 365, label: '1 year' },
+];
+function changeRange(event: Event) {
+    const value = Number((event.target as HTMLSelectElement).value);
+    router.get(tenantUrl('dashboard'), value ? { range: value } : {}, { preserveState: true, preserveScroll: true, only: ['range', 'salesTrend', 'ordersByStatus', 'paymentsByMethod', 'topProducts'] });
+}
+
 const salesTab = ref('trend');
 const ordersTab = ref('status');
 
@@ -515,8 +526,13 @@ const topProductsBarSeries = computed(() => [{ name: 'Revenue', data: props.topP
                                 <TabsTrigger value="trend" class="text-xs px-3 py-1">{{ $t('dashboard.salesTrend') }}</TabsTrigger>
                                 <TabsTrigger value="products" class="text-xs px-3 py-1">{{ $t('dashboard.topProducts') }}</TabsTrigger>
                             </TabsList>
-                            <div class="rounded-lg bg-brand-600/10 p-2">
-                                <TrendingUp class="h-4 w-4 text-brand-500" />
+                            <div class="flex items-center gap-2">
+                                <select :value="range" aria-label="Chart range" class="h-8 rounded-md border bg-transparent px-2 text-xs" @change="changeRange">
+                                    <option v-for="r in ranges" :key="r.value" :value="r.value">{{ r.label }}</option>
+                                </select>
+                                <div class="rounded-lg bg-brand-600/10 p-2">
+                                    <TrendingUp class="h-4 w-4 text-brand-500" />
+                                </div>
                             </div>
                         </div>
                         <TabsContent value="trend" class="mt-0">
@@ -589,7 +605,10 @@ const topProductsBarSeries = computed(() => [{ name: 'Revenue', data: props.topP
                                     class="cursor-pointer border-b last:border-0 border-white/20 dark:border-white/[0.06] transition hover:bg-white/40 dark:hover:bg-white/[0.03]"
                                     @click="router.visit(tenantUrl(`orders/${order.id}`))"
                                 >
-                                    <td class="py-3 font-medium">{{ order.order_number }}</td>
+                                    <td class="py-3 font-medium">
+                                        {{ order.order_number }}
+                                        <span v-if="order.sociamart" class="ml-1.5 rounded bg-brand-600/10 px-1.5 py-0.5 text-[10px] font-medium text-brand-600">SociaMart</span>
+                                    </td>
                                     <td class="py-3 text-muted-foreground">{{ order.branch }}</td>
                                     <td class="py-3 font-medium">{{ formatCurrency(order.total) }}</td>
                                     <td class="py-3">

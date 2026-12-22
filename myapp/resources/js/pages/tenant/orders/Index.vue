@@ -188,6 +188,7 @@ const breadcrumbs = [{ title: 'Orders', href: tenantUrl('orders') }];
                         >
                             <td class="px-4 py-3">
                                 <span class="font-mono text-xs font-medium">{{ order.order_number }}</span>
+                                <span v-if="order.notes?.startsWith('SociaMart online order')" class="ml-1.5 rounded bg-brand-600/10 px-1.5 py-0.5 text-[10px] font-medium text-brand-600">SociaMart</span>
                                 <span class="block text-[11px] text-muted-foreground sm:hidden">{{ formatDate(order.created_at) }}</span>
                             </td>
                             <td class="px-4 py-3">{{ order.customer?.name ?? 'Walk-in' }}</td>
