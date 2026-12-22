@@ -40,14 +40,20 @@ class PullSociaMartOrders
             $cursor = $row->cursor;
             $replay = (bool) $row->backfill_running;
             $rich = (bool) $row->backfill_rich;
+            $ceiling = $row->backfill_ceiling;
 
             // Show the orders SociaMart already has: replay the whole feed once, and again each hour until it carries totals and buyers.
-            // Safe for stock: an order already seen is answered from stock_deductions and never deducts twice.
-            if (! $replay && $row->backfill_stage < 2 && ($row->backfill_at === null || now()->subHour()->gt($row->backfill_at))) {
-                $cursor = null;
+            // History is recorded in Orders and Customers only: its sales are already inside the stock SociaMart sent us, so up to
+            // the position this store had already reached (the ceiling) nothing touches stock or is reported back.
+            if ($row->cursor === null && $row->backfill_at === null) {
+                // Never pulled: this first poll only sets the starting position; history is replayed from the next hour on.
+                DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update(['backfill_at' => now()]);
+            } elseif (! $replay && $row->cursor !== null && $row->backfill_stage < 2 && ($row->backfill_at === null || now()->subHour()->gt($row->backfill_at))) {
+                $ceiling = $row->cursor;
+                $cursor = '0'; // an explicit after=0 asks for history; no `after` would be a first poll that returns none
                 $replay = true;
                 $rich = false;
-                DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update(['cursor' => null, 'backfill_running' => true, 'backfill_rich' => false]);
+                DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update(['cursor' => $cursor, 'backfill_running' => true, 'backfill_rich' => false, 'backfill_ceiling' => $ceiling]);
             }
 
             for ($page = 0; $page < self::MAX_PAGES; $page++) {
@@ -59,10 +65,11 @@ class PullSociaMartOrders
                     throw new SociaMartApiException('SociaMart sent orders without a next_cursor.');
                 }
 
+                $historical = $replay && $ceiling !== null && $next !== null && $this->upTo($next, $ceiling);
                 foreach ($orders as $order) {
                     $order = is_array($order) ? $order : [];
                     $rich = $rich || isset($order['total']);
-                    $this->process($tenant, $branchId, $order);
+                    $this->process($tenant, $branchId, $order, $historical);
                 }
 
                 if ($next) {
@@ -72,7 +79,7 @@ class PullSociaMartOrders
                 if (($answer['has_more'] ?? false) !== true || ! $next) {
                     if ($replay) {
                         DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update([
-                            'backfill_running' => false, 'backfill_stage' => $rich ? 2 : 1, 'backfill_at' => now(),
+                            'backfill_running' => false, 'backfill_stage' => $rich ? 2 : 1, 'backfill_at' => now(), 'backfill_ceiling' => null,
                         ]);
                     }
 
@@ -95,7 +102,13 @@ class PullSociaMartOrders
         }
     }
 
-    private function process(Tenant $tenant, int $branchId, array $order): void
+    /** Cursors are numeric ids ("c3" in tests): is this page's position at or before the ceiling? */
+    private function upTo(string $position, string $ceiling): bool
+    {
+        return (int) preg_replace('/\D/', '', $position) <= (int) preg_replace('/\D/', '', $ceiling);
+    }
+
+    private function process(Tenant $tenant, int $branchId, array $order, bool $historical = false): void
     {
         $number = $order['order_number'] ?? null;
         $number = is_int($number) ? (string) $number : $number;
@@ -108,6 +121,12 @@ class PullSociaMartOrders
         $status = $order['status'] ?? null;
         $returnId = is_scalar($order['return_id'] ?? null) ? (string) $order['return_id'] : null;
         $lines = $this->lines($order['lines'] ?? null);
+
+        if ($historical) {
+            $this->mirrorHistory($tenant, $branchId, $number, $status, $returnId, $lines, $order);
+
+            return;
+        }
 
         if ($status === 'placed') {
             $result = $lines
@@ -140,6 +159,18 @@ class PullSociaMartOrders
                 throw $e; // keep the cursor: the order is applied, so the retry replays it and only reports again
             }
             Log::warning('SociaMart refused a stock result.', ['store' => $tenant->slug, 'status' => $e->status]);
+        }
+    }
+
+    /** Orders from before this store's cursor: shown in Orders and Customers, never taken from stock again. */
+    private function mirrorHistory(Tenant $tenant, int $branchId, string $number, mixed $status, ?string $returnId, ?array $lines, array $order): void
+    {
+        if ($status === 'placed' && $lines) {
+            $this->mirror->placed($tenant, $branchId, $number, $order);
+        } elseif ($status === 'cancelled') {
+            $this->mirror->cancelled($tenant, $number);
+        } elseif ($status === 'returned' && $returnId !== null && $returnId !== '' && $returnId !== 'cancel') {
+            $this->mirror->returned($tenant, $number, $returnId, $lines);
         }
     }
 

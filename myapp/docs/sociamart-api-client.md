@@ -245,7 +245,8 @@ On any API failure the last known plan and roles stay; the sync never grants mor
 
 When a store is linked, or was linked before the order mirror existed, OmniPOS replays the orders feed from the beginning once, then again about hourly until the feed carries `total` (and buyers). Replaying is safe:
 
-- Stock is never taken twice. Every order number already has a `stock_deductions` row, so a replayed `placed` event is answered from that row.
+- History is requested with an explicit `after=0` (a poll without `after` is a first poll and returns no orders).
+- Stock is never taken twice. Pages up to the cursor the store had already reached are recorded in Orders and Customers only: no stock change, nothing reported back. Orders after that cursor are live and deduct once. A store with no cursor yet does its normal first poll and replays an hour later.
 - Orders and Customers are filled per order number without duplicates. An existing order is enriched, not recreated.
 - Without `total`, lines are priced at the linked product's current price. With it, the order is corrected on the next replay.
 - Status: `order_status` cancelled gives Voided. `payment_status` pending, unpaid or awaiting payment (or an `order_status` containing "pending") gives Pending. Everything else is Completed. A `cancelled` event also voids a Pending order.

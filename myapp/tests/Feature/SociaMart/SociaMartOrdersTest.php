@@ -130,6 +130,25 @@ class SociaMartOrdersTest extends SociaMartApiTestCase
         $this->assertSame(1, DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->value('backfill_stage'));
     }
 
+    public function test_replay_asks_for_history_with_after_zero_and_never_deducts_it_but_still_deducts_live_orders(): void
+    {
+        [$tenant, $online, , $p] = $this->store('a', 10);
+        $this->feed([[$this->placed('OLD-1', [$this->line('v1', 3)])], [$this->placed('NEW-1', [$this->line('v1', 2)])]]);
+        // A store like production: it already has a cursor (c1) past OLD-1, whose sale is already inside the imported stock.
+        DB::table('sociamart_order_cursors')->insert(['tenant_id' => $tenant->id, 'cursor' => 'c1', 'failure_count' => 0, 'created_at' => now(), 'updated_at' => now()]);
+
+        $this->pull($tenant);
+
+        $orders = array_values(array_filter($this->apiRequests('/orders?'), fn ($r) => ! str_contains($r->url(), 'stock-result')));
+        parse_str(parse_url($orders[0]->url(), PHP_URL_QUERY), $first);
+        $this->assertSame('0', $first['after'] ?? null, 'history is requested with an explicit after=0; no `after` is a first poll that returns nothing');
+        $this->assertSame(1, Order::forTenant($tenant)->where('order_number', 'OLD-1')->count(), 'history shows in Orders');
+        $this->assertSame(0, DB::table('stock_deductions')->where('order_number', 'OLD-1')->count());
+        $this->assertSame(8, $this->on($p, $online), 'OLD-1 left stock alone; NEW-1 (after the old cursor) deducted once');
+        $this->assertSame(1, DB::table('stock_deductions')->where('order_number', 'NEW-1')->count());
+        $this->assertCount(1, $this->reports(), 'only the live order is reported back');
+    }
+
     public function test_history_is_replayed_again_until_the_feed_carries_totals_and_buyers(): void
     {
         [$tenant] = $this->store('a', 10);
