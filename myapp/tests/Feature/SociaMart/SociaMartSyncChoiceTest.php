@@ -119,4 +119,34 @@ class SociaMartSyncChoiceTest extends TestCase
 
         $this->assertFalse($link->fresh()->sync_enabled);
     }
+
+    public function test_a_store_that_is_off_stays_off_when_five_migrations_are_rolled_back_and_run_again(): void
+    {
+        $off = SociamartLink::create(['tenant_id' => $this->tenant('e')->id, 'sociamart_seller_id' => 'seller-e', 'sync_enabled' => true]);
+        $on = SociamartLink::create(['tenant_id' => $this->tenant('f')->id, 'sociamart_seller_id' => 'seller-f', 'sync_enabled' => true]);
+        app(LinkSociaMartStore::class)->handle(Tenant::find('e'), null, false); // the owner switches it off
+
+        // Back past the Dec 21 migration (it, the Dec 22 one, the two Dec 23 ones and the flag migration), then forward again.
+        $this->artisan('migrate:rollback', ['--step' => 5])->assertSuccessful();
+        $this->assertFalse(Schema::hasColumn('sociamart_links', 'sync_explicitly_set'));
+        $this->assertFalse(SociamartLink::find($off->id)->sync_enabled);
+
+        $this->artisan('migrate')->assertSuccessful();
+
+        $this->assertFalse(SociamartLink::find($off->id)->sync_enabled);
+        $this->assertTrue(SociamartLink::find($on->id)->sync_enabled);
+        $this->assertTrue(Schema::hasColumn('sociamart_links', 'sync_explicitly_set'));
+    }
+
+    public function test_a_production_style_off_store_with_only_a_backup_value_stays_off_after_the_same_rollback(): void
+    {
+        // Production: the flag migration snapshotted sync_enabled into the backup and marked the off store explicit.
+        $off = SociamartLink::create(['tenant_id' => $this->tenant('g')->id, 'sociamart_seller_id' => 'seller-g', 'sync_enabled' => false]);
+        SociamartLink::whereKey($off->id)->update(['sync_enabled_backup' => false, 'sync_explicitly_set' => true]);
+
+        $this->artisan('migrate:rollback', ['--step' => 5])->assertSuccessful();
+        $this->artisan('migrate')->assertSuccessful();
+
+        $this->assertFalse(SociamartLink::find($off->id)->sync_enabled);
+    }
 }

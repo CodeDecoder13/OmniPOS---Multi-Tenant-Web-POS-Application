@@ -34,6 +34,7 @@ class LinkSociaMartStore
         }
         $link->sync_enabled = $enabled;
         $link->sync_explicitly_set = true; // an owner's or operator's choice: migrations and automatic enabling must leave it alone
+        $link->sync_enabled_backup = $enabled; // keeps the choice if the flag column is rolled back and a migration runs again
         $link->save();
 
         if ($enabled) {

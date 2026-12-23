@@ -20,7 +20,7 @@ class SociamartLink extends Model
 
     protected function casts(): array
     {
-        return ['sync_enabled' => 'boolean', 'sync_explicitly_set' => 'boolean'];
+        return ['sync_enabled' => 'boolean', 'sync_explicitly_set' => 'boolean', 'sync_enabled_backup' => 'boolean'];
     }
 
     public function scopeForTenant(Builder $query, Tenant $tenant): Builder

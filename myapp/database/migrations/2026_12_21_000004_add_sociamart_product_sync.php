@@ -30,8 +30,11 @@ return new class extends Migration
             $table->unsignedInteger('products_skipped')->default(0);
         });
 
-        // Keep what each link had before this ran, so down() can put it back.
-        if (! Schema::hasColumn('sociamart_links', 'sync_enabled_backup')) {
+        // Keep what each link had before this ran, so down() can put it back. If the backup column is already there,
+        // this is a re-run after a rollback: that backup is the record of what each store had, so rows it holds as off
+        // stay off even though the explicit-choice flag column may have been rolled back too.
+        $backupExisted = Schema::hasColumn('sociamart_links', 'sync_enabled_backup');
+        if (! $backupExisted) {
             Schema::table('sociamart_links', fn (Blueprint $table) => $table->boolean('sync_enabled_backup')->nullable());
             DB::table('sociamart_links')->update(['sync_enabled_backup' => DB::raw('sync_enabled')]);
         }
@@ -39,6 +42,9 @@ return new class extends Migration
         $off = DB::table('sociamart_links')->where('sync_enabled', false);
         if (Schema::hasColumn('sociamart_links', 'sync_explicitly_set')) {
             $off->where('sync_explicitly_set', false);
+        }
+        if ($backupExisted) {
+            $off->where(fn ($q) => $q->whereNull('sync_enabled_backup')->orWhere('sync_enabled_backup', true));
         }
         $off->update(['sync_enabled' => true, 'updated_at' => now()]);
         DB::table('sociamart_links')->whereNull('online_branch_id')->update(['online_branch_id' => DB::raw(
