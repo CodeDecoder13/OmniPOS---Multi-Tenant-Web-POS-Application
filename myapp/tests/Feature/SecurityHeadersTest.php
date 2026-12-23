@@ -32,6 +32,22 @@ class SecurityHeadersTest extends TestCase
         $this->assertStringContainsString('nonce="'.$m[1].'"', $response->getContent());
     }
 
+    public function test_the_tidy_ups_form_action_no_x_powered_by_no_interest_cohort_and_a_safe_env_example(): void
+    {
+        config(['sociamart.base_url' => 'https://sociamart.com']);
+
+        $response = $this->get('/login')->assertOk();
+
+        $this->assertNull($response->headers->get('X-Powered-By'));
+        $this->assertStringNotContainsString('interest-cohort', $response->headers->get('Permissions-Policy'));
+        $this->assertStringContainsString(
+            "form-action 'self' https://sociamart.com https://*.sociamart.com",
+            $response->headers->get('Content-Security-Policy')
+        );
+
+        $this->assertMatchesRegularExpression('/^APP_DEBUG=false\s*$/m', file_get_contents(base_path('.env.example')));
+    }
+
     public function test_the_nonce_changes_on_every_request(): void
     {
         $a = $this->get('/login')->headers->get('Content-Security-Policy');
