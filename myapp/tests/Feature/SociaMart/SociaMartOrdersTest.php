@@ -298,6 +298,92 @@ class SociaMartOrdersTest extends SociaMartApiTestCase
         $this->assertSame('10.00', Order::forTenant($tenant)->first()->refunded_amount);
     }
 
+    private function paidOrder(string $no, int $qty, float $unit, float $discount, float $shipping): array
+    {
+        $sub = $unit * $qty;
+
+        return $this->placed($no, [['variant_id' => 'v1', 'quantity' => $qty, 'unit_price' => $unit, 'line_total' => $sub]]) + [
+            'order_status' => 'to_ship', 'payment_method' => 'gcash', 'payment_status' => 'paid', 'placed_at' => '2026-12-20T10:00:00Z',
+            'subtotal' => $sub, 'shipping_fee' => $shipping, 'discount' => $discount, 'total' => $sub - $discount + $shipping,
+        ];
+    }
+
+    private function returnEvent(string $no, string $id, int $qty): array
+    {
+        return ['order_number' => $no, 'status' => 'returned', 'return_id' => $id, 'lines' => [$this->line('v1', $qty)], 'store_slug' => 'a'];
+    }
+
+    public function test_a_partial_return_refunds_the_discounted_price_without_shipping_and_the_last_one_adds_shipping(): void
+    {
+        [$tenant] = $this->store('a', 10);
+        // 4 x 100, 10% off (40), 20 shipping: paid 380.
+        $this->feed([[$this->paidOrder('ORD-1', 4, 100, 40, 20), $this->returnEvent('ORD-1', 'r1', 1), $this->returnEvent('ORD-1', 'r1', 1)]]);
+        $this->pull($tenant);
+
+        $row = Order::forTenant($tenant)->first();
+        $this->assertSame(['90.00', OrderStatus::Completed], [$row->refunded_amount, $row->status], 'one unit = 100 less its 10% discount; shipping stays; the replayed event counts once');
+
+        $this->feed([[$this->returnEvent('ORD-1', 'r2', 3)]]);
+        DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update(['cursor' => '0']);
+        $this->pull($tenant);
+
+        $row = $row->fresh();
+        $this->assertSame(['380.00', OrderStatus::Refunded], [$row->refunded_amount, $row->status], 'everything returned: shipping comes back too, total matches SociaMart');
+    }
+
+    public function test_returning_every_line_of_a_320_order_refunds_320_not_300(): void
+    {
+        [$tenant] = $this->store('a', 10);
+        $this->feed([[$this->paidOrder('ORD-1', 3, 100, 0, 20), $this->returnEvent('ORD-1', 'r1', 3)]]);
+        $this->pull($tenant);
+
+        $row = Order::forTenant($tenant)->first();
+        $this->assertSame(['320.00', OrderStatus::Refunded], [$row->refunded_amount, $row->status]);
+    }
+
+    public function test_return_dedup_does_not_depend_on_the_order_notes(): void
+    {
+        [$tenant] = $this->store('a', 10);
+        $this->feed([[$this->paidOrder('ORD-1', 4, 100, 0, 0), $this->returnEvent('ORD-1', 'r1', 1)]]);
+        $this->pull($tenant);
+        $row = Order::forTenant($tenant)->first();
+        $this->assertStringNotContainsString('[return', (string) $row->notes);
+        $this->assertSame('100.00', $row->refunded_amount);
+
+        $row->forceFill(['notes' => 'edited by staff'])->save(); // notes can be rewritten without reopening the refund
+        $mirror = app(\App\Services\SociaMart\MirrorSociaMartOrder::class);
+        $mirror->returned($tenant, 'ORD-1', 'r1', ['v1' => 1]);
+        $this->assertSame('100.00', $row->fresh()->refunded_amount);
+
+        // An order that was refunded before this change only has the marker in its notes: the migration carries it over.
+        $row->forceFill(['notes' => 'SociaMart online order [return old1]'])->save();
+        (require database_path('migrations/2026_12_23_000003_create_sociamart_order_returns.php'))->up();
+        $mirror->returned($tenant, 'ORD-1', 'old1', ['v1' => 1]);
+        $this->assertSame('100.00', $row->fresh()->refunded_amount);
+    }
+
+    public function test_a_replay_updates_lines_in_place_and_never_drops_a_line_already_shown(): void
+    {
+        [$tenant] = $this->store('a', 10);
+        $this->feed([[$this->paidOrder('ORD-1', 2, 100, 0, 0)]]);
+        $this->pull($tenant);
+        $row = Order::forTenant($tenant)->first();
+        $extra = $row->items()->create(['product_id' => null, 'product_name' => 'Gift wrap', 'product_price' => 5, 'quantity' => 1, 'subtotal' => 5]);
+        $ids = $row->items()->pluck('id')->sort()->values()->all();
+
+        $replay = $this->paidOrder('ORD-1', 2, 100, 0, 0);
+        $replay['lines'][0]['unit_price'] = 110;
+        $replay['lines'][0]['line_total'] = 220;
+        $replay['total'] = $replay['subtotal'] = 220;
+        $this->feed([[$replay]]);
+        DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update(['cursor' => '0']);
+        $this->pull($tenant);
+
+        $this->assertSame($ids, $row->items()->pluck('id')->sort()->values()->all(), 'no line was deleted or re-created');
+        $this->assertSame(['110.00', '220.00'], [$row->items()->where('product_id', '!=', null)->first()->product_price, $row->items()->where('product_id', '!=', null)->first()->subtotal]);
+        $this->assertNotNull($extra->fresh());
+    }
+
     public function test_an_order_without_buyer_or_prices_still_shows_using_the_linked_product(): void
     {
         [$tenant, , , $p] = $this->store('a', 10);
