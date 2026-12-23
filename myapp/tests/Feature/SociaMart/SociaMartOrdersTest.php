@@ -674,4 +674,23 @@ class SociaMartOrdersTest extends SociaMartApiTestCase
         $none = $service->stats($tenant, Request::create('/orders', 'GET', ['search' => 'no-such-order']));
         $this->assertSame([0, 0, 0.0], [$none['total'], $none['pending'], $none['awaiting_amount']]);
     }
+
+    public function test_a_voided_order_imported_without_shipping_gets_it_on_the_next_replay_without_changing_status_or_stock(): void
+    {
+        [$tenant, $online, , $p] = $this->store('a', 10);
+        $this->feed([[$this->codOrder()]]);
+        $this->pull($tenant);
+        $row = Order::forTenant($tenant)->first();
+        // How it was stored before: voided, shipping not kept (140 total over a 100 subtotal).
+        $row->forceFill(['status' => OrderStatus::Voided, 'shipping_amount' => 0])->saveQuietly();
+        $stock = $this->on($p, $online);
+
+        $this->feed([[$this->codOrder('ORD-1', ['order_status' => 'cancelled'])]]);
+        DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update(['backfill_stage' => 1, 'backfill_at' => now()->subHours(2)]);
+        $this->pull($tenant);
+
+        $row->refresh();
+        $this->assertSame([OrderStatus::Voided, '40.00', '100.00', '140.00'], [$row->status, $row->shipping_amount, $row->subtotal, $row->total]);
+        $this->assertSame($stock, $this->on($p, $online), 'the replay never touches stock');
+    }
 }

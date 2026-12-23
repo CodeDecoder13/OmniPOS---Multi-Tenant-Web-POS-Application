@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { MessageSquare, X, Send, AlertTriangle, CreditCard, Lightbulb, HelpCircle, ArrowLeft, Upload, CheckCircle } from 'lucide-vue-next';
-import { ref, watch, nextTick } from 'vue';
+import { ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import { useOmniChat } from '@/composables/useOmniChat';
 
 const {
@@ -19,6 +19,21 @@ const {
     markAsRead,
     acknowledgeResolve,
 } = useOmniChat();
+
+// On phones the bubble steps aside while the page scrolls, so it never hides a status or payment badge under it.
+const scrolling = ref(false);
+let scrollTimer: ReturnType<typeof setTimeout> | undefined;
+function onScroll() {
+    if (window.innerWidth >= 640) return;
+    scrolling.value = true;
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => (scrolling.value = false), 700);
+}
+onMounted(() => window.addEventListener('scroll', onScroll, { capture: true, passive: true }));
+onBeforeUnmount(() => {
+    window.removeEventListener('scroll', onScroll, { capture: true } as EventListenerOptions);
+    clearTimeout(scrollTimer);
+});
 
 const reportName = ref('');
 const reportDescription = ref('');
@@ -123,7 +138,7 @@ function shouldShowDate(index: number): boolean {
 </script>
 
 <template>
-    <div class="fixed bottom-4 right-4 z-50 sm:bottom-6 sm:right-6">
+    <div class="fixed bottom-3 right-3 z-50 sm:bottom-6 sm:right-6">
         <!-- Chat Panel -->
         <Transition
             enter-active-class="transition duration-200 ease-out"
@@ -366,7 +381,8 @@ function shouldShowDate(index: number): boolean {
         <button
             @click="toggleChat"
             :aria-label="isOpen ? 'Close chat' : 'Open chat'"
-            class="relative flex size-14 items-center justify-center rounded-full bg-brand-600 text-white shadow-lg transition-all hover:bg-brand-700 hover:shadow-xl hover:scale-105 active:scale-95"
+            :class="{ 'pointer-events-none translate-y-2 opacity-0 sm:pointer-events-auto sm:translate-y-0 sm:opacity-100': scrolling && !isOpen }"
+            class="relative flex size-11 items-center justify-center rounded-full bg-brand-600 text-white shadow-lg transition-all hover:bg-brand-700 hover:shadow-xl hover:scale-105 active:scale-95 sm:size-14"
         >
             <MessageSquare v-if="!isOpen" class="size-6" />
             <X v-else class="size-6" />

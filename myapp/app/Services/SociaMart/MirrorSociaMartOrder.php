@@ -144,13 +144,16 @@ class MirrorSociaMartOrder
         }
 
         // Real figures (and a changed payment state) only once SociaMart sends them, and never after money went back.
-        if (isset($order['total']) && (float) $row->refunded_amount === 0.0 && $row->status !== OrderStatus::Voided && $row->status !== OrderStatus::Refunded) {
+        // A voided order still gets its figures (shipping included) because no money moved; its status and lines stay as they are.
+        if (isset($order['total']) && (float) $row->refunded_amount === 0.0 && $row->status !== OrderStatus::Refunded) {
             $row->fill(['subtotal' => $subtotal, 'total' => $total, 'discount_amount' => $discount, 'shipping_amount' => $shipping]);
-            if ($row->status === OrderStatus::Pending && $status === OrderStatus::Completed || $row->status === OrderStatus::Completed && $status === OrderStatus::Pending) {
-                $row->status = $status;
+            if ($row->status !== OrderStatus::Voided) {
+                if ($row->status === OrderStatus::Pending && $status === OrderStatus::Completed || $row->status === OrderStatus::Completed && $status === OrderStatus::Pending) {
+                    $row->status = $status;
+                }
+                $row->items()->delete();
+                $row->items()->createMany($items);
             }
-            $row->items()->delete();
-            $row->items()->createMany($items);
         }
 
         if ($row->isDirty()) {

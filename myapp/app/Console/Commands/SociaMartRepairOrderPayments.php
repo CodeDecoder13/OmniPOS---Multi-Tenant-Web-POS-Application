@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
  *
  * It changes no order and no stock itself. With --apply it only asks the next `sociamart:pull-orders` to replay the
  * feed's history once more; that replay is the existing history replay (Orders and Customers only, never stock) and now
- * also fills each order's payment, shipping fee and channel. An unpaid cash-on-delivery order stays unpaid.
+ * also fills each order's payment, shipping fee (voided orders included) and channel. An unpaid cash-on-delivery order stays unpaid.
  */
 class SociaMartRepairOrderPayments extends Command
 {
@@ -28,7 +28,12 @@ class SociaMartRepairOrderPayments extends Command
                 ->where(fn ($q) => $q->where('channel', 'sociamart')->orWhere('notes', 'like', 'SociaMart online order%'))
                 ->whereDoesntHave('payments')
                 ->count();
-            if ($missing === 0) {
+            // Orders whose total is more than subtotal - discount + shipping: the shipping fee was never kept.
+            $noShipping = Order::forTenant($tenant)
+                ->where(fn ($q) => $q->where('channel', 'sociamart')->orWhere('notes', 'like', 'SociaMart online order%'))
+                ->whereRaw('total - subtotal + discount_amount > shipping_amount + 0.005')
+                ->count();
+            if ($missing === 0 && $noShipping === 0) {
                 continue;
             }
 
@@ -38,12 +43,12 @@ class SociaMartRepairOrderPayments extends Command
                     ->where('tenant_id', $tenant->id)->where('backfill_running', false)->whereNotNull('cursor')
                     ->update(['backfill_stage' => 1, 'backfill_at' => null]) > 0;
             }
-            $rows[] = [$tenant->slug, $missing, $this->option('apply') ? ($queued ? 'replay queued' : 'no cursor or replay already running') : 'dry run'];
+            $rows[] = [$tenant->slug, $missing, $noShipping, $this->option('apply') ? ($queued ? 'replay queued' : 'no cursor or replay already running') : 'dry run'];
         }
 
         $rows === []
-            ? $this->info('Every imported SociaMart order already has its payment.')
-            : $this->table(['Store', 'Orders without payment', 'Result'], $rows);
+            ? $this->info('Every imported SociaMart order already has its payment and shipping fee.')
+            : $this->table(['Store', 'Orders without payment', 'Orders missing shipping', 'Result'], $rows);
 
         return self::SUCCESS;
     }
