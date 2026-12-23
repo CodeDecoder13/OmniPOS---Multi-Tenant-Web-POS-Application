@@ -15,11 +15,12 @@ class SociamartLink extends Model
         'sociamart_seller_id',
         'online_branch_id',
         'sync_enabled',
+        'sync_explicitly_set',
     ];
 
     protected function casts(): array
     {
-        return ['sync_enabled' => 'boolean'];
+        return ['sync_enabled' => 'boolean', 'sync_explicitly_set' => 'boolean', 'sync_enabled_backup' => 'boolean'];
     }
 
     public function scopeForTenant(Builder $query, Tenant $tenant): Builder
