@@ -341,6 +341,57 @@ class SociaMartOrdersTest extends SociaMartApiTestCase
         $this->assertSame(['320.00', OrderStatus::Refunded], [$row->refunded_amount, $row->status]);
     }
 
+    public function test_a_mirrored_return_nets_top_products_and_the_payments_chart_and_never_moves_stock(): void
+    {
+        [$tenant] = $this->store('a', 10);
+        // 4 x 100, 40 off, 20 shipping: paid 380. One unit comes back (refund 90).
+        $this->feed([[$this->paidOrder('ORD-1', 4, 100, 40, 20), $this->returnEvent('ORD-1', 'r1', 1), $this->returnEvent('ORD-1', 'r1', 1)]]);
+        $this->pull($tenant);
+
+        $order = Order::forTenant($tenant)->first();
+        $stockBefore = (int) Inventory::sum('quantity_on_hand');
+
+        // The same measures the Dashboard uses.
+        $payments = (float) DB::table('payments')->where('order_id', $order->id)->sum('amount');
+        $topRevenue = (float) DB::table('order_items')->where('order_id', $order->id)->selectRaw(
+            'sum(subtotal - coalesce((select sum(ri.amount) from refund_items ri where ri.order_item_id = order_items.id), 0)) as r'
+        )->value('r');
+        $topQty = (int) DB::table('order_items')->where('order_id', $order->id)->selectRaw(
+            'sum(quantity - coalesce((select sum(ri.quantity) from refund_items ri where ri.order_item_id = order_items.id), 0)) as q'
+        )->value('q');
+
+        $this->assertSame(290.0, $payments, 'payments chart: 380 paid less the 90 refund');
+        $this->assertSame(300.0, $topRevenue, 'top products: 400 less the returned unit (100, the till refund convention)');
+        $this->assertSame(3, $topQty);
+        $this->assertSame(1, DB::table('refunds')->where('order_id', $order->id)->count(), 'the replayed event refunds once');
+        $this->assertSame(-90.0, (float) DB::table('payments')->where('order_id', $order->id)->whereNotNull('refund_id')->value('amount'));
+        $this->assertSame(0, InventoryAdjustment::where('type', AdjustmentType::Refund)->count(), 'the refund records never restock');
+
+        // Returning the rest nets everything out, and a unit already refunded is never refunded again.
+        $this->feed([[$this->returnEvent('ORD-1', 'r2', 3)]]);
+        DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update(['cursor' => '0']);
+        $this->pull($tenant);
+
+        $this->assertSame(0.0, (float) DB::table('payments')->where('order_id', $order->id)->sum('amount'));
+        $this->assertSame(4, (int) DB::table('refund_items')->join('refunds', 'refunds.id', '=', 'refund_items.refund_id')->where('refunds.order_id', $order->id)->sum('refund_items.quantity'));
+        $this->assertSame(OrderStatus::Refunded, $order->fresh()->status);
+        $this->assertSame($stockBefore + 3, (int) Inventory::sum('quantity_on_hand'), 'only the stock service put the 3 returned units back; the refund records added nothing');
+    }
+
+    public function test_a_returned_line_with_no_linked_product_refunds_zero_and_is_flagged(): void
+    {
+        [$tenant] = $this->store('a', 10);
+        $this->feed([[$this->paidOrder('ORD-1', 2, 100, 0, 0), ['order_number' => 'ORD-1', 'status' => 'returned', 'return_id' => 'rx', 'lines' => [$this->line('unknown-variant', 1)], 'store_slug' => 'a']]]);
+        \Illuminate\Support\Facades\Log::spy();
+        $this->pull($tenant);
+
+        $order = Order::forTenant($tenant)->first();
+        $this->assertSame('0.00', $order->refunded_amount, 'a line that cannot be priced refunds nothing');
+        $this->assertSame(0, DB::table('refunds')->where('order_id', $order->id)->count());
+        $this->assertSame(0, DB::table('sociamart_order_returns')->where('return_id', 'rx')->count(), 'the id is forgotten so a corrected event can still be applied');
+        \Illuminate\Support\Facades\Log::shouldHaveReceived('warning')->withArgs(fn ($m) => str_contains($m, 'return'))->atLeast()->once();
+    }
+
     public function test_return_dedup_does_not_depend_on_the_order_notes(): void
     {
         [$tenant] = $this->store('a', 10);
