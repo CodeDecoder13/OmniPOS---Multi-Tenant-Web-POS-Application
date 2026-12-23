@@ -33,6 +33,7 @@ class LinkSociaMartStore
             $link->online_branch_id = $this->resolve($tenant, $branch)->id;
         }
         $link->sync_enabled = $enabled;
+        $link->sync_explicitly_set = true; // an owner's or operator's choice: migrations and automatic enabling must leave it alone
         $link->save();
 
         if ($enabled) {
