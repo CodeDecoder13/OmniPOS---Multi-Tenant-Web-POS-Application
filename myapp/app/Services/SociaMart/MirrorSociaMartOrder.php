@@ -105,37 +105,93 @@ class MirrorSociaMartOrder
                 if (! $row || $row->status === OrderStatus::Voided) {
                     return;
                 }
-                // One refund per return id, so a replayed event cannot refund twice.
-                $marker = "[return {$returnId}]";
-                if (str_contains((string) $row->notes, $marker)) {
+                // One refund per return id, recorded in its own table (not in the order notes), so a replayed event cannot refund twice.
+                $isNew = DB::table('sociamart_order_returns')->insertOrIgnore([
+                    'tenant_id' => $tenant->id, 'order_number' => $number, 'return_id' => $returnId,
+                    'created_at' => now(), 'updated_at' => now(),
+                ]);
+                if ($isNew === 0) {
                     return;
                 }
 
-                $refund = 0.0;
-                if ($lines === null) {
-                    $refund = (float) $row->total - (float) $row->refunded_amount;
-                } else {
-                    $links = SociamartItemLink::forTenant($tenant)->whereIn('sociamart_variant_id', array_keys($lines))->pluck('product_id', 'sociamart_variant_id');
-                    foreach ($lines as $variant => $qty) {
-                        $price = $links->has($variant) ? $row->items()->where('product_id', $links[$variant])->value('product_price') : null;
-                        $refund += (float) ($price ?? 0) * $qty;
-                    }
-                }
-
+                $remaining = max(0.0, round((float) $row->total - (float) $row->refunded_amount, 2));
+                $refund = $lines === null ? $remaining : $this->returnAmount($tenant, $row, $returnId, $lines, $remaining);
                 if ($refund <= 0) {
+                    // Nothing to refund: forget the id so a corrected event can still be applied.
+                    DB::table('sociamart_order_returns')->where('tenant_id', $tenant->id)->where('order_number', $number)->where('return_id', $returnId)->delete();
                     Log::warning('SociaMart return ignored: the refund amount is not positive.', ['store' => $tenant->slug, 'order' => $number, 'return' => $returnId]);
 
                     return;
                 }
 
+                DB::table('sociamart_order_returns')->where('tenant_id', $tenant->id)->where('order_number', $number)->where('return_id', $returnId)
+                    ->update(['amount' => $refund, 'lines' => $lines === null ? null : json_encode($lines)]);
+
                 $refunded = min((float) $row->total, round((float) $row->refunded_amount + $refund, 2));
                 $row->forceFill([
                     'refunded_amount' => $refunded,
                     'status' => $refunded >= (float) $row->total ? OrderStatus::Refunded : $row->status,
-                    'notes' => trim($row->notes.' '.$marker),
                 ])->save();
             });
         });
+    }
+
+    /**
+     * What the buyer actually paid for the returned lines: each item's price minus its share of the order discount.
+     * Shipping comes back only once every item on the order has been returned (that last return gets whatever is left,
+     * so the refunds add up to the order total to the cent).
+     *
+     * @param  array<string,int>  $lines  variant_id => quantity returned
+     */
+    private function returnAmount(Tenant $tenant, Order $row, string $returnId, array $lines, float $remaining): float
+    {
+        $links = SociamartItemLink::forTenant($tenant)->whereIn('sociamart_variant_id', array_map('strval', array_keys($lines)))->pluck('product_id', 'sociamart_variant_id');
+        $items = $row->items()->get();
+        $subtotal = (float) $row->subtotal;
+        $paidShare = $subtotal > 0 ? max(0.0, ($subtotal - (float) $row->discount_amount) / $subtotal) : 1.0;
+
+        $amount = 0.0;
+        foreach ($lines as $variant => $qty) {
+            $item = $links->has((string) $variant) ? $items->firstWhere('product_id', $links[(string) $variant]) : null;
+            if (! $item || $item->quantity < 1) {
+                continue;
+            }
+            $unit = (float) $item->subtotal / $item->quantity;
+            $amount += $unit * min($qty, $item->quantity) * $paidShare;
+        }
+        $amount = round($amount, 2);
+
+        if ($this->everythingReturned($tenant, $row, $items, $lines, $returnId)) {
+            return $remaining;
+        }
+
+        return min($amount, $remaining);
+    }
+
+    /** True when this return, together with the earlier ones, covers every unit on the order. Unknown earlier lines count as nothing. */
+    private function everythingReturned(Tenant $tenant, Order $row, $items, array $lines, string $returnId): bool
+    {
+        $returned = [];
+        $earlier = DB::table('sociamart_order_returns')->where('tenant_id', $tenant->id)->where('order_number', $row->order_number)
+            ->where('return_id', '!=', $returnId)->whereNotNull('lines')->pluck('lines');
+        $all = $earlier->map(fn ($json) => json_decode($json, true) ?: [])->push($lines);
+        $variantProduct = SociamartItemLink::forTenant($tenant)->pluck('product_id', 'sociamart_variant_id');
+        foreach ($all as $set) {
+            foreach ($set as $variant => $qty) {
+                $product = $variantProduct[(string) $variant] ?? null;
+                if ($product !== null) {
+                    $returned[$product] = ($returned[$product] ?? 0) + (int) $qty;
+                }
+            }
+        }
+
+        foreach ($items as $item) {
+            if ($item->product_id === null || ($returned[$item->product_id] ?? 0) < $item->quantity) {
+                return false;
+            }
+        }
+
+        return $items->isNotEmpty();
     }
 
     /** Waiting for payment shows as pending; cancelled shows as voided; everything else is a sale. */
@@ -167,8 +223,7 @@ class MirrorSociaMartOrder
                 if ($row->status === OrderStatus::Pending && $status === OrderStatus::Completed || $row->status === OrderStatus::Completed && $status === OrderStatus::Pending) {
                     $row->status = $status;
                 }
-                $row->items()->delete();
-                $row->items()->createMany($items);
+                $this->syncLines($row, $items);
             }
         }
 
@@ -178,6 +233,33 @@ class MirrorSociaMartOrder
 
         // Fills in the payment of an order imported before payments were read, and moves it from unpaid to paid.
         $this->recordPayment($row, $order, null);
+    }
+
+    /**
+     * Updates the order's lines where they are and adds new ones; a line already shown is never deleted or re-created,
+     * so anything that points at it (a refund, a report) keeps working and the screen stays stable between replays.
+     *
+     * @param  list<array<string,mixed>>  $items
+     */
+    private function syncLines(Order $row, array $items): void
+    {
+        $existing = $row->items()->orderBy('id')->get();
+        $pool = [];
+        foreach ($existing as $line) {
+            $pool[$line->product_id !== null ? 'p'.$line->product_id : 'n'.$line->product_name][] = $line;
+        }
+        foreach ($items as $item) {
+            $key = $item['product_id'] !== null ? 'p'.$item['product_id'] : 'n'.$item['product_name'];
+            $line = isset($pool[$key]) ? array_shift($pool[$key]) : null;
+            if ($line) {
+                $line->fill($item);
+                if ($line->isDirty()) {
+                    $line->save();
+                }
+            } else {
+                $row->items()->create($item);
+            }
+        }
     }
 
     /**
