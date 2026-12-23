@@ -182,7 +182,7 @@ class RefundService
         }
     }
 
-    private function generateRefundNumber(Tenant $tenant): string
+    public function generateRefundNumber(Tenant $tenant): string
     {
         TenantLock::acquire($tenant->id);
         $today = now('Asia/Manila')->format('Ymd');

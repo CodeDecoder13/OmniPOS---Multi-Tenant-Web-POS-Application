@@ -257,3 +257,9 @@ When a store is linked, or was linked before the order mirror existed, OmniPOS r
 SociaMart's stock count is copied into a product once (`sociamart_item_links.stock_imported_at`). An order whose `placed_at` is on or before that moment, for every product on the order, is already inside the count: it is recorded in Orders and Customers only. Stock is not touched and nothing is reported to SociaMart. This holds even when the order sits after the store's saved cursor, so a store whose cursor is 0 is covered.
 
 Falls back to the cursor rule (history is everything up to the cursor the store had when the replay began) when `placed_at` is missing, a product has no recorded import time, or the order was already deducted (it then replays from its record, so it is never deducted twice). If an order has some products imported before it and some after, it is treated as live.
+
+### Returns in reports
+
+A `returned` event writes the same records a till refund does: a refund, its lines (gross line price, so a fully returned line drops out of top products) and a negative payment (the discounted amount actually paid back). So the revenue trend, top products, the payments chart and commissions all net a SociaMart return. These records never move stock; the stock service handles stock on its own.
+
+A returned line whose variant has no linked product on the order cannot be priced, so it refunds **0** and a warning is logged (`SociaMart return line refunds 0`). If nothing on the return can be priced, the return is ignored and its `return_id` is forgotten, so a corrected event can still be applied; refund it by hand from the order meanwhile. Orders mirrored before this change have no refund records and are not rewritten.

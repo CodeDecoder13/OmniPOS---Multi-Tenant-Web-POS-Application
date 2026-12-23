@@ -10,6 +10,9 @@ use App\Models\Tenant;
 use App\Models\Tenant\Customer;
 use App\Models\Tenant\Order;
 use App\Models\Tenant\Payment;
+use App\Models\Tenant\Refund;
+use App\Models\Tenant\RefundItem;
+use App\Services\Tenant\RefundService;
 use App\Models\Tenant\SociamartItemLink;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -128,6 +131,7 @@ class MirrorSociaMartOrder
                     ->update(['amount' => $refund, 'lines' => $lines === null ? null : json_encode($lines)]);
 
                 $refunded = min((float) $row->total, round((float) $row->refunded_amount + $refund, 2));
+                $this->recordRefund($tenant, $row, $refund, $lines);
                 $row->forceFill([
                     'refunded_amount' => $refunded,
                     'status' => $refunded >= (float) $row->total ? OrderStatus::Refunded : $row->status,
@@ -154,6 +158,9 @@ class MirrorSociaMartOrder
         foreach ($lines as $variant => $qty) {
             $item = $links->has((string) $variant) ? $items->firstWhere('product_id', $links[(string) $variant]) : null;
             if (! $item || $item->quantity < 1) {
+                // No linked product on this order: the line cannot be priced, so it refunds 0. Flag it so a person can refund it by hand.
+                Log::warning('SociaMart return line refunds 0: no linked product for this variant on the order.', ['store' => $tenant->slug, 'order' => $row->order_number, 'return' => $returnId, 'variant' => (string) $variant]);
+
                 continue;
             }
             $unit = (float) $item->subtotal / $item->quantity;
@@ -166,6 +173,60 @@ class MirrorSociaMartOrder
         }
 
         return min($amount, $remaining);
+    }
+
+    /**
+     * Writes the same refund records a till refund does (refund, refund lines, a negative payment), so top products, the
+     * payments chart and commissions net the return like the revenue trend already does. It never moves stock: SociaMart
+     * handles its own stock, and the mirror only writes the sales record.
+     *
+     * @param  array<string,int>|null  $lines  variant_id => quantity returned; null returns what is left of every line
+     */
+    private function recordRefund(Tenant $tenant, Order $row, float $amount, ?array $lines): void
+    {
+        $items = $row->items()->get();
+        $refundedQty = RefundItem::whereIn('order_item_id', $items->pluck('id'))
+            ->groupBy('order_item_id')->selectRaw('order_item_id, SUM(quantity) as qty')->pluck('qty', 'order_item_id');
+
+        $wanted = []; // order_item_id => quantity to refund
+        if ($lines === null) {
+            foreach ($items as $item) {
+                $wanted[$item->id] = $item->quantity;
+            }
+        } else {
+            $links = SociamartItemLink::forTenant($tenant)->whereIn('sociamart_variant_id', array_map('strval', array_keys($lines)))->pluck('product_id', 'sociamart_variant_id');
+            foreach ($lines as $variant => $qty) {
+                $item = $links->has((string) $variant) ? $items->firstWhere('product_id', $links[(string) $variant]) : null;
+                if ($item) {
+                    $wanted[$item->id] = ($wanted[$item->id] ?? 0) + $qty;
+                }
+            }
+        }
+
+        $refundItems = [];
+        foreach ($wanted as $itemId => $qty) {
+            $item = $items->firstWhere('id', $itemId);
+            $qty = min($qty, $item->quantity - (int) ($refundedQty[$itemId] ?? 0)); // never refund a unit twice
+            if ($qty > 0) {
+                // Gross line price, like a till refund, so a fully refunded line drops out of top products.
+                $refundItems[] = ['order_item_id' => $itemId, 'quantity' => $qty, 'amount' => round((float) $item->subtotal * $qty / max(1, $item->quantity), 2)];
+            }
+        }
+
+        $record = Refund::create([
+            'tenant_id' => $tenant->id, 'order_id' => $row->id,
+            'refund_number' => app(RefundService::class)->generateRefundNumber($tenant),
+            'type' => $lines === null ? 'full' : 'partial', 'amount' => $amount,
+            'reason' => 'SociaMart return', 'created_by' => null,
+        ]);
+        foreach ($refundItems as $refundItem) {
+            $record->items()->create($refundItem);
+        }
+        $original = $row->payments()->whereNull('refund_id')->first();
+        $row->payments()->create([
+            'refund_id' => $record->id, 'amount' => -$amount, 'method' => $original?->method ?? PaymentMethod::Online,
+            'status' => PaymentStatus::Completed, 'paid_at' => now(), 'reference_number' => "REFUND:{$record->refund_number}",
+        ]);
     }
 
     /** True when this return, together with the earlier ones, covers every unit on the order. Unknown earlier lines count as nothing. */
