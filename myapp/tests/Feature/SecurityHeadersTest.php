@@ -48,6 +48,17 @@ class SecurityHeadersTest extends TestCase
         $this->assertMatchesRegularExpression('/^APP_DEBUG=false\s*$/m', file_get_contents(base_path('.env.example')));
     }
 
+    public function test_a_malformed_sociamart_host_adds_nothing_to_form_action(): void
+    {
+        config(['sociamart.base_url' => 'https://evil.com *.other.com;']);
+
+        $csp = $this->get('/login')->assertOk()->headers->get('Content-Security-Policy');
+
+        $this->assertStringContainsString("form-action 'self'", $csp);
+        $this->assertStringNotContainsString('evil.com', $csp);
+        $this->assertStringNotContainsString('other.com', $csp);
+    }
+
     public function test_the_nonce_changes_on_every_request(): void
     {
         $a = $this->get('/login')->headers->get('Content-Security-Policy');

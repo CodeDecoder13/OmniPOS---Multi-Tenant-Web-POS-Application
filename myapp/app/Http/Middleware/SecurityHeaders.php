@@ -93,7 +93,8 @@ class SecurityHeaders
     {
         $sources = ["'self'"];
         $host = parse_url((string) config('sociamart.base_url'), PHP_URL_HOST);
-        if (is_string($host) && $host !== '') {
+        // Only a plain hostname may become a source: a space or `*` in the setting would otherwise add tokens to the policy.
+        if (is_string($host) && preg_match('/^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i', $host) === 1) {
             $sources[] = "https://{$host}";
             $sources[] = "https://*.{$host}";
         }
