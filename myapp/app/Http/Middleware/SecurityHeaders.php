@@ -27,11 +27,15 @@ class SecurityHeaders
 
         $response = $next($request);
 
+        // PHP adds X-Powered-By (it names the PHP version) itself; it is not part of the Laravel response, so remove it here.
+        header_remove('X-Powered-By');
+        $response->headers->remove('X-Powered-By');
+
         $headers = [
             'X-Content-Type-Options' => 'nosniff',
             'X-Frame-Options' => 'DENY',
             'Referrer-Policy' => 'strict-origin-when-cross-origin',
-            'Permissions-Policy' => 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+            'Permissions-Policy' => 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
             'Cross-Origin-Opener-Policy' => 'same-origin-allow-popups',
         ];
 
@@ -69,6 +73,7 @@ class SecurityHeaders
             "object-src 'none'",
             "base-uri 'self'",
             "frame-ancestors 'none'",
+            $this->formAction(),
         ];
         if (config('app.env') === 'production') {
             $directives[] = 'upgrade-insecure-requests';
@@ -78,6 +83,22 @@ class SecurityHeaders
         }
 
         return implode('; ', $directives);
+    }
+
+    /**
+     * Forms may only post to this app. The SociaMart sign-in is started from a form on /login and redirects off-site, and
+     * Chrome applies form-action to those redirects too, so the SociaMart origin and its subdomains (seller, admin) are allowed.
+     */
+    private function formAction(): string
+    {
+        $sources = ["'self'"];
+        $host = parse_url((string) config('sociamart.base_url'), PHP_URL_HOST);
+        if (is_string($host) && $host !== '') {
+            $sources[] = "https://{$host}";
+            $sources[] = "https://*.{$host}";
+        }
+
+        return 'form-action '.implode(' ', $sources);
     }
 
     /** While `npm run dev` runs, the page loads scripts from the Vite server: allow exactly that origin. */
