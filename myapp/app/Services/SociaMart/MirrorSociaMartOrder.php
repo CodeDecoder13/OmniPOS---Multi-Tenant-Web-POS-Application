@@ -89,6 +89,16 @@ class MirrorSociaMartOrder
     /** @param array<string,int>|null $lines variant_id => quantity returned; null returns the whole order */
     public function returned(Tenant $tenant, string $number, string $returnId, ?array $lines): void
     {
+        // Defence in depth: the feed reader already limits quantities to 1..100000, but a refund must never be built from
+        // a quantity below 1 (a quantity of -1 on a 10.00 item once produced a refund of -10.00).
+        foreach ($lines ?? [] as $qty) {
+            if (! is_int($qty) || $qty < 1) {
+                Log::warning('SociaMart return ignored: a returned quantity is below 1.', ['store' => $tenant->slug, 'order' => $number, 'return' => $returnId]);
+
+                return;
+            }
+        }
+
         $this->safely($tenant, $number, function () use ($tenant, $number, $returnId, $lines) {
             DB::transaction(function () use ($tenant, $number, $returnId, $lines) {
                 $row = Order::forTenant($tenant)->where('order_number', $number)->lockForUpdate()->first();
@@ -110,6 +120,12 @@ class MirrorSociaMartOrder
                         $price = $links->has($variant) ? $row->items()->where('product_id', $links[$variant])->value('product_price') : null;
                         $refund += (float) ($price ?? 0) * $qty;
                     }
+                }
+
+                if ($refund <= 0) {
+                    Log::warning('SociaMart return ignored: the refund amount is not positive.', ['store' => $tenant->slug, 'order' => $number, 'return' => $returnId]);
+
+                    return;
                 }
 
                 $refunded = min((float) $row->total, round((float) $row->refunded_amount + $refund, 2));

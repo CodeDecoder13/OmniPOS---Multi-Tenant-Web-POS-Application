@@ -276,6 +276,28 @@ class SociaMartOrdersTest extends SociaMartApiTestCase
         $this->assertSame(OrderStatus::Voided, $two->status);
     }
 
+    public function test_a_return_with_a_negative_or_zero_quantity_never_changes_the_order(): void
+    {
+        [$tenant] = $this->store('a', 10);
+        $this->feed([[$this->placed('ORD-1', [['variant_id' => 'v1', 'quantity' => 2, 'unit_price' => 10, 'line_total' => 20]]) + ['total' => 20, 'subtotal' => 20]]]);
+        $this->pull($tenant);
+        $before = Order::forTenant($tenant)->first();
+        $this->assertSame('0.00', $before->refunded_amount);
+
+        foreach ([-1, 0, 'x', 1.5] as $i => $bad) {
+            app(\App\Services\SociaMart\MirrorSociaMartOrder::class)->returned($tenant, 'ORD-1', "bad{$i}", ['v1' => $bad]);
+        }
+        // The -10.00 case: before the fix a quantity of -1 on a 10.00 item refunded -10.00.
+        app(\App\Services\SociaMart\MirrorSociaMartOrder::class)->returned($tenant, 'ORD-1', 'neg', ['v1' => -1]);
+
+        $after = Order::forTenant($tenant)->first();
+        $this->assertSame(['0.00', OrderStatus::Completed, $before->notes], [$after->refunded_amount, $after->status, $after->notes]);
+
+        // A good return afterwards still works.
+        app(\App\Services\SociaMart\MirrorSociaMartOrder::class)->returned($tenant, 'ORD-1', 'ok', ['v1' => 1]);
+        $this->assertSame('10.00', Order::forTenant($tenant)->first()->refunded_amount);
+    }
+
     public function test_an_order_without_buyer_or_prices_still_shows_using_the_linked_product(): void
     {
         [$tenant, , , $p] = $this->store('a', 10);
