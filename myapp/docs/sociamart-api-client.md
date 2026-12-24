@@ -260,6 +260,6 @@ Falls back to the cursor rule (history is everything up to the cursor the store 
 
 ### Returns in reports
 
-A `returned` event writes the same records a till refund does: a refund, its lines (gross line price, so a fully returned line drops out of top products) and a negative payment (the discounted amount actually paid back). So the revenue trend, top products, the payments chart and commissions all net a SociaMart return. These records never move stock; the stock service handles stock on its own.
+A `returned` event writes the same records a till refund does: a refund, its lines (each at the discounted price the buyer paid, so top products and commissions net the same money as the payments chart) and negative payments (the discounted amount actually paid back, split across the order's original payment methods in proportion to what was paid with each; the last method takes the rounding cents). So the revenue trend, top products, the payments chart and commissions all net a SociaMart return. These records never move stock; the stock service handles stock on its own.
 
 A returned line whose variant has no linked product on the order cannot be priced, so it refunds **0** and a warning is logged (`SociaMart return line refunds 0`). If nothing on the return can be priced, the return is ignored and its `return_id` is forgotten, so a corrected event can still be applied; refund it by hand from the order meanwhile. Orders mirrored before this change have no refund records and are not rewritten.

@@ -151,8 +151,7 @@ class MirrorSociaMartOrder
     {
         $links = SociamartItemLink::forTenant($tenant)->whereIn('sociamart_variant_id', array_map('strval', array_keys($lines)))->pluck('product_id', 'sociamart_variant_id');
         $items = $row->items()->get();
-        $subtotal = (float) $row->subtotal;
-        $paidShare = $subtotal > 0 ? max(0.0, ($subtotal - (float) $row->discount_amount) / $subtotal) : 1.0;
+        $paidShare = $this->paidShare($row);
 
         $amount = 0.0;
         foreach ($lines as $variant => $qty) {
@@ -173,6 +172,14 @@ class MirrorSociaMartOrder
         }
 
         return min($amount, $remaining);
+    }
+
+    /** The part of each item's price the buyer actually paid: 1 minus the order discount's share of the subtotal. */
+    private function paidShare(Order $row): float
+    {
+        $subtotal = (float) $row->subtotal;
+
+        return $subtotal > 0 ? max(0.0, ($subtotal - (float) $row->discount_amount) / $subtotal) : 1.0;
     }
 
     /**
@@ -203,13 +210,15 @@ class MirrorSociaMartOrder
             }
         }
 
+        $paidShare = $this->paidShare($row);
         $refundItems = [];
         foreach ($wanted as $itemId => $qty) {
             $item = $items->firstWhere('id', $itemId);
             $qty = min($qty, $item->quantity - (int) ($refundedQty[$itemId] ?? 0)); // never refund a unit twice
             if ($qty > 0) {
-                // Gross line price, like a till refund, so a fully refunded line drops out of top products.
-                $refundItems[] = ['order_item_id' => $itemId, 'quantity' => $qty, 'amount' => round((float) $item->subtotal * $qty / max(1, $item->quantity), 2)];
+                // What the buyer paid for these units (price minus the order discount's share), so top products and
+                // commissions net the same money the payments chart does.
+                $refundItems[] = ['order_item_id' => $itemId, 'quantity' => $qty, 'amount' => round((float) $item->subtotal * $qty / max(1, $item->quantity) * $paidShare, 2)];
             }
         }
 
@@ -222,11 +231,44 @@ class MirrorSociaMartOrder
         foreach ($refundItems as $refundItem) {
             $record->items()->create($refundItem);
         }
-        $original = $row->payments()->whereNull('refund_id')->first();
-        $row->payments()->create([
-            'refund_id' => $record->id, 'amount' => -$amount, 'method' => $original?->method ?? PaymentMethod::Online,
-            'status' => PaymentStatus::Completed, 'paid_at' => now(), 'reference_number' => "REFUND:{$record->refund_number}",
-        ]);
+        foreach ($this->splitAcrossPayments($row, $amount) as $method => $part) {
+            $row->payments()->create([
+                'refund_id' => $record->id, 'amount' => -$part, 'method' => $method,
+                'status' => PaymentStatus::Completed, 'paid_at' => now(), 'reference_number' => "REFUND:{$record->refund_number}",
+            ]);
+        }
+    }
+
+    /**
+     * Splits a refund over the order's original payment methods in proportion to what was paid with each (the last one
+     * takes the rounding cents, so the parts add up exactly). An order with no payment to go by refunds as Online.
+     *
+     * @return array<string,float> method value => positive amount
+     */
+    private function splitAcrossPayments(Order $row, float $amount): array
+    {
+        $paid = [];
+        foreach ($row->payments()->whereNull('refund_id')->where('amount', '>', 0)->orderBy('id')->get() as $payment) {
+            $key = $payment->method instanceof \BackedEnum ? $payment->method->value : (string) $payment->method;
+            $paid[$key] = ($paid[$key] ?? 0.0) + (float) $payment->amount;
+        }
+        $total = array_sum($paid);
+        if ($total <= 0) {
+            return [PaymentMethod::Online->value => $amount];
+        }
+
+        $parts = [];
+        $given = 0.0;
+        $last = array_key_last($paid);
+        foreach ($paid as $method => $sum) {
+            $part = $method === $last ? round($amount - $given, 2) : round($amount * $sum / $total, 2);
+            $given += $part;
+            if ($part > 0) {
+                $parts[$method] = $part;
+            }
+        }
+
+        return $parts ?: [PaymentMethod::Online->value => $amount];
     }
 
     /** True when this return, together with the earlier ones, covers every unit on the order. Unknown earlier lines count as nothing. */

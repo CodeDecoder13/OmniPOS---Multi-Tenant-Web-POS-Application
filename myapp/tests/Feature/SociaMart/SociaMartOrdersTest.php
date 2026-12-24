@@ -361,7 +361,8 @@ class SociaMartOrdersTest extends SociaMartApiTestCase
         )->value('q');
 
         $this->assertSame(290.0, $payments, 'payments chart: 380 paid less the 90 refund');
-        $this->assertSame(300.0, $topRevenue, 'top products: 400 less the returned unit (100, the till refund convention)');
+        $this->assertSame(310.0, $topRevenue, 'top products: 400 less the returned unit at what the buyer paid for it (90)');
+        $this->assertSame(90.0, (float) DB::table('refund_items')->join('refunds', 'refunds.id', '=', 'refund_items.refund_id')->where('refunds.order_id', $order->id)->sum('refund_items.amount'), 'refund lines carry the discounted amount, the same money as the refund');
         $this->assertSame(3, $topQty);
         $this->assertSame(1, DB::table('refunds')->where('order_id', $order->id)->count(), 'the replayed event refunds once');
         $this->assertSame(-90.0, (float) DB::table('payments')->where('order_id', $order->id)->whereNotNull('refund_id')->value('amount'));
@@ -376,6 +377,40 @@ class SociaMartOrdersTest extends SociaMartApiTestCase
         $this->assertSame(4, (int) DB::table('refund_items')->join('refunds', 'refunds.id', '=', 'refund_items.refund_id')->where('refunds.order_id', $order->id)->sum('refund_items.quantity'));
         $this->assertSame(OrderStatus::Refunded, $order->fresh()->status);
         $this->assertSame($stockBefore + 3, (int) Inventory::sum('quantity_on_hand'), 'only the stock service put the 3 returned units back; the refund records added nothing');
+    }
+
+    public function test_a_discounted_return_is_split_across_the_original_payment_methods_and_every_chart_agrees(): void
+    {
+        [$tenant] = $this->store('a', 10);
+        // 4 x 100, 40 off, 20 shipping: paid 380, of which 190 gcash and 190 cash (staff recorded a split payment).
+        $this->feed([[$this->paidOrder('ORD-1', 4, 100, 40, 20)]]);
+        $this->pull($tenant);
+        $order = Order::forTenant($tenant)->first();
+        $gcash = $order->payments()->whereNull('refund_id')->first();
+        $gcash->forceFill(['amount' => 190])->save();
+        $order->payments()->create(['amount' => 190, 'method' => PaymentMethod::Cash, 'status' => PaymentStatus::Completed, 'paid_at' => now()]);
+
+        // One unit comes back: 90, split 45 / 45.
+        $this->feed([[$this->returnEvent('ORD-1', 'r1', 1), $this->returnEvent('ORD-1', 'r1', 1)]]);
+        DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update(['cursor' => '0']);
+        $this->pull($tenant);
+
+        $refunds = DB::table('payments')->where('order_id', $order->id)->whereNotNull('refund_id')->orderBy('method')->get();
+        $this->assertSame(['cash', 'gcash'], $refunds->pluck('method')->all());
+        $this->assertSame([-45.0, -45.0], $refunds->map(fn ($r) => (float) $r->amount)->all());
+        $this->assertSame(1, $refunds->pluck('refund_id')->unique()->count(), 'both parts belong to the one refund');
+
+        $line = (float) DB::table('refund_items')->join('refunds', 'refunds.id', '=', 'refund_items.refund_id')->where('refunds.order_id', $order->id)->sum('refund_items.amount');
+        $this->assertSame(90.0, $line, 'refund line = refund total = what the payments chart nets');
+        $this->assertSame(290.0, (float) DB::table('payments')->where('order_id', $order->id)->sum('amount'));
+
+        // A return that leaves an odd cent still adds up exactly.
+        $this->feed([[$this->returnEvent('ORD-1', 'r2', 3)]]);
+        DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update(['cursor' => '0']);
+        $this->pull($tenant);
+        $this->assertSame(0.0, (float) DB::table('payments')->where('order_id', $order->id)->sum('amount'));
+        $this->assertSame(0.0, (float) DB::table('payments')->where('order_id', $order->id)->where('method', 'cash')->sum('amount'));
+        $this->assertSame(0.0, (float) DB::table('payments')->where('order_id', $order->id)->where('method', 'gcash')->sum('amount'));
     }
 
     public function test_a_returned_line_with_no_linked_product_refunds_zero_and_is_flagged(): void
