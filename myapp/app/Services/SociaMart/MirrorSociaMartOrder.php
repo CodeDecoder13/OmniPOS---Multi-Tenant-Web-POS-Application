@@ -117,9 +117,11 @@ class MirrorSociaMartOrder
                     return;
                 }
 
-                $remaining = max(0.0, round((float) $row->total - (float) $row->refunded_amount, 2));
-                $refund = $lines === null ? $remaining : $this->returnAmount($tenant, $row, $returnId, $lines, $remaining);
-                if ($refund <= 0) {
+                // Everything below is whole centavos, so the refund lines, the refund total and the payment parts always agree.
+                $remaining = max(0, $this->cents($row->total) - $this->cents($row->refunded_amount));
+                $plan = $this->refundPlan($tenant, $row, $returnId, $lines, $remaining);
+                $refundCents = $plan['refund'];
+                if ($refundCents <= 0) {
                     // Nothing to refund: forget the id so a corrected event can still be applied.
                     DB::table('sociamart_order_returns')->where('tenant_id', $tenant->id)->where('order_number', $number)->where('return_id', $returnId)->delete();
                     Log::warning('SociaMart return ignored: the refund amount is not positive.', ['store' => $tenant->slug, 'order' => $number, 'return' => $returnId]);
@@ -128,10 +130,10 @@ class MirrorSociaMartOrder
                 }
 
                 DB::table('sociamart_order_returns')->where('tenant_id', $tenant->id)->where('order_number', $number)->where('return_id', $returnId)
-                    ->update(['amount' => $refund, 'lines' => $lines === null ? null : json_encode($lines)]);
+                    ->update(['amount' => $refundCents / 100, 'lines' => $lines === null ? null : json_encode($lines)]);
 
-                $refunded = min((float) $row->total, round((float) $row->refunded_amount + $refund, 2));
-                $this->recordRefund($tenant, $row, $refund, $lines);
+                $refunded = min($this->cents($row->total), $this->cents($row->refunded_amount) + $refundCents) / 100;
+                $this->recordRefund($tenant, $row, $plan, $lines === null);
                 $row->forceFill([
                     'refunded_amount' => $refunded,
                     'status' => $refunded >= (float) $row->total ? OrderStatus::Refunded : $row->status,
@@ -140,56 +142,50 @@ class MirrorSociaMartOrder
         });
     }
 
+    private function cents(mixed $money): int
+    {
+        return (int) round((float) $money * 100);
+    }
+
     /**
-     * What the buyer actually paid for the returned lines: each item's price minus its share of the order discount.
-     * Shipping comes back only once every item on the order has been returned (that last return gets whatever is left,
-     * so the refunds add up to the order total to the cent).
+     * Splits $total whole centavos over $weights in proportion (largest remainder, ties to the earlier key), so the
+     * parts are never negative and always add up to exactly $total.
      *
-     * @param  array<string,int>  $lines  variant_id => quantity returned
+     * @param  array<int|string,int>  $weights
+     * @return array<int|string,int>
      */
-    private function returnAmount(Tenant $tenant, Order $row, string $returnId, array $lines, float $remaining): float
+    private function apportion(int $total, array $weights): array
     {
-        $links = SociamartItemLink::forTenant($tenant)->whereIn('sociamart_variant_id', array_map('strval', array_keys($lines)))->pluck('product_id', 'sociamart_variant_id');
-        $items = $row->items()->get();
-        $paidShare = $this->paidShare($row);
-
-        $amount = 0.0;
-        foreach ($lines as $variant => $qty) {
-            $item = $links->has((string) $variant) ? $items->firstWhere('product_id', $links[(string) $variant]) : null;
-            if (! $item || $item->quantity < 1) {
-                // No linked product on this order: the line cannot be priced, so it refunds 0. Flag it so a person can refund it by hand.
-                Log::warning('SociaMart return line refunds 0: no linked product for this variant on the order.', ['store' => $tenant->slug, 'order' => $row->order_number, 'return' => $returnId, 'variant' => (string) $variant]);
-
-                continue;
-            }
-            $unit = (float) $item->subtotal / $item->quantity;
-            $amount += $unit * min($qty, $item->quantity) * $paidShare;
+        $sum = array_sum($weights);
+        $parts = array_fill_keys(array_keys($weights), 0);
+        if ($total <= 0 || $sum <= 0) {
+            return $parts;
         }
-        $amount = round($amount, 2);
-
-        if ($this->everythingReturned($tenant, $row, $items, $lines, $returnId)) {
-            return $remaining;
+        $rest = [];
+        foreach ($weights as $key => $weight) {
+            $parts[$key] = intdiv($total * $weight, $sum);
+            $rest[$key] = ($total * $weight) % $sum;
+        }
+        $left = $total - array_sum($parts);
+        $order = array_keys($weights);
+        $position = array_flip($order);
+        usort($order, fn ($a, $b) => $rest[$b] <=> $rest[$a] ?: $position[$a] <=> $position[$b]);
+        foreach (array_slice($order, 0, $left) as $key) {
+            $parts[$key]++;
         }
 
-        return min($amount, $remaining);
-    }
-
-    /** The part of each item's price the buyer actually paid: 1 minus the order discount's share of the subtotal. */
-    private function paidShare(Order $row): float
-    {
-        $subtotal = (float) $row->subtotal;
-
-        return $subtotal > 0 ? max(0.0, ($subtotal - (float) $row->discount_amount) / $subtotal) : 1.0;
+        return $parts;
     }
 
     /**
-     * Writes the same refund records a till refund does (refund, refund lines, a negative payment), so top products, the
-     * payments chart and commissions net the return like the revenue trend already does. It never moves stock: SociaMart
-     * handles its own stock, and the mirror only writes the sales record.
+     * What the buyer actually paid for the returned lines, in centavos: each item's price minus its share of the order
+     * discount. Shipping comes back only once every item on the order has been returned (that last return gets whatever
+     * is left, shown as its own amount, so the refunds add up to the order total to the centavo).
      *
      * @param  array<string,int>|null  $lines  variant_id => quantity returned; null returns what is left of every line
+     * @return array{refund:int, shipping:int, items:list<array{order_item_id:int,quantity:int,cents:int}>}
      */
-    private function recordRefund(Tenant $tenant, Order $row, float $amount, ?array $lines): void
+    private function refundPlan(Tenant $tenant, Order $row, string $returnId, ?array $lines, int $remaining): array
     {
         $items = $row->items()->get();
         $refundedQty = RefundItem::whereIn('order_item_id', $items->pluck('id'))
@@ -204,71 +200,103 @@ class MirrorSociaMartOrder
             $links = SociamartItemLink::forTenant($tenant)->whereIn('sociamart_variant_id', array_map('strval', array_keys($lines)))->pluck('product_id', 'sociamart_variant_id');
             foreach ($lines as $variant => $qty) {
                 $item = $links->has((string) $variant) ? $items->firstWhere('product_id', $links[(string) $variant]) : null;
-                if ($item) {
-                    $wanted[$item->id] = ($wanted[$item->id] ?? 0) + $qty;
+                if (! $item || $item->quantity < 1) {
+                    // No linked product on this order: the line cannot be priced, so it refunds 0. Flag it so a person can refund it by hand.
+                    Log::warning('SociaMart return line refunds 0: no linked product for this variant on the order.', ['store' => $tenant->slug, 'order' => $row->order_number, 'return' => $returnId, 'variant' => (string) $variant]);
+
+                    continue;
                 }
+                $wanted[$item->id] = ($wanted[$item->id] ?? 0) + $qty;
             }
         }
 
-        $paidShare = $this->paidShare($row);
-        $refundItems = [];
+        // What the buyer paid per item: its price less its share of the order discount, shared out in whole centavos.
+        $priceCents = $items->mapWithKeys(fn ($item) => [$item->id => $this->cents($item->subtotal)])->all();
+        $discountShare = $this->apportion(min($this->cents($row->discount_amount), array_sum($priceCents)), $priceCents);
+
+        $planned = [];
+        $itemsCents = 0;
         foreach ($wanted as $itemId => $qty) {
             $item = $items->firstWhere('id', $itemId);
-            $qty = min($qty, $item->quantity - (int) ($refundedQty[$itemId] ?? 0)); // never refund a unit twice
+            $done = (int) ($refundedQty[$itemId] ?? 0);
+            $qty = min($qty, $item->quantity - $done); // never refund a unit twice
             if ($qty > 0) {
-                // What the buyer paid for these units (price minus the order discount's share), so top products and
-                // commissions net the same money the payments chart does.
-                $refundItems[] = ['order_item_id' => $itemId, 'quantity' => $qty, 'amount' => round((float) $item->subtotal * $qty / max(1, $item->quantity) * $paidShare, 2)];
+                // Unit k of an item is worth round(paid * k / quantity) cumulatively, so every return of an item adds up to
+                // exactly what the buyer paid for it, however many returns it is split into.
+                $paid = $priceCents[$itemId] - $discountShare[$itemId];
+                $cum = fn (int $k) => intdiv(2 * $paid * $k + $item->quantity, 2 * $item->quantity);
+                $cents = $cum($done + $qty) - $cum($done);
+                $planned[] = ['order_item_id' => $itemId, 'quantity' => $qty, 'cents' => $cents];
+                $itemsCents += $cents;
             }
         }
+
+        $final = $lines === null || $this->everythingReturned($tenant, $row, $items, $lines, $returnId);
+        $refund = ($final && ($planned !== [] || $lines === null)) ? $remaining : min($itemsCents, $remaining);
+        if ($itemsCents > $refund) {
+            // Never more than what is left of the order: take the excess off the last lines so the lines still add up.
+            $excess = $itemsCents - $refund;
+            for ($i = count($planned) - 1; $i >= 0 && $excess > 0; $i--) {
+                $cut = min($excess, $planned[$i]['cents']);
+                $planned[$i]['cents'] -= $cut;
+                $excess -= $cut;
+            }
+            $itemsCents = $refund;
+        }
+
+        return ['refund' => $refund, 'shipping' => $refund - $itemsCents, 'items' => $planned];
+    }
+
+    /**
+     * Writes the same refund records a till refund does (refund, refund lines, a negative payment), so top products, the
+     * payments chart and commissions net the return like the revenue trend already does. It never moves stock: SociaMart
+     * handles its own stock, and the mirror only writes the sales record.
+     *
+     * @param  array{refund:int, shipping:int, items:list<array{order_item_id:int,quantity:int,cents:int}>}  $plan
+     */
+    private function recordRefund(Tenant $tenant, Order $row, array $plan, bool $wholeOrder): void
+    {
+        $amount = $plan['refund'];
+        // Returned shipping is its own amount, so the refund total is never an unexplained gap above its lines.
+        $reason = 'SociaMart return'.($plan['shipping'] > 0 ? sprintf(' (items %s + shipping %s)', number_format(($amount - $plan['shipping']) / 100, 2, '.', ''), number_format($plan['shipping'] / 100, 2, '.', '')) : '');
 
         $record = Refund::create([
             'tenant_id' => $tenant->id, 'order_id' => $row->id,
             'refund_number' => app(RefundService::class)->generateRefundNumber($tenant),
-            'type' => $lines === null ? 'full' : 'partial', 'amount' => $amount,
-            'reason' => 'SociaMart return', 'created_by' => null,
+            'type' => $wholeOrder ? 'full' : 'partial', 'amount' => $amount / 100,
+            'reason' => $reason, 'created_by' => null,
         ]);
-        foreach ($refundItems as $refundItem) {
-            $record->items()->create($refundItem);
+        foreach ($plan['items'] as $line) {
+            $record->items()->create(['order_item_id' => $line['order_item_id'], 'quantity' => $line['quantity'], 'amount' => $line['cents'] / 100]);
         }
         foreach ($this->splitAcrossPayments($row, $amount) as $method => $part) {
             $row->payments()->create([
-                'refund_id' => $record->id, 'amount' => -$part, 'method' => $method,
+                'refund_id' => $record->id, 'amount' => -($part / 100), 'method' => $method,
                 'status' => PaymentStatus::Completed, 'paid_at' => now(), 'reference_number' => "REFUND:{$record->refund_number}",
             ]);
         }
     }
 
     /**
-     * Splits a refund over the order's original payment methods in proportion to what was paid with each (the last one
-     * takes the rounding cents, so the parts add up exactly). An order with no payment to go by refunds as Online.
+     * Splits a refund (whole centavos) over the order's original payment methods in proportion to what was really paid
+     * with each. Only completed payments count: a failed or pending one never took money, so it gets no refund. An order
+     * with no completed payment to go by refunds as Online.
      *
-     * @return array<string,float> method value => positive amount
+     * @return array<string,int> method value => positive centavos
      */
-    private function splitAcrossPayments(Order $row, float $amount): array
+    private function splitAcrossPayments(Order $row, int $amount): array
     {
         $paid = [];
-        foreach ($row->payments()->whereNull('refund_id')->where('amount', '>', 0)->orderBy('id')->get() as $payment) {
+        $payments = $row->payments()->whereNull('refund_id')->where('status', PaymentStatus::Completed->value)->where('amount', '>', 0)->orderBy('id')->get();
+        foreach ($payments as $payment) {
             $key = $payment->method instanceof \BackedEnum ? $payment->method->value : (string) $payment->method;
-            $paid[$key] = ($paid[$key] ?? 0.0) + (float) $payment->amount;
+            $paid[$key] = ($paid[$key] ?? 0) + $this->cents($payment->amount);
         }
-        $total = array_sum($paid);
-        if ($total <= 0) {
+        if (array_sum($paid) <= 0) {
             return [PaymentMethod::Online->value => $amount];
         }
 
-        $parts = [];
-        $given = 0.0;
-        $last = array_key_last($paid);
-        foreach ($paid as $method => $sum) {
-            $part = $method === $last ? round($amount - $given, 2) : round($amount * $sum / $total, 2);
-            $given += $part;
-            if ($part > 0) {
-                $parts[$method] = $part;
-            }
-        }
-
-        return $parts ?: [PaymentMethod::Online->value => $amount];
+        return array_filter($this->apportion($amount, $paid), fn (int $part) => $part > 0) ?: [PaymentMethod::Online->value => $amount];
     }
 
     /** True when this return, together with the earlier ones, covers every unit on the order. Unknown earlier lines count as nothing. */

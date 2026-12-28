@@ -413,6 +413,94 @@ class SociaMartOrdersTest extends SociaMartApiTestCase
         $this->assertSame(0.0, (float) DB::table('payments')->where('order_id', $order->id)->where('method', 'gcash')->sum('amount'));
     }
 
+    public function test_a_refund_splits_over_completed_payments_only_never_a_failed_or_pending_one(): void
+    {
+        [$tenant] = $this->store('a', 10);
+        // 4 x 100, 40 off, 20 shipping: paid 380, of which 190 gcash and 190 cash were really taken.
+        $this->feed([[$this->paidOrder('ORD-1', 4, 100, 40, 20)]]);
+        $this->pull($tenant);
+        $order = Order::forTenant($tenant)->first();
+        $order->payments()->first()->forceFill(['amount' => 190])->save();
+        $order->payments()->create(['amount' => 190, 'method' => PaymentMethod::Cash, 'status' => PaymentStatus::Completed, 'paid_at' => now()]);
+        // A card payment that failed and a maya payment still pending took no money, however large they are.
+        $order->payments()->create(['amount' => 500, 'method' => PaymentMethod::Card, 'status' => PaymentStatus::Failed]);
+        $order->payments()->create(['amount' => 500, 'method' => PaymentMethod::Maya, 'status' => PaymentStatus::Pending]);
+
+        $this->feed([[$this->returnEvent('ORD-1', 'r1', 1)]]);
+        DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update(['cursor' => '0']);
+        $this->pull($tenant);
+
+        $refunds = DB::table('payments')->where('order_id', $order->id)->whereNotNull('refund_id')->orderBy('method')->get();
+        $this->assertSame(['cash', 'gcash'], $refunds->pluck('method')->all(), 'no refund goes to the failed card or the pending maya payment');
+        $this->assertSame([-45.0, -45.0], $refunds->map(fn ($r) => (float) $r->amount)->all());
+        $this->assertSame('90.00', $order->fresh()->refunded_amount);
+    }
+
+    public function test_a_refund_with_no_completed_payment_to_go_by_refunds_as_online(): void
+    {
+        [$tenant] = $this->store('a', 10);
+        $this->feed([[$this->paidOrder('ORD-1', 2, 100, 0, 0)]]);
+        $this->pull($tenant);
+        $order = Order::forTenant($tenant)->first();
+        $order->payments()->update(['status' => PaymentStatus::Failed->value]);
+
+        $this->feed([[$this->returnEvent('ORD-1', 'r1', 1)]]);
+        DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update(['cursor' => '0']);
+        $this->pull($tenant);
+
+        $refunds = DB::table('payments')->where('order_id', $order->id)->whereNotNull('refund_id')->get();
+        $this->assertSame(['online'], $refunds->pluck('method')->all());
+        $this->assertSame(-100.0, (float) $refunds->first()->amount);
+    }
+
+    public function test_refund_lines_total_and_payments_agree_to_the_centavo_and_shipping_is_its_own_amount(): void
+    {
+        [$tenant] = $this->store('a', 10);
+        // 3 x 100, 10 off (290 paid for the items, so 96.666... a unit), 5.55 shipping: 295.55 in all.
+        $this->feed([[$this->paidOrder('ORD-1', 3, 100, 10, 5.55), $this->returnEvent('ORD-1', 'r1', 1), $this->returnEvent('ORD-1', 'r2', 1), $this->returnEvent('ORD-1', 'r3', 1)]]);
+        $this->pull($tenant);
+
+        $order = Order::forTenant($tenant)->first();
+        $this->assertSame(['295.55', OrderStatus::Refunded], [$order->refunded_amount, $order->status]);
+
+        $refunds = DB::table('refunds')->where('order_id', $order->id)->orderBy('id')->get();
+        $this->assertCount(3, $refunds);
+        $this->assertSame([9667, 9666, 9667 + 555], $refunds->map(fn ($r) => (int) round($r->amount * 100))->all(), 'whole centavos, and the last return carries the shipping on top');
+        foreach ($refunds as $refund) {
+            $lines = (int) round(100 * (float) DB::table('refund_items')->where('refund_id', $refund->id)->sum('amount'));
+            $paid = (int) round(-100 * (float) DB::table('payments')->where('refund_id', $refund->id)->sum('amount'));
+            $shipping = str_contains((string) $refund->reason, 'shipping 5.55') ? 555 : 0;
+            $this->assertSame((int) round($refund->amount * 100), $lines + $shipping, 'the refund is its lines plus the returned shipping, nothing unexplained');
+            $this->assertSame((int) round($refund->amount * 100), $paid, 'the payment rows add up to the refund');
+        }
+        $this->assertSame('SociaMart return (items 96.67 + shipping 5.55)', $refunds->last()->reason, 'returned shipping is shown as its own amount');
+        $this->assertSame('SociaMart return', $refunds->first()->reason);
+        $this->assertSame(29000, (int) round(100 * (float) DB::table('refund_items')->join('refunds', 'refunds.id', '=', 'refund_items.refund_id')->where('refunds.order_id', $order->id)->sum('refund_items.amount')), 'the lines of every return add up to exactly what the buyer paid for the items');
+        $this->assertSame(0.0, (float) DB::table('payments')->where('order_id', $order->id)->sum('amount'), 'the payments chart nets to zero');
+    }
+
+    public function test_a_split_refund_with_odd_centavos_adds_up_exactly_and_never_goes_negative(): void
+    {
+        [$tenant] = $this->store('a', 10);
+        // 1 x 100.01 paid as 33.34 gcash + 33.34 cash + 33.33 maya; the whole order comes back.
+        $this->feed([[$this->paidOrder('ORD-1', 1, 100.01, 0, 0)]]);
+        $this->pull($tenant);
+        $order = Order::forTenant($tenant)->first();
+        $order->payments()->first()->forceFill(['amount' => 33.34])->save();
+        $order->payments()->create(['amount' => 33.34, 'method' => PaymentMethod::Cash, 'status' => PaymentStatus::Completed, 'paid_at' => now()]);
+        $order->payments()->create(['amount' => 33.33, 'method' => PaymentMethod::Maya, 'status' => PaymentStatus::Completed, 'paid_at' => now()]);
+
+        $this->feed([[$this->returnEvent('ORD-1', 'r1', 1)]]);
+        DB::table('sociamart_order_cursors')->where('tenant_id', $tenant->id)->update(['cursor' => '0']);
+        $this->pull($tenant);
+
+        $parts = DB::table('payments')->where('order_id', $order->id)->whereNotNull('refund_id')->pluck('amount', 'method')->map(fn ($a) => (int) round($a * 100))->all();
+        ksort($parts);
+        $this->assertSame(-10001, array_sum($parts));
+        $this->assertSame(['cash' => -3334, 'gcash' => -3334, 'maya' => -3333], $parts);
+        $this->assertSame('100.01', $order->fresh()->refunded_amount);
+    }
+
     public function test_a_returned_line_with_no_linked_product_refunds_zero_and_is_flagged(): void
     {
         [$tenant] = $this->store('a', 10);
