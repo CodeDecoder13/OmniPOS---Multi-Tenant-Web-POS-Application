@@ -30,7 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
-        $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
+        $middleware->encryptCookies(except: ['appearance', 'palette', 'sidebar_state']);
 
         // Every response (web, API and health check) gets the browser security headers.
         $middleware->append(SecurityHeaders::class);

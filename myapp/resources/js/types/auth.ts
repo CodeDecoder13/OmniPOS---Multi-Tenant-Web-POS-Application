@@ -3,6 +3,7 @@ export type User = {
     name: string;
     email: string;
     avatar?: string;
+    color_palette?: 'green' | 'green-dark' | 'brown';
     email_verified_at: string | null;
     created_at: string;
     updated_at: string;
