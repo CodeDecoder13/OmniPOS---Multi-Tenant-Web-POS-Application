@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { Menu, X } from 'lucide-vue-next';
 import { onMounted, onUnmounted, ref } from 'vue';
 import BrandMark from '@/components/BrandMark.vue';
+import BrandWordmark from '@/components/BrandWordmark.vue';
 import { useBrand } from '@/composables/useBrand';
 
 const brand = useBrand();
@@ -49,7 +50,7 @@ onUnmounted(() => {
             <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
                 <Link href="/" class="flex items-center gap-2">
                     <BrandMark class="h-9 w-9 text-base" />
-                    <span class="text-xl font-bold">{{ brand.name }}</span>
+                    <BrandWordmark class="text-xl" />
                 </Link>
 
                 <div class="hidden items-center gap-8 md:flex">
@@ -143,7 +144,7 @@ onUnmounted(() => {
 }
 
 .hero-bg {
-    background: linear-gradient(135deg, #f0fdfa 0%, #ecfeff 50%, #f0f9ff 100%);
+    background: linear-gradient(135deg, #effaf3 0%, #effaf3 50%, #effaf3 100%);
 }
 
 .dark .hero-bg {

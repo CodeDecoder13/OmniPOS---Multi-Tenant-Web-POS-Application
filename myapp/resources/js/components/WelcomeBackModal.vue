@@ -27,7 +27,7 @@ const { formatCurrency } = useCurrency();
 const typeBadge: Record<ReleaseNoteItemType, { label: string; class: string }> = {
     feature: { label: 'New', class: 'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400' },
     fix: { label: 'Fixed', class: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' },
-    improvement: { label: 'Improved', class: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' },
+    improvement: { label: 'Improved', class: 'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400' },
 };
 </script>
 
@@ -56,9 +56,9 @@ const typeBadge: Record<ReleaseNoteItemType, { label: string; class: string }> =
                 </div>
 
                 <!-- Today's Orders -->
-                <div class="flex items-center gap-3 rounded-xl border bg-blue-50/50 p-4 dark:border-blue-900/30 dark:bg-blue-900/10">
-                    <div class="rounded-lg bg-blue-100 p-2 dark:bg-blue-900/30">
-                        <ShoppingCart class="h-4 w-4 text-blue-600" />
+                <div class="flex items-center gap-3 rounded-xl border bg-brand-50/50 p-4 dark:border-brand-900/30 dark:bg-brand-900/10">
+                    <div class="rounded-lg bg-brand-100 p-2 dark:bg-brand-900/30">
+                        <ShoppingCart class="h-4 w-4 text-brand-600" />
                     </div>
                     <div>
                         <p class="text-lg font-bold">{{ stats.todayOrderCount }}</p>
@@ -78,9 +78,9 @@ const typeBadge: Record<ReleaseNoteItemType, { label: string; class: string }> =
                 </div>
 
                 <!-- Team Members -->
-                <div class="flex items-center gap-3 rounded-xl border bg-violet-50/50 p-4 dark:border-violet-900/30 dark:bg-violet-900/10">
-                    <div class="rounded-lg bg-violet-100 p-2 dark:bg-violet-900/30">
-                        <Users class="h-4 w-4 text-violet-600" />
+                <div class="flex items-center gap-3 rounded-xl border bg-brand-50/50 p-4 dark:border-brand-900/30 dark:bg-brand-900/10">
+                    <div class="rounded-lg bg-brand-100 p-2 dark:bg-brand-900/30">
+                        <Users class="h-4 w-4 text-brand-600" />
                     </div>
                     <div>
                         <p class="text-lg font-bold">{{ stats.usersCount }}</p>

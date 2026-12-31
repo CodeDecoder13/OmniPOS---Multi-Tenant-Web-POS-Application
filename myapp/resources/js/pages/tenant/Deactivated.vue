@@ -2,6 +2,7 @@
 import { ShieldX } from 'lucide-vue-next';
 import BrandFooterCredit from '@/components/BrandFooterCredit.vue';
 import BrandMark from '@/components/BrandMark.vue';
+import BrandWordmark from '@/components/BrandWordmark.vue';
 import { useBrand } from '@/composables/useBrand';
 
 const brand = useBrand();
@@ -17,7 +18,7 @@ defineProps<{
             <!-- Logo -->
             <div class="flex items-center gap-3">
                 <BrandMark class="h-10 w-10 text-xl" />
-                <span class="text-2xl font-bold tracking-tight text-brand-600 dark:text-brand-400">{{ brand.name }}</span>
+                <BrandWordmark class="text-2xl  tracking-tight text-brand-600 dark:text-brand-400" />
             </div>
 
             <!-- Card -->

@@ -126,7 +126,7 @@ const breadcrumbs = [{ title: 'Orders', href: tenantUrl('orders') }];
                 <div class="group rounded-2xl border bg-card p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
                     <div class="flex items-start justify-between">
                         <p class="text-xs font-medium text-muted-foreground">Total orders</p>
-                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-300"><Package class="h-4 w-4" /></span>
+                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-300"><Package class="h-4 w-4" /></span>
                     </div>
                     <p class="mt-2 text-2xl font-bold tracking-tight tabular-nums">{{ stats.total }}</p>
                     <p class="mt-0.5 text-xs text-muted-foreground">{{ hasFilters ? 'matching your filters' : 'all time' }}</p>
@@ -145,7 +145,7 @@ const breadcrumbs = [{ title: 'Orders', href: tenantUrl('orders') }];
                 <div class="group rounded-2xl border bg-card p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
                     <div class="flex items-start justify-between">
                         <p class="text-xs font-medium text-muted-foreground">Completed</p>
-                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-300"><CheckCircle2 class="h-4 w-4" /></span>
+                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-300"><CheckCircle2 class="h-4 w-4" /></span>
                     </div>
                     <p class="mt-2 text-2xl font-bold tracking-tight tabular-nums">{{ stats.completed }}</p>
                     <p class="mt-0.5 text-xs text-muted-foreground">of {{ stats.all }} orders</p>
@@ -153,7 +153,7 @@ const breadcrumbs = [{ title: 'Orders', href: tenantUrl('orders') }];
                 <div class="group rounded-2xl border bg-card p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
                     <div class="flex items-start justify-between">
                         <p class="text-xs font-medium text-muted-foreground">Revenue</p>
-                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-300"><Wallet class="h-4 w-4" /></span>
+                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-300"><Wallet class="h-4 w-4" /></span>
                     </div>
                     <p class="mt-2 text-2xl font-bold tracking-tight tabular-nums">{{ formatCurrency(stats.revenue) }}</p>
                     <p class="mt-0.5 text-xs text-muted-foreground">completed, net of refunds</p>
@@ -220,8 +220,8 @@ const breadcrumbs = [{ title: 'Orders', href: tenantUrl('orders') }];
                                     <div class="min-w-0">
                                         <div class="flex flex-wrap items-center gap-1.5">
                                             <span class="font-mono text-xs font-semibold">{{ order.order_number }}</span>
-                                            <span v-if="isOnlineOrder(order)" class="inline-flex items-center gap-1 rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-semibold text-violet-700 ring-1 ring-inset ring-violet-200 dark:bg-violet-900/30 dark:text-violet-300 dark:ring-violet-800"><Globe2 class="h-3 w-3" />SociaMart</span>
-                                            <span v-else class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 ring-1 ring-inset ring-slate-200 dark:bg-slate-800/60 dark:text-slate-300 dark:ring-slate-700"><Store class="h-3 w-3" />In-store</span>
+                                            <span v-if="isOnlineOrder(order)" class="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-700 ring-1 ring-inset ring-brand-200 dark:bg-brand-900/30 dark:text-brand-300 dark:ring-brand-800"><Globe2 class="h-3 w-3" />SociaMart</span>
+                                            <span v-else class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold text-gray-600 ring-1 ring-inset ring-gray-200 dark:bg-gray-800/60 dark:text-gray-300 dark:ring-gray-700"><Store class="h-3 w-3" />In-store</span>
                                         </div>
                                         <p class="mt-0.5 max-w-[240px] truncate text-sm text-foreground">{{ firstName(order) }}<span v-if="moreCount(order)" class="text-muted-foreground"> +{{ moreCount(order) }} more</span></p>
                                         <p class="text-xs text-muted-foreground">{{ formatDate(order.created_at) }}</p>
@@ -262,7 +262,7 @@ const breadcrumbs = [{ title: 'Orders', href: tenantUrl('orders') }];
                             <p class="line-clamp-2 text-sm font-medium leading-tight">{{ firstName(order) }}<span v-if="moreCount(order)" class="text-muted-foreground"> +{{ moreCount(order) }} more</span></p>
                             <div class="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1">
                                 <span class="font-mono text-[11px] font-semibold">{{ order.order_number }}</span>
-                                <span v-if="isOnlineOrder(order)" class="inline-flex items-center gap-1 rounded-full bg-violet-50 px-1.5 py-0.5 text-[10px] font-semibold text-violet-700 ring-1 ring-inset ring-violet-200 dark:bg-violet-900/30 dark:text-violet-300 dark:ring-violet-800"><Globe2 class="h-3 w-3" />SociaMart</span>
+                                <span v-if="isOnlineOrder(order)" class="inline-flex items-center gap-1 rounded-full bg-brand-50 px-1.5 py-0.5 text-[10px] font-semibold text-brand-700 ring-1 ring-inset ring-brand-200 dark:bg-brand-900/30 dark:text-brand-300 dark:ring-brand-800"><Globe2 class="h-3 w-3" />SociaMart</span>
                             </div>
                             <p class="text-[11px] text-muted-foreground">{{ formatDate(order.created_at) }}</p>
                         </div>

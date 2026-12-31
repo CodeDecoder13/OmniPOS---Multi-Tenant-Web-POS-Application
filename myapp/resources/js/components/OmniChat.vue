@@ -84,7 +84,7 @@ async function handleSubmitReport() {
 
 const templateStarters = [
     { label: 'Report an Issue', body: "I'd like to report an issue.", icon: AlertTriangle, color: 'text-amber-500' },
-    { label: 'Billing & Subscription', body: 'I have a question about billing or my subscription.', icon: CreditCard, color: 'text-blue-500' },
+    { label: 'Billing & Subscription', body: 'I have a question about billing or my subscription.', icon: CreditCard, color: 'text-brand-500' },
     { label: 'Feature Request', body: "I'd like to suggest a feature.", icon: Lightbulb, color: 'text-yellow-500' },
     { label: 'General Inquiry', body: 'I have a general question.', icon: HelpCircle, color: 'text-brand-500' },
 ];
@@ -331,13 +331,13 @@ function shouldShowDate(index: number): boolean {
                 <!-- Resolved notice with Agree button -->
                 <div
                     v-if="conversation && conversation.status === 'resolved'"
-                    class="border-t bg-green-50 px-4 py-3 dark:bg-green-900/20"
+                    class="border-t bg-brand-50 px-4 py-3 dark:bg-brand-900/20"
                 >
                     <div class="flex items-center justify-between gap-3">
-                        <p class="text-xs text-green-700 dark:text-green-400">This conversation has been resolved.</p>
+                        <p class="text-xs text-brand-700 dark:text-brand-400">This conversation has been resolved.</p>
                         <button
                             @click="acknowledgeResolve"
-                            class="flex shrink-0 items-center gap-1.5 rounded-lg bg-green-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-green-700"
+                            class="flex shrink-0 items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-brand-700"
                         >
                             <CheckCircle class="size-3.5" />
                             Agree

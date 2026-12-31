@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import BrandFooterCredit from '@/components/BrandFooterCredit.vue';
 import BrandMark from '@/components/BrandMark.vue';
+import BrandWordmark from '@/components/BrandWordmark.vue';
 import { useBrand } from '@/composables/useBrand';
 import { home } from '@/routes';
 
@@ -25,7 +26,7 @@ defineProps<{
                         class="flex flex-col items-center gap-2 font-medium"
                     >
                         <BrandMark class="h-10 w-10 text-xl" />
-                        <span class="text-2xl font-bold">{{ brand.name }}</span>
+                        <BrandWordmark class="text-2xl" />
                     </Link>
                     <div class="space-y-2 text-center">
                         <h1 class="text-xl font-medium">{{ title }}</h1>

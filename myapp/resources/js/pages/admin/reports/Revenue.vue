@@ -32,7 +32,7 @@ const chartOptions = computed(() => ({
     chart: { type: 'bar' as const, toolbar: { show: false }, fontFamily: 'inherit' },
     xaxis: { categories: props.report.monthly_revenue.map(r => r.period) },
     yaxis: { labels: { formatter: (val: number) => `₱${val.toLocaleString()}` } },
-    colors: ['#0d9488'],
+    colors: ['#167d3d'],
     dataLabels: { enabled: false },
     plotOptions: { bar: { borderRadius: 4 } },
 }));
@@ -44,7 +44,7 @@ const chartSeries = computed(() => ([
 const planChartOptions = computed(() => ({
     chart: { type: 'donut' as const, fontFamily: 'inherit' },
     labels: props.report.plan_breakdown.map(p => p.name),
-    colors: ['#0d9488', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6'],
+    colors: ['#167d3d', '#1b9e4b', '#f59e0b', '#ef4444', '#1b9e4b'],
     legend: { position: 'bottom' as const },
 }));
 

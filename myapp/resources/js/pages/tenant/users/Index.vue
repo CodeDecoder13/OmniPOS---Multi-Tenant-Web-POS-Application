@@ -365,7 +365,7 @@ function actionLabel(action: string): string {
 function roleBadgeClass(slug: string): string {
     switch (slug) {
         case 'owner': return 'bg-brand-100 text-brand-800 dark:bg-brand-900/30 dark:text-brand-400';
-        case 'admin': return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400';
+        case 'admin': return 'bg-brand-100 text-brand-800 dark:bg-brand-900/30 dark:text-brand-400';
         default: return 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-400';
     }
 }
@@ -427,7 +427,7 @@ function roleBadgeClass(slug: string): string {
                             </td>
                             <td class="px-4 py-3">
                                 <span
-                                    class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400"
+                                    class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-brand-100 text-brand-800 dark:bg-brand-900/30 dark:text-brand-400"
                                 >
                                     {{ user.branch?.name ?? (branches.length ? branches[branches.length - 1].name : 'No Branch') }}
                                 </span>
@@ -436,7 +436,7 @@ function roleBadgeClass(slug: string): string {
                                 <span
                                     class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium"
                                     :class="user.is_active
-                                        ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+                                        ? 'bg-brand-100 text-brand-800 dark:bg-brand-900/30 dark:text-brand-400'
                                         : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'"
                                 >
                                     {{ user.is_active ? 'Active' : 'Inactive' }}
@@ -449,7 +449,7 @@ function roleBadgeClass(slug: string): string {
                                 <span
                                     class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium"
                                     :class="user.has_pin
-                                        ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+                                        ? 'bg-brand-100 text-brand-800 dark:bg-brand-900/30 dark:text-brand-400'
                                         : 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-500'"
                                 >
                                     {{ user.has_pin ? 'Set' : 'Not Set' }}
@@ -597,7 +597,7 @@ function roleBadgeClass(slug: string): string {
                                 readonly
                             />
                             <Button type="button" variant="outline" size="icon" @click="copyToClipboard(addForm.password, 'password')" title="Copy password">
-                                <Check v-if="copiedField === 'password'" class="h-4 w-4 text-green-500" />
+                                <Check v-if="copiedField === 'password'" class="h-4 w-4 text-brand-500" />
                                 <Copy v-else class="h-4 w-4" />
                             </Button>
                             <Button type="button" variant="outline" size="icon" @click="addForm.password = generatePassword()" title="Generate new password">
@@ -698,7 +698,7 @@ function roleBadgeClass(slug: string): string {
                                 class="flex-1 font-mono text-sm"
                             />
                             <Button type="button" variant="outline" size="icon" @click="copyToClipboard(editForm.password, 'password')" :disabled="!editForm.password" title="Copy password">
-                                <Check v-if="copiedField === 'password'" class="h-4 w-4 text-green-500" />
+                                <Check v-if="copiedField === 'password'" class="h-4 w-4 text-brand-500" />
                                 <Copy v-else class="h-4 w-4" />
                             </Button>
                             <Button type="button" variant="outline" size="icon" @click="editForm.password = generatePassword()" title="Generate new password">
@@ -814,7 +814,7 @@ function roleBadgeClass(slug: string): string {
                                 size="icon"
                                 @click="copyToClipboard(loginUrl, 'loginUrl')"
                             >
-                                <Check v-if="copiedField === 'loginUrl'" class="h-4 w-4 text-green-500" />
+                                <Check v-if="copiedField === 'loginUrl'" class="h-4 w-4 text-brand-500" />
                                 <Copy v-else class="h-4 w-4" />
                             </Button>
                         </div>
@@ -831,7 +831,7 @@ function roleBadgeClass(slug: string): string {
                                 size="icon"
                                 @click="copyToClipboard(createdCredentials.email, 'email')"
                             >
-                                <Check v-if="copiedField === 'email'" class="h-4 w-4 text-green-500" />
+                                <Check v-if="copiedField === 'email'" class="h-4 w-4 text-brand-500" />
                                 <Copy v-else class="h-4 w-4" />
                             </Button>
                         </div>
@@ -848,7 +848,7 @@ function roleBadgeClass(slug: string): string {
                                 size="icon"
                                 @click="copyToClipboard(createdCredentials.password, 'password')"
                             >
-                                <Check v-if="copiedField === 'password'" class="h-4 w-4 text-green-500" />
+                                <Check v-if="copiedField === 'password'" class="h-4 w-4 text-brand-500" />
                                 <Copy v-else class="h-4 w-4" />
                             </Button>
                         </div>
@@ -857,7 +857,7 @@ function roleBadgeClass(slug: string): string {
 
                 <DialogFooter class="flex-col gap-2 sm:flex-row">
                     <Button variant="outline" class="flex-1" @click="copyAllCredentials">
-                        <Check v-if="copiedField === 'both'" class="mr-2 h-4 w-4 text-green-500" />
+                        <Check v-if="copiedField === 'both'" class="mr-2 h-4 w-4 text-brand-500" />
                         <Copy v-else class="mr-2 h-4 w-4" />
                         {{ copiedField === 'both' ? 'Copied!' : 'Copy All' }}
                     </Button>
@@ -894,7 +894,7 @@ function roleBadgeClass(slug: string): string {
                 <!-- Step 2: Preview -->
                 <div v-if="importStep === 'preview'" class="space-y-4">
                     <div v-if="importValidation.valid.length > 0" class="space-y-2">
-                        <h4 class="text-sm font-medium text-green-700 dark:text-green-400">
+                        <h4 class="text-sm font-medium text-brand-700 dark:text-brand-400">
                             Valid rows ({{ importValidation.valid.length }})
                         </h4>
                         <div class="max-h-40 overflow-auto rounded border text-xs">
@@ -940,7 +940,7 @@ function roleBadgeClass(slug: string): string {
 
                 <!-- Step 4: Results -->
                 <div v-if="importStep === 'results'" class="space-y-4">
-                    <p class="text-sm text-green-700 dark:text-green-400">
+                    <p class="text-sm text-brand-700 dark:text-brand-400">
                         Successfully imported {{ importCredentials.length }} users.
                     </p>
                     <div class="max-h-48 overflow-auto rounded border text-xs">

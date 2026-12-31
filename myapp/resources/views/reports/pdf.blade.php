@@ -12,28 +12,28 @@
         padding: 40px;
     }
     .header {
-        border-bottom: 2px solid #14b8a6;
+        border-bottom: 2px solid #26a85b;
         padding-bottom: 16px;
         margin-bottom: 24px;
     }
     .store-name {
         font-size: 20px;
         font-weight: bold;
-        color: #0f172a;
+        color: #171717;
     }
     .report-title {
         font-size: 14px;
-        color: #475569;
+        color: #525252;
         margin-top: 4px;
     }
     .report-meta {
         font-size: 10px;
-        color: #94a3b8;
+        color: #a3a3a3;
         margin-top: 8px;
     }
     .summary-box {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
+        background: #fafafa;
+        border: 1px solid #e5e5e5;
         border-radius: 6px;
         padding: 16px;
         margin-bottom: 24px;
@@ -47,14 +47,14 @@
     }
     .summary-label {
         font-size: 10px;
-        color: #64748b;
+        color: #737373;
         text-transform: uppercase;
         letter-spacing: 0.5px;
     }
     .summary-value {
         font-size: 16px;
         font-weight: bold;
-        color: #0f172a;
+        color: #171717;
     }
     table.data-table {
         width: 100%;
@@ -62,19 +62,19 @@
         margin-top: 16px;
     }
     table.data-table thead th {
-        background: #f1f5f9;
-        border-bottom: 2px solid #e2e8f0;
+        background: #f5f5f5;
+        border-bottom: 2px solid #e5e5e5;
         padding: 8px 10px;
         text-align: left;
         font-size: 10px;
         font-weight: 600;
-        color: #475569;
+        color: #525252;
         text-transform: uppercase;
         letter-spacing: 0.5px;
     }
     table.data-table tbody td {
         padding: 7px 10px;
-        border-bottom: 1px solid #f1f5f9;
+        border-bottom: 1px solid #f5f5f5;
         font-size: 11px;
     }
     table.data-table tbody tr:nth-child(even) {
@@ -98,8 +98,8 @@
         left: 40px;
         right: 40px;
         font-size: 9px;
-        color: #94a3b8;
-        border-top: 1px solid #e2e8f0;
+        color: #a3a3a3;
+        border-top: 1px solid #e5e5e5;
         padding-top: 8px;
         text-align: center;
     }
@@ -140,7 +140,7 @@
         </div>
 
     @elseif($type === 'products')
-        <h3 style="margin-bottom: 8px; color: #334155;">Top Products by Revenue</h3>
+        <h3 style="margin-bottom: 8px; color: #404040;">Top Products by Revenue</h3>
         <table class="data-table">
             <thead>
                 <tr>
@@ -246,7 +246,7 @@
             </table>
         </div>
 
-        <h3 style="margin-bottom: 8px; color: #334155;">Stock Levels</h3>
+        <h3 style="margin-bottom: 8px; color: #404040;">Stock Levels</h3>
         <table class="data-table">
             <thead>
                 <tr>
@@ -304,7 +304,7 @@
             </table>
         </div>
 
-        <h3 style="margin-bottom: 8px; color: #334155;">Tax Collection by Period</h3>
+        <h3 style="margin-bottom: 8px; color: #404040;">Tax Collection by Period</h3>
         <table class="data-table">
             <thead>
                 <tr>

@@ -19,7 +19,7 @@ watch(
 
 const icons = { success: CircleCheck, error: CircleAlert, info: Info };
 const tones = {
-    success: 'border-green-200 bg-green-50 text-green-900 dark:border-green-900 dark:bg-green-950 dark:text-green-100',
+    success: 'border-brand-200 bg-brand-50 text-brand-900 dark:border-brand-900 dark:bg-brand-950 dark:text-brand-100',
     error: 'border-red-200 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950 dark:text-red-100',
     info: 'border-border bg-card text-card-foreground',
 };

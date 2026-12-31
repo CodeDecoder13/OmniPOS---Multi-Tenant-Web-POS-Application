@@ -66,9 +66,9 @@ const templates: Template[] = [
         key: 'feature',
         label: 'Feature Drop',
         icon: Sparkles,
-        color: 'text-purple-600 dark:text-purple-400',
-        borderColor: 'border-purple-300 dark:border-purple-600',
-        bgColor: 'bg-purple-50 dark:bg-purple-950/30',
+        color: 'text-brand-600 dark:text-brand-400',
+        borderColor: 'border-brand-300 dark:border-brand-600',
+        bgColor: 'bg-brand-50 dark:bg-brand-950/30',
         description: 'New features announcement',
     },
     {
@@ -143,7 +143,7 @@ function applyTemplate(key: string) {
 const typeBadge: Record<ReleaseNoteItemType, { label: string; class: string }> = {
     feature: { label: 'NEW', class: 'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400' },
     fix: { label: 'FIX', class: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' },
-    improvement: { label: 'IMP', class: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' },
+    improvement: { label: 'IMP', class: 'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400' },
 };
 
 function addItem() {
@@ -414,7 +414,7 @@ function submit() {
                                 <span class="text-xs font-medium text-muted-foreground">Status</span>
                                 <div>
                                     <Badge :class="form.is_published
-                                        ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                                        ? 'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400'
                                         : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'"
                                     >
                                         {{ form.is_published ? 'Published' : 'Draft' }}

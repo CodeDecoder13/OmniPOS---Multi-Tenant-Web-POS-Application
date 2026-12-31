@@ -104,7 +104,7 @@ function toggleExpand(id: number) {
                             <tr class="border-b last:border-0 dark:border-gray-800">
                                 <td class="px-4 py-3 font-medium">{{ log.admin?.name ?? 'System' }}</td>
                                 <td class="px-4 py-3">
-                                    <span class="inline-flex rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
+                                    <span class="inline-flex rounded-full bg-brand-100 px-2 py-0.5 text-xs font-medium text-brand-700 dark:bg-brand-900/30 dark:text-brand-400">
                                         {{ formatAction(log.action) }}
                                     </span>
                                 </td>

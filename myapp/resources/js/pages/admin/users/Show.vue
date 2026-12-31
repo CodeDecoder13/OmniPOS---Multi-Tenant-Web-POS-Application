@@ -59,7 +59,7 @@ function resetPassword() {
                                 <span
                                     class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium"
                                     :class="user.email_verified_at
-                                        ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                                        ? 'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400'
                                         : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'"
                                 >
                                     {{ user.email_verified_at ? 'Verified' : 'Unverified' }}
@@ -96,7 +96,7 @@ function resetPassword() {
                                 <span
                                     class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium"
                                     :class="tenant.is_active
-                                        ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                                        ? 'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400'
                                         : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'"
                                 >
                                     {{ tenant.is_active ? 'Active' : 'Inactive' }}

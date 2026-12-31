@@ -84,7 +84,7 @@ const breadcrumbs = [{ title: 'Reports', href: tenantUrl('reports') }];
         <div class="flex flex-col gap-4 p-4 sm:gap-6 sm:p-6">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-emerald-600 text-white shadow-md">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-md">
                         <BarChart3 class="h-5 w-5" />
                     </div>
                     <div>

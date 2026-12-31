@@ -46,7 +46,7 @@ const submitOtp = () => {
 
         <div
             v-if="status === 'verification-link-sent'"
-            class="mb-4 text-center text-sm font-medium text-green-600"
+            class="mb-4 text-center text-sm font-medium text-brand-600"
         >
             A new verification code has been sent to your email address.
         </div>

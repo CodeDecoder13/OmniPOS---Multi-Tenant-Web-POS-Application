@@ -113,7 +113,7 @@ const lineChartOptions = computed(() => ({
             animateGradually: { enabled: true, delay: 100 },
         },
     },
-    colors: ['#14b8a6'],
+    colors: ['#26a85b'],
     stroke: { width: 3, curve: 'smooth' as const },
     fill: {
         type: 'gradient',
@@ -130,11 +130,11 @@ const lineChartOptions = computed(() => ({
         categories: props.salesTrend.map(d => d.day),
         axisBorder: { show: false },
         axisTicks: { show: false },
-        labels: { style: { colors: isDark.value ? '#64748b' : '#9ca3af', fontSize: '11px' } },
+        labels: { style: { colors: isDark.value ? '#737373' : '#a3a3a3', fontSize: '11px' } },
     },
     yaxis: {
         labels: {
-            style: { colors: isDark.value ? '#64748b' : '#9ca3af', fontSize: '11px' },
+            style: { colors: isDark.value ? '#737373' : '#a3a3a3', fontSize: '11px' },
             formatter: (val: number) => formatCurrencyShort(val),
         },
     },
@@ -145,8 +145,8 @@ const lineChartOptions = computed(() => ({
     },
     markers: {
         size: 4,
-        colors: ['#14b8a6'],
-        strokeColors: isDark.value ? '#0f172a' : '#fff',
+        colors: ['#26a85b'],
+        strokeColors: isDark.value ? '#171717' : '#fff',
         strokeWidth: 2,
         hover: { size: 6 },
     },
@@ -174,10 +174,10 @@ const statusLabels: Record<string, string> = {
     refunded: 'Refunded',
 };
 const statusColors: Record<string, string> = {
-    completed: '#14b8a6',
+    completed: '#26a85b',
     pending: '#fbbf24',
     voided: '#f87171',
-    refunded: '#a78bfa',
+    refunded: '#45bc77',
 };
 
 const orderStatusEntries = computed(() => Object.entries(props.ordersByStatus));
@@ -189,9 +189,9 @@ const orderStatusOptions = computed(() => ({
         background: 'transparent',
         animations: { enabled: true, easing: 'easeinout', speed: 600 },
     },
-    colors: orderStatusEntries.value.map(([k]) => statusColors[k] || '#9ca3af'),
+    colors: orderStatusEntries.value.map(([k]) => statusColors[k] || '#a3a3a3'),
     labels: orderStatusEntries.value.map(([k]) => statusLabels[k] || k),
-    stroke: { width: 2, colors: [isDark.value ? '#0f172a' : '#ffffff'] },
+    stroke: { width: 2, colors: [isDark.value ? '#171717' : '#ffffff'] },
     plotOptions: {
         pie: {
             donut: {
@@ -204,7 +204,7 @@ const orderStatusOptions = computed(() => ({
     legend: {
         position: 'bottom' as const,
         fontSize: '11px',
-        labels: { colors: isDark.value ? '#64748b' : '#9ca3af' },
+        labels: { colors: isDark.value ? '#737373' : '#a3a3a3' },
         markers: { size: 6, shape: 'circle' as const },
         itemMargin: { horizontal: 8, vertical: 4 },
     },
@@ -224,11 +224,11 @@ const methodLabels: Record<string, string> = {
     other: 'Other',
 };
 const methodColors: Record<string, string> = {
-    cash: '#14b8a6',
-    card: '#38bdf8',
+    cash: '#26a85b',
+    card: '#7dd3a1',
     e_wallet: '#fbbf24',
-    bank_transfer: '#a78bfa',
-    other: '#94a3b8',
+    bank_transfer: '#45bc77',
+    other: '#a3a3a3',
 };
 
 const paymentEntries = computed(() => Object.entries(props.paymentsByMethod));
@@ -240,9 +240,9 @@ const paymentOptions = computed(() => ({
         background: 'transparent',
         animations: { enabled: true, easing: 'easeinout', speed: 600 },
     },
-    colors: paymentEntries.value.map(([k]) => methodColors[k] || '#9ca3af'),
+    colors: paymentEntries.value.map(([k]) => methodColors[k] || '#a3a3a3'),
     labels: paymentEntries.value.map(([k]) => methodLabels[k] || k),
-    stroke: { width: 2, colors: [isDark.value ? '#0f172a' : '#ffffff'] },
+    stroke: { width: 2, colors: [isDark.value ? '#171717' : '#ffffff'] },
     plotOptions: {
         pie: {
             donut: {
@@ -255,7 +255,7 @@ const paymentOptions = computed(() => ({
     legend: {
         position: 'bottom' as const,
         fontSize: '11px',
-        labels: { colors: isDark.value ? '#64748b' : '#9ca3af' },
+        labels: { colors: isDark.value ? '#737373' : '#a3a3a3' },
         markers: { size: 6, shape: 'circle' as const },
         itemMargin: { horizontal: 8, vertical: 4 },
     },
@@ -284,7 +284,7 @@ const ordersTab = ref('status');
 const topProductsBarOptions = computed(() => ({
     chart: { type: 'bar' as const, height: 256, toolbar: { show: false }, fontFamily: 'inherit', background: 'transparent' },
     plotOptions: { bar: { horizontal: true, borderRadius: 4, barHeight: '60%' } },
-    colors: ['#14b8a6'],
+    colors: ['#26a85b'],
     fill: {
         type: 'gradient',
         gradient: {
@@ -295,20 +295,20 @@ const topProductsBarOptions = computed(() => ({
             opacityTo: 0.85,
             stops: [0, 100],
             colorStops: [
-                { offset: 0, color: '#14b8a6', opacity: 1 },
-                { offset: 100, color: '#34d399', opacity: 0.9 },
+                { offset: 0, color: '#26a85b', opacity: 1 },
+                { offset: 100, color: '#45bc77', opacity: 0.9 },
             ],
         },
     },
     xaxis: {
         categories: props.topProducts.map(p => p.name),
         labels: {
-            style: { colors: isDark.value ? '#64748b' : '#9ca3af', fontSize: '11px' },
+            style: { colors: isDark.value ? '#737373' : '#a3a3a3', fontSize: '11px' },
             formatter: (val: number) => formatCurrencyShort(val),
         },
     },
     yaxis: {
-        labels: { style: { colors: isDark.value ? '#64748b' : '#9ca3af', fontSize: '11px' } },
+        labels: { style: { colors: isDark.value ? '#737373' : '#a3a3a3', fontSize: '11px' } },
     },
     grid: { borderColor: isDark.value ? 'rgba(148,163,184,0.06)' : 'rgba(156,163,175,0.12)', strokeDashArray: 4 },
     dataLabels: { enabled: false },
@@ -434,9 +434,9 @@ const topProductsBarSeries = computed(() => [{ name: 'Revenue', data: props.topP
                         <Link
                             v-if="can('users.invite')"
                             :href="tenantUrl('users')"
-                            class="flex items-center gap-2 rounded-lg bg-white/50 dark:bg-white/[0.04] p-2.5 border border-white/20 dark:border-white/[0.06] transition hover:bg-sky-50/80 dark:hover:bg-sky-900/20 hover:border-sky-200/50 dark:hover:border-sky-800/30"
+                            class="flex items-center gap-2 rounded-lg bg-white/50 dark:bg-white/[0.04] p-2.5 border border-white/20 dark:border-white/[0.06] transition hover:bg-brand-50/80 dark:hover:bg-brand-900/20 hover:border-brand-200/50 dark:hover:border-brand-800/30"
                         >
-                            <UserPlus class="h-3.5 w-3.5 text-sky-500 shrink-0" />
+                            <UserPlus class="h-3.5 w-3.5 text-brand-500 shrink-0" />
                             <span class="text-xs font-medium">Add Team Member</span>
                         </Link>
                         <Link
@@ -451,7 +451,7 @@ const topProductsBarSeries = computed(() => [{ name: 'Revenue', data: props.topP
                             v-if="can('pos.access')"
                             :href="tenantUrl('pos')"
                             target="_blank"
-                            class="flex items-center gap-2 rounded-lg bg-gradient-to-r from-brand-500/10 to-emerald-500/10 p-2.5 border border-brand-200/30 dark:border-brand-800/30 transition hover:from-brand-500/20 hover:to-emerald-500/20"
+                            class="flex items-center gap-2 rounded-lg bg-gradient-to-r from-brand-500/10 to-brand-500/10 p-2.5 border border-brand-200/30 dark:border-brand-800/30 transition hover:from-brand-500/20 hover:to-brand-500/20"
                         >
                             <ShoppingCart class="h-3.5 w-3.5 text-brand-500 shrink-0" />
                             <span class="text-xs font-medium text-brand-700 dark:text-brand-400">{{ $t('dashboard.openPos') }}</span>
@@ -461,19 +461,19 @@ const topProductsBarSeries = computed(() => [{ name: 'Revenue', data: props.topP
             </div>
 
             <!-- Row 2: AI Insights -->
-            <Card v-if="aiInsights" class="gap-0 relative overflow-hidden rounded-xl p-5 border border-violet-200/30 dark:border-violet-500/10">
-                <div class="absolute inset-0 bg-gradient-to-r from-violet-500/[0.03] via-purple-500/[0.05] to-fuchsia-500/[0.03] dark:from-violet-500/[0.06] dark:via-purple-500/[0.08] dark:to-fuchsia-500/[0.06]"></div>
+            <Card v-if="aiInsights" class="gap-0 relative overflow-hidden rounded-xl p-5 border border-brand-200/30 dark:border-brand-500/10">
+                <div class="absolute inset-0 bg-gradient-to-r from-brand-500/[0.03] via-brand-500/[0.05] to-brand-500/[0.03] dark:from-brand-500/[0.06] dark:via-brand-500/[0.08] dark:to-brand-500/[0.06]"></div>
                 <div class="relative">
                     <div class="mb-4 flex items-center justify-between">
                         <div class="flex items-center gap-2">
-                            <div class="rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 p-2 shadow-md shadow-violet-500/20">
+                            <div class="rounded-lg bg-gradient-to-br from-brand-500 to-brand-600 p-2 shadow-md shadow-brand-500/20">
                                 <Sparkles class="h-4 w-4 text-white" />
                             </div>
                             <h3 class="font-semibold">AI Insights</h3>
-                            <span class="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-medium text-violet-600 dark:bg-violet-900/30 dark:text-violet-400">Beta</span>
+                            <span class="rounded-full bg-brand-100 px-2 py-0.5 text-[10px] font-medium text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">Beta</span>
                             <InfoTip text="Insights are calculated from statistics on your own sales data." />
                         </div>
-                        <Link :href="tenantUrl('ai-insights')" class="flex items-center gap-1 text-xs font-medium text-violet-600 hover:text-violet-700 dark:text-violet-400 dark:hover:text-violet-300">
+                        <Link :href="tenantUrl('ai-insights')" class="flex items-center gap-1 text-xs font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300">
                             View all insights <ArrowUpRight class="h-3 w-3" />
                         </Link>
                     </div>
@@ -488,7 +488,7 @@ const topProductsBarSeries = computed(() => [{ name: 'Revenue', data: props.topP
                         </div>
                         <div class="rounded-lg bg-white/60 p-4 dark:bg-white/[0.05] border border-white/30 dark:border-white/[0.08] backdrop-blur-sm">
                             <p class="mb-1 flex items-center gap-1.5 text-xs text-muted-foreground">7-Day Forecast<InfoTip text="Estimated from your recent daily averages." /></p>
-                            <p class="text-lg font-bold text-violet-600 dark:text-violet-400">{{ formatCurrency(aiInsights.projected_revenue_7d) }}</p>
+                            <p class="text-lg font-bold text-brand-600 dark:text-brand-400">{{ formatCurrency(aiInsights.projected_revenue_7d) }}</p>
                             <p class="text-xs text-muted-foreground">projected revenue</p>
                         </div>
                     </div>

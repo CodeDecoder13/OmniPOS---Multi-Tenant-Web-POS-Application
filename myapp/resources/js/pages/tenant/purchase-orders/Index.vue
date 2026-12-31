@@ -77,9 +77,9 @@ function onFilterChange(key: string, value: string | number | boolean | Record<s
 function statusDotClass(status: string) {
     const map: Record<string, string> = {
         draft: 'bg-gray-50 text-gray-600 ring-gray-200 dark:bg-gray-900/30 dark:text-gray-400 dark:ring-gray-700',
-        sent: 'bg-blue-50 text-blue-700 ring-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:ring-blue-800',
+        sent: 'bg-brand-50 text-brand-700 ring-brand-200 dark:bg-brand-900/30 dark:text-brand-300 dark:ring-brand-800',
         partial: 'bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:ring-amber-800',
-        received: 'bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:ring-emerald-800',
+        received: 'bg-brand-50 text-brand-700 ring-brand-200 dark:bg-brand-900/30 dark:text-brand-300 dark:ring-brand-800',
         cancelled: 'bg-red-50 text-red-700 ring-red-200 dark:bg-red-900/30 dark:text-red-300 dark:ring-red-800',
     };
     return map[status] ?? map.draft;
@@ -88,9 +88,9 @@ function statusDotClass(status: string) {
 function statusDot(status: string) {
     const map: Record<string, string> = {
         draft: 'bg-gray-400',
-        sent: 'bg-blue-500',
+        sent: 'bg-brand-500',
         partial: 'bg-amber-500',
-        received: 'bg-emerald-500',
+        received: 'bg-brand-500',
         cancelled: 'bg-red-500',
     };
     return map[status] ?? 'bg-gray-400';
@@ -172,8 +172,8 @@ const breadcrumbs = [{ title: 'Purchase Orders', href: tenantUrl('purchase-order
             <!-- Stats Cards -->
             <div class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
                 <div class="flex items-center gap-3 rounded-xl border bg-card p-4">
-                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-100 dark:bg-indigo-900/40">
-                        <ClipboardList class="h-4.5 w-4.5 text-indigo-600 dark:text-indigo-400" />
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-100 dark:bg-brand-900/40">
+                        <ClipboardList class="h-4.5 w-4.5 text-brand-600 dark:text-brand-400" />
                     </div>
                     <div>
                         <p class="text-2xl font-bold">{{ stats.total }}</p>
@@ -190,8 +190,8 @@ const breadcrumbs = [{ title: 'Purchase Orders', href: tenantUrl('purchase-order
                     </div>
                 </div>
                 <div class="flex items-center gap-3 rounded-xl border bg-card p-4">
-                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/40">
-                        <Send class="h-4.5 w-4.5 text-blue-600 dark:text-blue-400" />
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-100 dark:bg-brand-900/40">
+                        <Send class="h-4.5 w-4.5 text-brand-600 dark:text-brand-400" />
                     </div>
                     <div>
                         <p class="text-2xl font-bold">{{ stats.sentPartial }}</p>
@@ -199,8 +199,8 @@ const breadcrumbs = [{ title: 'Purchase Orders', href: tenantUrl('purchase-order
                     </div>
                 </div>
                 <div class="flex items-center gap-3 rounded-xl border bg-card p-4">
-                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-900/40">
-                        <CheckCircle class="h-4.5 w-4.5 text-emerald-600 dark:text-emerald-400" />
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-100 dark:bg-brand-900/40">
+                        <CheckCircle class="h-4.5 w-4.5 text-brand-600 dark:text-brand-400" />
                     </div>
                     <div>
                         <p class="text-2xl font-bold">{{ stats.received }}</p>

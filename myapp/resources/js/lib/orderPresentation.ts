@@ -65,18 +65,18 @@ return { tone: 'none', label: 'Not collected', method, methodKey: payment.method
 }
 
 export const paymentToneClass: Record<PaymentTone, string> = {
-    paid: 'bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:ring-emerald-800',
+    paid: 'bg-brand-50 text-brand-700 ring-brand-200 dark:bg-brand-900/30 dark:text-brand-300 dark:ring-brand-800',
     unpaid: 'bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:ring-amber-800',
     failed: 'bg-red-50 text-red-700 ring-red-200 dark:bg-red-900/30 dark:text-red-300 dark:ring-red-800',
-    refunded: 'bg-blue-50 text-blue-700 ring-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:ring-blue-800',
-    none: 'bg-slate-100 text-slate-600 ring-slate-200 dark:bg-slate-800/60 dark:text-slate-300 dark:ring-slate-700',
+    refunded: 'bg-brand-50 text-brand-700 ring-brand-200 dark:bg-brand-900/30 dark:text-brand-300 dark:ring-brand-800',
+    none: 'bg-gray-100 text-gray-600 ring-gray-200 dark:bg-gray-800/60 dark:text-gray-300 dark:ring-gray-700',
 };
 
 export const statusMeta: Record<string, { label: string; pill: string; dot: string }> = {
     pending: { label: 'Pending', pill: 'bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:ring-amber-800', dot: 'bg-amber-500' },
-    completed: { label: 'Completed', pill: 'bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:ring-emerald-800', dot: 'bg-emerald-500' },
+    completed: { label: 'Completed', pill: 'bg-brand-50 text-brand-700 ring-brand-200 dark:bg-brand-900/30 dark:text-brand-300 dark:ring-brand-800', dot: 'bg-brand-500' },
     voided: { label: 'Voided', pill: 'bg-red-50 text-red-700 ring-red-200 dark:bg-red-900/30 dark:text-red-300 dark:ring-red-800', dot: 'bg-red-500' },
-    refunded: { label: 'Refunded', pill: 'bg-blue-50 text-blue-700 ring-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:ring-blue-800', dot: 'bg-blue-500' },
+    refunded: { label: 'Refunded', pill: 'bg-brand-50 text-brand-700 ring-brand-200 dark:bg-brand-900/30 dark:text-brand-300 dark:ring-brand-800', dot: 'bg-brand-500' },
 };
 
 export function isOnlineOrder(order: Pick<Order, 'channel' | 'notes'>): boolean {

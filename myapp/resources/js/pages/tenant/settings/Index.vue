@@ -461,7 +461,7 @@ const taxPreview = computed(() => {
                     </div>
                     <span
                         class="rounded-full px-3 py-1 text-xs font-semibold"
-                        :class="sociamart.status === 'attention' ? 'bg-red-100 text-red-700' : sociamart.status === 'ok' ? 'bg-green-100 text-green-700' : 'bg-muted text-muted-foreground'"
+                        :class="sociamart.status === 'attention' ? 'bg-red-100 text-red-700' : sociamart.status === 'ok' ? 'bg-brand-100 text-brand-700' : 'bg-muted text-muted-foreground'"
                     >
                         {{ sociamart.status === 'attention' ? 'Needs attention' : sociamart.status === 'ok' ? 'Working' : 'Off' }}
                     </span>

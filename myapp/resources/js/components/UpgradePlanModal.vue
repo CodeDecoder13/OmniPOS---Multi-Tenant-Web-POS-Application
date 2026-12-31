@@ -132,7 +132,7 @@ function isUpgrade(plan: PlanData): boolean {
                     <!-- Features list -->
                     <ul v-if="plan.features?.length" class="mb-4 flex-1 space-y-1.5 text-sm">
                         <li v-for="(feature, i) in plan.features" :key="i" class="flex items-start gap-2">
-                            <Check class="mt-0.5 h-3.5 w-3.5 shrink-0 text-green-500" />
+                            <Check class="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-500" />
                             <span>{{ feature }}</span>
                         </li>
                     </ul>

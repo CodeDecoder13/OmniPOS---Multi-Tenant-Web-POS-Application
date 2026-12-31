@@ -80,8 +80,8 @@ const breadcrumbs = [{ title: 'Shifts', href: tenantUrl('shifts') }];
             <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                 <div class="rounded-xl border bg-card p-4">
                     <div class="flex items-center gap-3">
-                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-950/50">
-                            <Timer class="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 dark:bg-brand-950/50">
+                            <Timer class="h-4 w-4 text-brand-600 dark:text-brand-400" />
                         </div>
                         <div class="min-w-0">
                             <p class="truncate text-xs text-muted-foreground">Total Shifts</p>
@@ -91,8 +91,8 @@ const breadcrumbs = [{ title: 'Shifts', href: tenantUrl('shifts') }];
                 </div>
                 <div class="rounded-xl border bg-card p-4">
                     <div class="flex items-center gap-3">
-                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950/50">
-                            <PlayCircle class="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 dark:bg-brand-950/50">
+                            <PlayCircle class="h-4 w-4 text-brand-600 dark:text-brand-400" />
                         </div>
                         <div class="min-w-0">
                             <p class="truncate text-xs text-muted-foreground">Open</p>
@@ -113,8 +113,8 @@ const breadcrumbs = [{ title: 'Shifts', href: tenantUrl('shifts') }];
                 </div>
                 <div class="rounded-xl border bg-card p-4">
                     <div class="flex items-center gap-3">
-                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-purple-50 dark:bg-purple-950/50">
-                            <DollarSign class="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 dark:bg-brand-950/50">
+                            <DollarSign class="h-4 w-4 text-brand-600 dark:text-brand-400" />
                         </div>
                         <div class="min-w-0">
                             <p class="truncate text-xs text-muted-foreground">Total Sales</p>
@@ -181,9 +181,9 @@ const breadcrumbs = [{ title: 'Shifts', href: tenantUrl('shifts') }];
                             <td class="px-4 py-3 text-center">
                                 <span
                                     v-if="shift.status === 'open'"
-                                    class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:ring-emerald-800"
+                                    class="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700 ring-1 ring-inset ring-brand-200 dark:bg-brand-950/50 dark:text-brand-300 dark:ring-brand-800"
                                 >
-                                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                                    <span class="h-1.5 w-1.5 rounded-full bg-brand-500" />
                                     Open
                                 </span>
                                 <span

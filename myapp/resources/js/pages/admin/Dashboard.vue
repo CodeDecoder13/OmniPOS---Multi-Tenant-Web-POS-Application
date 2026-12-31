@@ -58,7 +58,7 @@ const revenueChartOptions = computed(() => ({
     chart: { ...chartBase.chart, type: 'area' as const },
     xaxis: { categories: props.revenueTrend.labels, labels: { style: { fontSize: '10px' }, rotate: -45, rotateAlways: false }, axisBorder: { show: false }, tickAmount: 6 },
     yaxis: { labels: { formatter: (val: number) => `₱${val.toLocaleString()}`, style: { fontSize: '10px' } } },
-    colors: ['#0d9488'],
+    colors: ['#167d3d'],
     tooltip: { y: { formatter: (val: number) => `₱${val.toLocaleString('en-PH', { minimumFractionDigits: 2 })}` } },
 }));
 
@@ -69,7 +69,7 @@ const loginTrendOptions = computed(() => ({
     chart: { ...chartBase.chart, type: 'area' as const },
     xaxis: { categories: props.loginTrend.labels, labels: { style: { fontSize: '10px' }, rotate: -45, rotateAlways: false }, axisBorder: { show: false }, tickAmount: 6 },
     yaxis: { labels: { formatter: (val: number) => Math.round(val).toString(), style: { fontSize: '10px' } } },
-    colors: ['#3b82f6'],
+    colors: ['#1b9e4b'],
     tooltip: { y: { formatter: (val: number) => `${val} logins` } },
 }));
 
@@ -80,7 +80,7 @@ const pageVisitTrendOptions = computed(() => ({
     chart: { ...chartBase.chart, type: 'area' as const },
     xaxis: { categories: props.pageVisitTrend.labels, labels: { style: { fontSize: '10px' }, rotate: -45, rotateAlways: false }, axisBorder: { show: false }, tickAmount: 6 },
     yaxis: { labels: { formatter: (val: number) => Math.round(val).toString(), style: { fontSize: '10px' } } },
-    colors: ['#8b5cf6', '#f59e0b'],
+    colors: ['#1b9e4b', '#f59e0b'],
     tooltip: { y: { formatter: (val: number) => `${val} visits` } },
 }));
 
@@ -92,7 +92,7 @@ const pageVisitTrendSeries = computed(() => ([
 const planChartOptions = computed(() => ({
     chart: { type: 'donut' as const, fontFamily: 'inherit' },
     labels: props.planDistribution.map(p => p.name),
-    colors: ['#0d9488', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6'],
+    colors: ['#167d3d', '#1b9e4b', '#f59e0b', '#ef4444', '#1b9e4b'],
     legend: { position: 'bottom' as const, fontSize: '11px' },
     plotOptions: { pie: { donut: { size: '70%' } } },
 }));
@@ -130,7 +130,7 @@ function timeAgo(dateStr: string): string {
                 </div>
                 <div class="rounded-xl border bg-white p-3 shadow-sm dark:border-gray-800 dark:bg-gray-900">
                     <div class="flex items-center gap-2.5">
-                        <div class="rounded-lg p-1.5 text-green-600 bg-green-100 dark:bg-green-900/30"><TrendingUp class="h-3.5 w-3.5" /></div>
+                        <div class="rounded-lg p-1.5 text-brand-600 bg-brand-100 dark:bg-brand-900/30"><TrendingUp class="h-3.5 w-3.5" /></div>
                         <div><p class="text-[11px] text-muted-foreground">Active Tenants</p><p class="text-base font-bold leading-tight">{{ stats.active_tenants }}</p></div>
                     </div>
                 </div>
@@ -148,13 +148,13 @@ function timeAgo(dateStr: string): string {
                 </div>
                 <div class="rounded-xl border bg-white p-3 shadow-sm dark:border-gray-800 dark:bg-gray-900">
                     <div class="flex items-center gap-2.5">
-                        <div class="rounded-lg p-1.5 text-purple-600 bg-purple-100 dark:bg-purple-900/30"><UserPlus class="h-3.5 w-3.5" /></div>
+                        <div class="rounded-lg p-1.5 text-brand-600 bg-brand-100 dark:bg-brand-900/30"><UserPlus class="h-3.5 w-3.5" /></div>
                         <div><p class="text-[11px] text-muted-foreground">New Signups</p><p class="text-base font-bold leading-tight">{{ stats.new_signups }}</p></div>
                     </div>
                 </div>
                 <div class="rounded-xl border bg-white p-3 shadow-sm dark:border-gray-800 dark:bg-gray-900">
                     <div class="flex items-center gap-2.5">
-                        <div class="rounded-lg p-1.5 text-indigo-600 bg-indigo-100 dark:bg-indigo-900/30"><Clock class="h-3.5 w-3.5" /></div>
+                        <div class="rounded-lg p-1.5 text-brand-600 bg-brand-100 dark:bg-brand-900/30"><Clock class="h-3.5 w-3.5" /></div>
                         <div><p class="text-[11px] text-muted-foreground">Trial Tenants</p><p class="text-base font-bold leading-tight">{{ stats.trial_tenants }}</p></div>
                     </div>
                 </div>
@@ -170,19 +170,19 @@ function timeAgo(dateStr: string): string {
             <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
                 <div class="rounded-xl border bg-white p-3 shadow-sm dark:border-gray-800 dark:bg-gray-900">
                     <div class="flex items-center gap-2.5">
-                        <div class="rounded-lg p-1.5 text-emerald-600 bg-emerald-100 dark:bg-emerald-900/30"><Activity class="h-3.5 w-3.5" /></div>
+                        <div class="rounded-lg p-1.5 text-brand-600 bg-brand-100 dark:bg-brand-900/30"><Activity class="h-3.5 w-3.5" /></div>
                         <div><p class="text-[11px] text-muted-foreground">Active Sessions</p><p class="text-base font-bold leading-tight">{{ userActivity.active_sessions }}</p></div>
                     </div>
                 </div>
                 <div class="rounded-xl border bg-white p-3 shadow-sm dark:border-gray-800 dark:bg-gray-900">
                     <div class="flex items-center gap-2.5">
-                        <div class="rounded-lg p-1.5 text-blue-600 bg-blue-100 dark:bg-blue-900/30"><LogIn class="h-3.5 w-3.5" /></div>
+                        <div class="rounded-lg p-1.5 text-brand-600 bg-brand-100 dark:bg-brand-900/30"><LogIn class="h-3.5 w-3.5" /></div>
                         <div><p class="text-[11px] text-muted-foreground">Logins Today</p><p class="text-base font-bold leading-tight">{{ userActivity.logins_today }}</p></div>
                     </div>
                 </div>
                 <div class="rounded-xl border bg-white p-3 shadow-sm dark:border-gray-800 dark:bg-gray-900">
                     <div class="flex items-center gap-2.5">
-                        <div class="rounded-lg p-1.5 text-violet-600 bg-violet-100 dark:bg-violet-900/30"><Eye class="h-3.5 w-3.5" /></div>
+                        <div class="rounded-lg p-1.5 text-brand-600 bg-brand-100 dark:bg-brand-900/30"><Eye class="h-3.5 w-3.5" /></div>
                         <div><p class="text-[11px] text-muted-foreground">Page Visits Today</p><p class="text-base font-bold leading-tight">{{ pageVisits.visits_today }}</p></div>
                     </div>
                 </div>

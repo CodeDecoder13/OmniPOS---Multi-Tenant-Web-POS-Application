@@ -131,8 +131,8 @@ const breadcrumbs = [{ title: 'Suppliers', href: tenantUrl('suppliers') }];
             <!-- Stats Cards -->
             <div class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
                 <div class="flex items-center gap-3 rounded-xl border bg-card p-4">
-                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-100 dark:bg-indigo-900/40">
-                        <Truck class="h-4.5 w-4.5 text-indigo-600 dark:text-indigo-400" />
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-100 dark:bg-brand-900/40">
+                        <Truck class="h-4.5 w-4.5 text-brand-600 dark:text-brand-400" />
                     </div>
                     <div>
                         <p class="text-2xl font-bold">{{ stats.total }}</p>
@@ -140,8 +140,8 @@ const breadcrumbs = [{ title: 'Suppliers', href: tenantUrl('suppliers') }];
                     </div>
                 </div>
                 <div class="flex items-center gap-3 rounded-xl border bg-card p-4">
-                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-900/40">
-                        <CheckCircle class="h-4.5 w-4.5 text-emerald-600 dark:text-emerald-400" />
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-100 dark:bg-brand-900/40">
+                        <CheckCircle class="h-4.5 w-4.5 text-brand-600 dark:text-brand-400" />
                     </div>
                     <div>
                         <p class="text-2xl font-bold">{{ stats.active }}</p>
@@ -158,8 +158,8 @@ const breadcrumbs = [{ title: 'Suppliers', href: tenantUrl('suppliers') }];
                     </div>
                 </div>
                 <div class="flex items-center gap-3 rounded-xl border bg-card p-4">
-                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/40">
-                        <Package class="h-4.5 w-4.5 text-purple-600 dark:text-purple-400" />
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-100 dark:bg-brand-900/40">
+                        <Package class="h-4.5 w-4.5 text-brand-600 dark:text-brand-400" />
                     </div>
                     <div>
                         <p class="text-2xl font-bold">{{ stats.totalProducts }}</p>
@@ -219,9 +219,9 @@ const breadcrumbs = [{ title: 'Suppliers', href: tenantUrl('suppliers') }];
                             <td class="px-3 py-3 text-center sm:px-4">
                                 <span
                                     v-if="supplier.is_active"
-                                    class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:ring-emerald-800"
+                                    class="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700 ring-1 ring-inset ring-brand-200 dark:bg-brand-900/30 dark:text-brand-300 dark:ring-brand-800"
                                 >
-                                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                                    <span class="h-1.5 w-1.5 rounded-full bg-brand-500" />
                                     Active
                                 </span>
                                 <span

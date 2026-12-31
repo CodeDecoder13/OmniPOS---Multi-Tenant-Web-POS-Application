@@ -191,12 +191,12 @@ function formatType(type: string) {
 
 function typeBadgeClasses(type: string) {
     const map: Record<string, string> = {
-        percentage: 'bg-blue-50 text-blue-700 ring-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:ring-blue-800',
-        fixed: 'bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:ring-emerald-800',
-        buy_x_get_y: 'bg-purple-50 text-purple-700 ring-purple-200 dark:bg-purple-900/30 dark:text-purple-300 dark:ring-purple-800',
+        percentage: 'bg-brand-50 text-brand-700 ring-brand-200 dark:bg-brand-900/30 dark:text-brand-300 dark:ring-brand-800',
+        fixed: 'bg-brand-50 text-brand-700 ring-brand-200 dark:bg-brand-900/30 dark:text-brand-300 dark:ring-brand-800',
+        buy_x_get_y: 'bg-brand-50 text-brand-700 ring-brand-200 dark:bg-brand-900/30 dark:text-brand-300 dark:ring-brand-800',
         student: 'bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:ring-amber-800',
         pwd: 'bg-brand-50 text-brand-700 ring-brand-200 dark:bg-brand-900/30 dark:text-brand-300 dark:ring-brand-800',
-        senior_citizen: 'bg-rose-50 text-rose-700 ring-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:ring-rose-800',
+        senior_citizen: 'bg-red-50 text-red-700 ring-red-200 dark:bg-red-900/30 dark:text-red-300 dark:ring-red-800',
     };
     return map[type] ?? 'bg-gray-50 text-gray-700 ring-gray-200 dark:bg-gray-900/30 dark:text-gray-300 dark:ring-gray-800';
 }
@@ -237,8 +237,8 @@ const breadcrumbs = [{ title: 'Promotions', href: tenantUrl('promotions') }];
             <!-- Stats Cards -->
             <div class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
                 <div class="flex items-center gap-3 rounded-xl border bg-card p-4">
-                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-100 dark:bg-indigo-900/40">
-                        <Tag class="h-4.5 w-4.5 text-indigo-600 dark:text-indigo-400" />
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-100 dark:bg-brand-900/40">
+                        <Tag class="h-4.5 w-4.5 text-brand-600 dark:text-brand-400" />
                     </div>
                     <div>
                         <p class="text-2xl font-bold">{{ stats.total }}</p>
@@ -246,8 +246,8 @@ const breadcrumbs = [{ title: 'Promotions', href: tenantUrl('promotions') }];
                     </div>
                 </div>
                 <div class="flex items-center gap-3 rounded-xl border bg-card p-4">
-                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-900/40">
-                        <CheckCircle class="h-4.5 w-4.5 text-emerald-600 dark:text-emerald-400" />
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-100 dark:bg-brand-900/40">
+                        <CheckCircle class="h-4.5 w-4.5 text-brand-600 dark:text-brand-400" />
                     </div>
                     <div>
                         <p class="text-2xl font-bold">{{ stats.active }}</p>
@@ -324,8 +324,8 @@ const breadcrumbs = [{ title: 'Promotions', href: tenantUrl('promotions') }];
                                 <span>{{ promo.name }}</span>
                                 <!-- Mobile: show status under name -->
                                 <span class="mt-1 block sm:hidden">
-                                    <span v-if="promo.is_active" class="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">
-                                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                                    <span v-if="promo.is_active" class="inline-flex items-center gap-1 text-xs text-brand-600 dark:text-brand-400">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-brand-500" />
                                         Active
                                     </span>
                                     <span v-else class="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
@@ -349,9 +349,9 @@ const breadcrumbs = [{ title: 'Promotions', href: tenantUrl('promotions') }];
                             <td class="hidden px-3 py-3 text-center sm:table-cell sm:px-4">
                                 <span
                                     v-if="promo.is_active"
-                                    class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:ring-emerald-800"
+                                    class="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700 ring-1 ring-inset ring-brand-200 dark:bg-brand-900/30 dark:text-brand-300 dark:ring-brand-800"
                                 >
-                                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                                    <span class="h-1.5 w-1.5 rounded-full bg-brand-500" />
                                     Active
                                 </span>
                                 <span
@@ -560,9 +560,9 @@ const breadcrumbs = [{ title: 'Promotions', href: tenantUrl('promotions') }];
                             <p class="text-xs font-medium text-muted-foreground">Status</p>
                             <span
                                 v-if="viewPromo.is_active"
-                                class="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:ring-emerald-800"
+                                class="mt-1 inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700 ring-1 ring-inset ring-brand-200 dark:bg-brand-900/30 dark:text-brand-300 dark:ring-brand-800"
                             >
-                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                                <span class="h-1.5 w-1.5 rounded-full bg-brand-500" />
                                 Active
                             </span>
                             <span

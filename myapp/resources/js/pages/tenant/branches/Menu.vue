@@ -222,7 +222,7 @@ function saveChanges() {
                             </td>
                             <td class="px-4 py-3 text-right tabular-nums font-medium">
                                 <span
-                                    :class="overrides[product.id]?.custom_price !== '' ? 'text-blue-600 dark:text-blue-400' : ''"
+                                    :class="overrides[product.id]?.custom_price !== '' ? 'text-brand-600 dark:text-brand-400' : ''"
                                 >
                                     {{ getEffectivePrice(product) }}
                                 </span>

@@ -20,7 +20,7 @@ so everything below marked PLACEHOLDER must be replaced before launch.
 | Social share image | `public/og-image.png` (1200x630; this is the one the meta tags use) and `public/og-image.svg` (source) |
 | Domain in static files | `public/sitemap.xml` and `public/robots.txt` hard-code `pos.sociamart.com`. Replace it with the real domain. |
 
-The placeholder palette is indigo (`#4f46e5`). The PNG/ICO files were generated from the same colour; regenerate
+The palette is green (`#1b9e4b`), white and grey. The PNG/ICO files were generated from the same colour; regenerate
 them from the real logo.
 
 ## Deliberately not changed

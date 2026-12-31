@@ -1,6 +1,6 @@
 <svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
   <!-- PLACEHOLDER social image. Replace with the real SociaMart artwork (see docs/branding.md). -->
-  <rect width="1200" height="630" fill="#4f46e5"/>
+  <rect width="1200" height="630" fill="#1b9e4b"/>
   <text x="90" y="300" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="72" font-weight="800" fill="#ffffff">SociaMart POS</text>
   <text x="94" y="380" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="32" fill="#c7d2fe">The point of sale for SociaMart sellers</text>
   <text x="94" y="560" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" fill="#c7d2fe">pos.sociamart.com</text>

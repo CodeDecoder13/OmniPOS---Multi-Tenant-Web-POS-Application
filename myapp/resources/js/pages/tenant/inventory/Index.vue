@@ -324,7 +324,7 @@ function typeBadgeVariant(type: string): 'default' | 'secondary' | 'destructive'
                                 </div>
                             </td>
                             <td class="hidden px-3 py-3 md:table-cell sm:px-4">{{ item.branch?.name ?? '—' }}</td>
-                            <td class="px-3 py-3 text-right font-mono font-semibold tabular-nums sm:px-4" :class="isLowStock(item) ? 'text-red-600' : 'text-green-600'">
+                            <td class="px-3 py-3 text-right font-mono font-semibold tabular-nums sm:px-4" :class="isLowStock(item) ? 'text-red-600' : 'text-brand-600'">
                                 {{ item.quantity_on_hand }}
                             </td>
                             <td class="hidden px-3 py-3 text-right font-mono tabular-nums lg:table-cell sm:px-4">
@@ -407,7 +407,7 @@ function typeBadgeVariant(type: string): 'default' | 'secondary' | 'destructive'
 
                     <div class="rounded-md bg-muted px-3 py-2">
                         <span class="text-sm text-muted-foreground">Resulting stock: </span>
-                        <span class="font-mono font-semibold" :class="resultingStock < 0 ? 'text-red-600' : 'text-green-600'">
+                        <span class="font-mono font-semibold" :class="resultingStock < 0 ? 'text-red-600' : 'text-brand-600'">
                             {{ resultingStock }}
                         </span>
                     </div>
@@ -499,7 +499,7 @@ function typeBadgeVariant(type: string): 'default' | 'secondary' | 'destructive'
                                     <Badge :variant="typeBadgeVariant(adj.type)" class="text-xs">
                                         {{ typeLabel(adj.type) }}
                                     </Badge>
-                                    <span class="font-mono font-semibold" :class="adj.quantity_change > 0 ? 'text-green-600' : 'text-red-600'">
+                                    <span class="font-mono font-semibold" :class="adj.quantity_change > 0 ? 'text-brand-600' : 'text-red-600'">
                                         {{ adj.quantity_change > 0 ? '+' : '' }}{{ adj.quantity_change }}
                                     </span>
                                     <span class="text-xs text-muted-foreground">

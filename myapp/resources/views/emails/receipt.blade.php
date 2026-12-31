@@ -27,17 +27,17 @@
 
     {{-- Body --}}
     <tr>
-    <td style="background-color: #ffffff; padding: 32px 40px; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0;">
+    <td style="background-color: #ffffff; padding: 32px 40px; border-left: 1px solid #e5e5e5; border-right: 1px solid #e5e5e5;">
 
-        <h2 style="margin: 0 0 20px; color: #0f172a; font-size: 20px; font-weight: 600;">Your Receipt</h2>
+        <h2 style="margin: 0 0 20px; color: #171717; font-size: 20px; font-weight: 600;">Your Receipt</h2>
 
         @php
             $storeName = $tenant->data['store_name'] ?? $tenant->name;
             $customerName = $order->customer->name ?? 'Valued Customer';
         @endphp
 
-        <p style="margin: 0 0 8px; color: #334155; font-size: 15px; line-height: 1.6;">Hi {{ $customerName }},</p>
-        <p style="margin: 0 0 24px; color: #334155; font-size: 15px; line-height: 1.6;">
+        <p style="margin: 0 0 8px; color: #404040; font-size: 15px; line-height: 1.6;">Hi {{ $customerName }},</p>
+        <p style="margin: 0 0 24px; color: #404040; font-size: 15px; line-height: 1.6;">
             Thank you for your purchase at <strong>{{ $storeName }}</strong>. Here's your receipt.
         </p>
 
@@ -48,21 +48,21 @@
                 <span style="color: {{ config('brand.color') }}; font-size: 14px; font-weight: 600; display: block; margin-bottom: 12px;">Order Details</span>
                 <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
                 <tr>
-                    <td style="padding-bottom: 6px; color: #64748b; font-size: 13px;">Order Number:</td>
-                    <td style="padding-bottom: 6px; color: #0f172a; font-size: 13px; font-weight: 600; text-align: right;">{{ $order->order_number }}</td>
+                    <td style="padding-bottom: 6px; color: #737373; font-size: 13px;">Order Number:</td>
+                    <td style="padding-bottom: 6px; color: #171717; font-size: 13px; font-weight: 600; text-align: right;">{{ $order->order_number }}</td>
                 </tr>
                 <tr>
-                    <td style="padding-bottom: 6px; color: #64748b; font-size: 13px;">Date & Time:</td>
-                    <td style="padding-bottom: 6px; color: #0f172a; font-size: 13px; font-weight: 600; text-align: right;">{{ $order->created_at->format('M d, Y h:i A') }}</td>
+                    <td style="padding-bottom: 6px; color: #737373; font-size: 13px;">Date & Time:</td>
+                    <td style="padding-bottom: 6px; color: #171717; font-size: 13px; font-weight: 600; text-align: right;">{{ $order->created_at->format('M d, Y h:i A') }}</td>
                 </tr>
                 <tr>
-                    <td style="padding-bottom: 6px; color: #64748b; font-size: 13px;">Order Type:</td>
-                    <td style="padding-bottom: 6px; color: #0f172a; font-size: 13px; font-weight: 600; text-align: right;">{{ $order->order_type->label() }}</td>
+                    <td style="padding-bottom: 6px; color: #737373; font-size: 13px;">Order Type:</td>
+                    <td style="padding-bottom: 6px; color: #171717; font-size: 13px; font-weight: 600; text-align: right;">{{ $order->order_type->label() }}</td>
                 </tr>
                 @if($order->table)
                 <tr>
-                    <td style="color: #64748b; font-size: 13px;">Table:</td>
-                    <td style="color: #0f172a; font-size: 13px; font-weight: 600; text-align: right;">{{ $order->table->name }}</td>
+                    <td style="color: #737373; font-size: 13px;">Table:</td>
+                    <td style="color: #171717; font-size: 13px; font-weight: 600; text-align: right;">{{ $order->table->name }}</td>
                 </tr>
                 @endif
                 </table>
@@ -71,65 +71,65 @@
         </table>
 
         {{-- Items --}}
-        <span style="color: #0f172a; font-size: 14px; font-weight: 600; display: block; margin-bottom: 12px;">Items Ordered</span>
-        <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin-bottom: 24px; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
+        <span style="color: #171717; font-size: 14px; font-weight: 600; display: block; margin-bottom: 12px;">Items Ordered</span>
+        <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin-bottom: 24px; border: 1px solid #e5e5e5; border-radius: 8px; overflow: hidden;">
         <tr style="background-color: {{ config('brand.color_tint') }};">
-            <td style="padding: 10px 16px; color: {{ config('brand.color') }}; font-size: 12px; font-weight: 600; text-transform: uppercase; border-bottom: 1px solid #e2e8f0;">Item</td>
-            <td style="padding: 10px 16px; color: {{ config('brand.color') }}; font-size: 12px; font-weight: 600; text-transform: uppercase; text-align: center; border-bottom: 1px solid #e2e8f0;">Qty</td>
-            <td style="padding: 10px 16px; color: {{ config('brand.color') }}; font-size: 12px; font-weight: 600; text-transform: uppercase; text-align: right; border-bottom: 1px solid #e2e8f0;">Price</td>
+            <td style="padding: 10px 16px; color: {{ config('brand.color') }}; font-size: 12px; font-weight: 600; text-transform: uppercase; border-bottom: 1px solid #e5e5e5;">Item</td>
+            <td style="padding: 10px 16px; color: {{ config('brand.color') }}; font-size: 12px; font-weight: 600; text-transform: uppercase; text-align: center; border-bottom: 1px solid #e5e5e5;">Qty</td>
+            <td style="padding: 10px 16px; color: {{ config('brand.color') }}; font-size: 12px; font-weight: 600; text-transform: uppercase; text-align: right; border-bottom: 1px solid #e5e5e5;">Price</td>
         </tr>
         @foreach($order->items as $index => $item)
-        <tr style="{{ $index % 2 !== 0 ? 'background-color: #f8fafc;' : '' }}">
-            <td style="padding: 10px 16px; color: #334155; font-size: 13px;{{ !$loop->last ? ' border-bottom: 1px solid #e2e8f0;' : '' }}">
+        <tr style="{{ $index % 2 !== 0 ? 'background-color: #fafafa;' : '' }}">
+            <td style="padding: 10px 16px; color: #404040; font-size: 13px;{{ !$loop->last ? ' border-bottom: 1px solid #e5e5e5;' : '' }}">
                 {{ $item->product_name }}
                 @if($item->staff)
-                <br /><span style="color: #64748b; font-size: 12px;">with {{ $item->staff->name }}@if($item->assistant) &amp; {{ $item->assistant->name }}@endif</span>
+                <br /><span style="color: #737373; font-size: 12px;">with {{ $item->staff->name }}@if($item->assistant) &amp; {{ $item->assistant->name }}@endif</span>
                 @endif
                 @if($item->variations && $item->variations->count() > 0)
                     @foreach($item->variations as $variation)
-                    <br /><span style="color: #64748b; font-size: 12px;">&nbsp;&nbsp;{{ $variation->variation_group_name }}: {{ $variation->option_name }}@if($variation->price_modifier > 0) (+&#8369;{{ number_format($variation->price_modifier, 2) }})@endif</span>
+                    <br /><span style="color: #737373; font-size: 12px;">&nbsp;&nbsp;{{ $variation->variation_group_name }}: {{ $variation->option_name }}@if($variation->price_modifier > 0) (+&#8369;{{ number_format($variation->price_modifier, 2) }})@endif</span>
                     @endforeach
                 @endif
                 @if($item->itemAddons && $item->itemAddons->count() > 0)
                     @foreach($item->itemAddons as $addon)
-                    <br /><span style="color: #64748b; font-size: 12px;">&nbsp;&nbsp;+ {{ $addon->addon_name }} (&#8369;{{ number_format($addon->addon_price, 2) }})</span>
+                    <br /><span style="color: #737373; font-size: 12px;">&nbsp;&nbsp;+ {{ $addon->addon_name }} (&#8369;{{ number_format($addon->addon_price, 2) }})</span>
                     @endforeach
                 @endif
                 @if($item->notes)
-                    <br /><span style="color: #94a3b8; font-size: 12px; font-style: italic;">&nbsp;&nbsp;Note: {{ $item->notes }}</span>
+                    <br /><span style="color: #a3a3a3; font-size: 12px; font-style: italic;">&nbsp;&nbsp;Note: {{ $item->notes }}</span>
                 @endif
             </td>
-            <td style="padding: 10px 16px; color: #334155; font-size: 13px; text-align: center; vertical-align: top;{{ !$loop->last ? ' border-bottom: 1px solid #e2e8f0;' : '' }}">{{ $item->quantity }}</td>
-            <td style="padding: 10px 16px; color: #0f172a; font-size: 13px; font-weight: 600; text-align: right; vertical-align: top;{{ !$loop->last ? ' border-bottom: 1px solid #e2e8f0;' : '' }}">&#8369;{{ number_format($item->subtotal, 2) }}</td>
+            <td style="padding: 10px 16px; color: #404040; font-size: 13px; text-align: center; vertical-align: top;{{ !$loop->last ? ' border-bottom: 1px solid #e5e5e5;' : '' }}">{{ $item->quantity }}</td>
+            <td style="padding: 10px 16px; color: #171717; font-size: 13px; font-weight: 600; text-align: right; vertical-align: top;{{ !$loop->last ? ' border-bottom: 1px solid #e5e5e5;' : '' }}">&#8369;{{ number_format($item->subtotal, 2) }}</td>
         </tr>
         @endforeach
         </table>
 
         {{-- Order Summary --}}
-        <span style="color: #0f172a; font-size: 14px; font-weight: 600; display: block; margin-bottom: 12px;">Order Summary</span>
-        <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin-bottom: 24px; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
-        <tr style="background-color: #f8fafc;">
-            <td style="padding: 10px 16px; color: #64748b; font-size: 13px; border-bottom: 1px solid #e2e8f0;">Subtotal</td>
-            <td style="padding: 10px 16px; color: #0f172a; font-size: 13px; font-weight: 600; text-align: right; border-bottom: 1px solid #e2e8f0;">&#8369;{{ number_format($order->subtotal, 2) }}</td>
+        <span style="color: #171717; font-size: 14px; font-weight: 600; display: block; margin-bottom: 12px;">Order Summary</span>
+        <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin-bottom: 24px; border: 1px solid #e5e5e5; border-radius: 8px; overflow: hidden;">
+        <tr style="background-color: #fafafa;">
+            <td style="padding: 10px 16px; color: #737373; font-size: 13px; border-bottom: 1px solid #e5e5e5;">Subtotal</td>
+            <td style="padding: 10px 16px; color: #171717; font-size: 13px; font-weight: 600; text-align: right; border-bottom: 1px solid #e5e5e5;">&#8369;{{ number_format($order->subtotal, 2) }}</td>
         </tr>
         @if($order->discount_amount > 0)
         <tr>
-            <td style="padding: 10px 16px; color: #64748b; font-size: 13px; border-bottom: 1px solid #e2e8f0;">Discount</td>
-            <td style="padding: 10px 16px; color: #dc2626; font-size: 13px; font-weight: 600; text-align: right; border-bottom: 1px solid #e2e8f0;">-&#8369;{{ number_format($order->discount_amount, 2) }}</td>
+            <td style="padding: 10px 16px; color: #737373; font-size: 13px; border-bottom: 1px solid #e5e5e5;">Discount</td>
+            <td style="padding: 10px 16px; color: #dc2626; font-size: 13px; font-weight: 600; text-align: right; border-bottom: 1px solid #e5e5e5;">-&#8369;{{ number_format($order->discount_amount, 2) }}</td>
         </tr>
         @endif
         @if($order->promotion_discount > 0)
-        <tr style="background-color: #f8fafc;">
-            <td style="padding: 10px 16px; color: #64748b; font-size: 13px; border-bottom: 1px solid #e2e8f0;">
+        <tr style="background-color: #fafafa;">
+            <td style="padding: 10px 16px; color: #737373; font-size: 13px; border-bottom: 1px solid #e5e5e5;">
                 Promo{{ $order->promotion ? ' (' . $order->promotion->code . ')' : '' }}
             </td>
-            <td style="padding: 10px 16px; color: #dc2626; font-size: 13px; font-weight: 600; text-align: right; border-bottom: 1px solid #e2e8f0;">-&#8369;{{ number_format($order->promotion_discount, 2) }}</td>
+            <td style="padding: 10px 16px; color: #dc2626; font-size: 13px; font-weight: 600; text-align: right; border-bottom: 1px solid #e5e5e5;">-&#8369;{{ number_format($order->promotion_discount, 2) }}</td>
         </tr>
         @endif
         @if($order->tax_amount > 0)
         <tr>
-            <td style="padding: 10px 16px; color: #64748b; font-size: 13px; border-bottom: 1px solid #e2e8f0;">Tax</td>
-            <td style="padding: 10px 16px; color: #0f172a; font-size: 13px; font-weight: 600; text-align: right; border-bottom: 1px solid #e2e8f0;">&#8369;{{ number_format($order->tax_amount, 2) }}</td>
+            <td style="padding: 10px 16px; color: #737373; font-size: 13px; border-bottom: 1px solid #e5e5e5;">Tax</td>
+            <td style="padding: 10px 16px; color: #171717; font-size: 13px; font-weight: 600; text-align: right; border-bottom: 1px solid #e5e5e5;">&#8369;{{ number_format($order->tax_amount, 2) }}</td>
         </tr>
         @endif
         <tr style="background-color: {{ config('brand.color_tint') }};">
@@ -140,35 +140,35 @@
 
         {{-- Payment Details --}}
         @if($order->payments && $order->payments->count() > 0)
-        <span style="color: #0f172a; font-size: 14px; font-weight: 600; display: block; margin-bottom: 12px;">Payment Details</span>
-        <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin-bottom: 24px; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
+        <span style="color: #171717; font-size: 14px; font-weight: 600; display: block; margin-bottom: 12px;">Payment Details</span>
+        <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin-bottom: 24px; border: 1px solid #e5e5e5; border-radius: 8px; overflow: hidden;">
         @foreach($order->payments as $payment)
-        <tr style="background-color: #f8fafc;">
-            <td style="padding: 10px 16px; color: #64748b; font-size: 13px; border-bottom: 1px solid #e2e8f0;">Method</td>
-            <td style="padding: 10px 16px; color: #0f172a; font-size: 13px; font-weight: 600; text-align: right; border-bottom: 1px solid #e2e8f0;">{{ $payment->method->label() }}</td>
+        <tr style="background-color: #fafafa;">
+            <td style="padding: 10px 16px; color: #737373; font-size: 13px; border-bottom: 1px solid #e5e5e5;">Method</td>
+            <td style="padding: 10px 16px; color: #171717; font-size: 13px; font-weight: 600; text-align: right; border-bottom: 1px solid #e5e5e5;">{{ $payment->method->label() }}</td>
         </tr>
         <tr>
-            <td style="padding: 10px 16px; color: #64748b; font-size: 13px; border-bottom: 1px solid #e2e8f0;">Amount Paid</td>
-            <td style="padding: 10px 16px; color: #0f172a; font-size: 13px; font-weight: 600; text-align: right; border-bottom: 1px solid #e2e8f0;">&#8369;{{ number_format($payment->amount, 2) }}</td>
+            <td style="padding: 10px 16px; color: #737373; font-size: 13px; border-bottom: 1px solid #e5e5e5;">Amount Paid</td>
+            <td style="padding: 10px 16px; color: #171717; font-size: 13px; font-weight: 600; text-align: right; border-bottom: 1px solid #e5e5e5;">&#8369;{{ number_format($payment->amount, 2) }}</td>
         </tr>
         @if($payment->method === \App\Enums\PaymentMethod::Cash)
         @if($payment->amount_tendered)
-        <tr style="background-color: #f8fafc;">
-            <td style="padding: 10px 16px; color: #64748b; font-size: 13px; border-bottom: 1px solid #e2e8f0;">Tendered</td>
-            <td style="padding: 10px 16px; color: #0f172a; font-size: 13px; font-weight: 600; text-align: right; border-bottom: 1px solid #e2e8f0;">&#8369;{{ number_format($payment->amount_tendered, 2) }}</td>
+        <tr style="background-color: #fafafa;">
+            <td style="padding: 10px 16px; color: #737373; font-size: 13px; border-bottom: 1px solid #e5e5e5;">Tendered</td>
+            <td style="padding: 10px 16px; color: #171717; font-size: 13px; font-weight: 600; text-align: right; border-bottom: 1px solid #e5e5e5;">&#8369;{{ number_format($payment->amount_tendered, 2) }}</td>
         </tr>
         @endif
         @if($payment->change_amount > 0)
         <tr>
-            <td style="padding: 10px 16px; color: #64748b; font-size: 13px;{{ !$loop->last ? ' border-bottom: 1px solid #e2e8f0;' : '' }}">Change</td>
-            <td style="padding: 10px 16px; color: #0f172a; font-size: 13px; font-weight: 600; text-align: right;{{ !$loop->last ? ' border-bottom: 1px solid #e2e8f0;' : '' }}">&#8369;{{ number_format($payment->change_amount, 2) }}</td>
+            <td style="padding: 10px 16px; color: #737373; font-size: 13px;{{ !$loop->last ? ' border-bottom: 1px solid #e5e5e5;' : '' }}">Change</td>
+            <td style="padding: 10px 16px; color: #171717; font-size: 13px; font-weight: 600; text-align: right;{{ !$loop->last ? ' border-bottom: 1px solid #e5e5e5;' : '' }}">&#8369;{{ number_format($payment->change_amount, 2) }}</td>
         </tr>
         @endif
         @endif
         @if($payment->reference_number)
-        <tr style="background-color: #f8fafc;">
-            <td style="padding: 10px 16px; color: #64748b; font-size: 13px;{{ !$loop->last ? ' border-bottom: 1px solid #e2e8f0;' : '' }}">Reference #</td>
-            <td style="padding: 10px 16px; color: #0f172a; font-size: 13px; font-weight: 600; text-align: right;{{ !$loop->last ? ' border-bottom: 1px solid #e2e8f0;' : '' }}">{{ $payment->reference_number }}</td>
+        <tr style="background-color: #fafafa;">
+            <td style="padding: 10px 16px; color: #737373; font-size: 13px;{{ !$loop->last ? ' border-bottom: 1px solid #e5e5e5;' : '' }}">Reference #</td>
+            <td style="padding: 10px 16px; color: #171717; font-size: 13px; font-weight: 600; text-align: right;{{ !$loop->last ? ' border-bottom: 1px solid #e5e5e5;' : '' }}">{{ $payment->reference_number }}</td>
         </tr>
         @endif
         @endforeach
@@ -187,7 +187,7 @@
         @php
             $footerMessage = $tenant->data['receipt_footer'] ?? null;
         @endphp
-        <p style="margin: 0; color: #334155; font-size: 15px; line-height: 1.6; text-align: center;">
+        <p style="margin: 0; color: #404040; font-size: 15px; line-height: 1.6; text-align: center;">
             {{ $footerMessage ?? 'Thank you for your purchase!' }}
         </p>
 
@@ -196,9 +196,9 @@
 
     {{-- Footer --}}
     <tr>
-    <td style="background-color: #f8fafc; padding: 20px 40px; text-align: center; border-radius: 0 0 8px 8px; border: 1px solid #e2e8f0; border-top: none;">
-        <p style="margin: 0; color: #94a3b8; font-size: 13px;">&copy; {{ date('Y') }} {{ config('brand.name') }}. All rights reserved.</p>
-        <p style="margin: 6px 0 0; color: #94a3b8; font-size: 12px;">{{ config('brand.footer_credit') }}</p>
+    <td style="background-color: #fafafa; padding: 20px 40px; text-align: center; border-radius: 0 0 8px 8px; border: 1px solid #e5e5e5; border-top: none;">
+        <p style="margin: 0; color: #a3a3a3; font-size: 13px;">&copy; {{ date('Y') }} {{ config('brand.name') }}. All rights reserved.</p>
+        <p style="margin: 6px 0 0; color: #a3a3a3; font-size: 12px;">{{ config('brand.footer_credit') }}</p>
     </td>
     </tr>
 

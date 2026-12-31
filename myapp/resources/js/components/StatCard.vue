@@ -20,12 +20,12 @@ withDefaults(
 defineEmits<{ click: [] }>();
 
 const tones = {
-    indigo: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-400',
+    indigo: 'bg-brand-100 text-brand-600 dark:bg-brand-900/40 dark:text-brand-400',
     red: 'bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-400',
-    emerald: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-400',
-    purple: 'bg-purple-100 text-purple-600 dark:bg-purple-900/40 dark:text-purple-400',
+    emerald: 'bg-brand-100 text-brand-600 dark:bg-brand-900/40 dark:text-brand-400',
+    purple: 'bg-brand-100 text-brand-600 dark:bg-brand-900/40 dark:text-brand-400',
     amber: 'bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-400',
-    sky: 'bg-sky-100 text-sky-600 dark:bg-sky-900/40 dark:text-sky-400',
+    sky: 'bg-brand-100 text-brand-600 dark:bg-brand-900/40 dark:text-brand-400',
 };
 
 </script>

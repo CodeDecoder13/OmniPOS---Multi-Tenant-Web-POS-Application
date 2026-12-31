@@ -174,7 +174,7 @@ const breadcrumbs = [
                         <div class="flex flex-wrap items-center gap-2">
                             <h1 class="font-mono text-2xl font-bold tracking-tight">{{ order.order_number }}</h1>
                             <OrderStatusPill :status="order.status" />
-                            <span v-if="online" class="inline-flex items-center gap-1 rounded-full bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700 ring-1 ring-inset ring-violet-200 dark:bg-violet-900/30 dark:text-violet-300 dark:ring-violet-800"><Globe2 class="h-3.5 w-3.5" />SociaMart online order</span>
+                            <span v-if="online" class="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700 ring-1 ring-inset ring-brand-200 dark:bg-brand-900/30 dark:text-brand-300 dark:ring-brand-800"><Globe2 class="h-3.5 w-3.5" />SociaMart online order</span>
                         </div>
                         <p class="mt-1 text-sm text-muted-foreground">Placed {{ formatDate(order.created_at) }} · {{ unitCount }} {{ unitCount === 1 ? 'item' : 'items' }}</p>
                     </div>
@@ -199,7 +199,7 @@ const breadcrumbs = [
                         <span
                             class="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ring-4 ring-card transition-colors"
                             :class="i <= timeline.reached
-                                ? (timeline.ended === 'voided' && i === timeline.reached ? 'bg-red-500 text-white' : timeline.ended === 'refunded' && i === timeline.reached ? 'bg-blue-500 text-white' : 'bg-emerald-500 text-white')
+                                ? (timeline.ended === 'voided' && i === timeline.reached ? 'bg-red-500 text-white' : timeline.ended === 'refunded' && i === timeline.reached ? 'bg-brand-500 text-white' : 'bg-brand-500 text-white')
                                 : 'bg-muted text-muted-foreground'"
                         >
                             <XCircle v-if="timeline.ended === 'voided' && i === timeline.reached" class="h-4 w-4" />
@@ -208,7 +208,7 @@ const breadcrumbs = [
                         </span>
                         <span class="text-xs font-medium" :class="i <= timeline.reached ? 'text-foreground' : 'text-muted-foreground'">{{ step === 'Payment' && i <= timeline.reached ? 'Paid' : step }}</span>
                     </div>
-                    <div v-if="i < timeline.steps.length - 1" class="mx-2 mb-5 h-0.5 flex-1 rounded-full sm:mx-4" :class="i < timeline.reached ? 'bg-emerald-500' : 'bg-muted'" />
+                    <div v-if="i < timeline.steps.length - 1" class="mx-2 mb-5 h-0.5 flex-1 rounded-full sm:mx-4" :class="i < timeline.reached ? 'bg-brand-500' : 'bg-muted'" />
                 </li>
             </ol>
 
@@ -238,7 +238,7 @@ const breadcrumbs = [
                         <div class="space-y-2 border-t bg-muted/20 px-5 py-4 text-sm">
                             <div class="flex justify-between"><span class="text-muted-foreground">Subtotal</span><span class="tabular-nums">{{ formatCurrency(order.subtotal) }}</span></div>
                             <div v-if="shipping > 0" class="flex justify-between"><span class="text-muted-foreground">Shipping fee</span><span class="tabular-nums">{{ formatCurrency(shipping) }}</span></div>
-                            <div v-if="Number(order.discount_amount) > 0" class="flex justify-between text-emerald-600 dark:text-emerald-400">
+                            <div v-if="Number(order.discount_amount) > 0" class="flex justify-between text-brand-600 dark:text-brand-400">
                                 <span>Discount <span v-if="order.discount_type === 'percentage'" class="text-xs">({{ order.discount_amount }}%)</span></span>
                                 <span class="tabular-nums">-{{ formatCurrency(order.discount_amount) }}</span>
                             </div>

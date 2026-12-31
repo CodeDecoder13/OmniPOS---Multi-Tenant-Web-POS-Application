@@ -104,7 +104,7 @@ onUnmounted(() => {
                 <DropdownMenuLabel class="p-0 text-sm font-semibold">Notifications</DropdownMenuLabel>
                 <button
                     v-if="unreadCount > 0"
-                    class="text-xs text-blue-600 hover:underline dark:text-blue-400"
+                    class="text-xs text-brand-600 hover:underline dark:text-brand-400"
                     @click.stop="markAllRead"
                 >
                     Mark all read
@@ -119,12 +119,12 @@ onUnmounted(() => {
                     v-for="n in notifications"
                     :key="n.id"
                     class="flex w-full items-start gap-3 border-b px-4 py-3 text-left transition-colors last:border-b-0 hover:bg-muted/50"
-                    :class="{ 'bg-blue-50/50 dark:bg-blue-950/20': !n.read_at }"
+                    :class="{ 'bg-brand-50/50 dark:bg-brand-950/20': !n.read_at }"
                     @click.stop="!n.read_at && markOneRead(n.id)"
                 >
                     <div
                         class="mt-1 h-2 w-2 shrink-0 rounded-full"
-                        :class="n.read_at ? 'bg-transparent' : 'bg-blue-500'"
+                        :class="n.read_at ? 'bg-transparent' : 'bg-brand-500'"
                     />
                     <div class="min-w-0 flex-1">
                         <p class="text-sm leading-snug">{{ n.data.message }}</p>

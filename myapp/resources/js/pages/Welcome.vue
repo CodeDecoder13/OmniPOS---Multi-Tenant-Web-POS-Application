@@ -15,6 +15,7 @@ import {
 } from 'lucide-vue-next';
 import { ref, onMounted, onUnmounted } from 'vue';
 import BrandMark from '@/components/BrandMark.vue';
+import BrandWordmark from '@/components/BrandWordmark.vue';
 import PlanCards from '@/components/PlanCards.vue';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -441,7 +442,7 @@ function declineCookies() {
             <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
                 <a href="/" class="flex items-center gap-2" :aria-label="`${brand.name} — Go to homepage`">
                     <BrandMark class="h-9 w-9 text-base" />
-                    <span class="text-xl font-bold">{{ brand.name }}</span>
+                    <BrandWordmark class="text-xl" />
                 </a>
 
                 <!-- Desktop nav -->
@@ -577,7 +578,7 @@ function declineCookies() {
                                 <div class="flex gap-1.5">
                                     <div class="h-3 w-3 rounded-full bg-red-400"></div>
                                     <div class="h-3 w-3 rounded-full bg-yellow-400"></div>
-                                    <div class="h-3 w-3 rounded-full bg-green-400"></div>
+                                    <div class="h-3 w-3 rounded-full bg-brand-400"></div>
                                 </div>
                                 <div class="mx-auto rounded-md bg-gray-200 px-4 py-1 text-xs text-gray-500 dark:bg-gray-700 dark:text-gray-400">{{ brand.domain }}/pos</div>
                             </div>
@@ -621,11 +622,11 @@ function declineCookies() {
                                 </div>
                             </div>
                             <!-- Floating badges -->
-                            <div class="badge-float-1 absolute -right-3 top-16 rounded-lg border border-green-200 bg-white px-3 py-1.5 text-xs font-medium shadow-lg dark:border-green-800 dark:bg-gray-800">
-                                <span class="text-green-600">✓</span> Payment received
+                            <div class="badge-float-1 absolute -right-3 top-16 rounded-lg border border-brand-200 bg-white px-3 py-1.5 text-xs font-medium shadow-lg dark:border-brand-800 dark:bg-gray-800">
+                                <span class="text-brand-600">✓</span> Payment received
                             </div>
-                            <div class="badge-float-2 absolute -left-3 bottom-20 rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-medium shadow-lg dark:border-blue-800 dark:bg-gray-800">
-                                <span class="text-blue-600">📊</span> 12 orders today
+                            <div class="badge-float-2 absolute -left-3 bottom-20 rounded-lg border border-brand-200 bg-white px-3 py-1.5 text-xs font-medium shadow-lg dark:border-brand-800 dark:bg-gray-800">
+                                <span class="text-brand-600">📊</span> 12 orders today
                             </div>
                         </div>
                     </div>
@@ -658,10 +659,10 @@ function declineCookies() {
                     <div class="text-sm text-gray-600 dark:text-gray-400">Modules</div>
                 </div>
                 <div class="group flex flex-col items-center gap-2 text-center">
-                    <div class="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 transition group-hover:scale-110 dark:bg-emerald-900/30 dark:text-emerald-400">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-600 transition group-hover:scale-110 dark:bg-brand-900/30 dark:text-brand-400">
                         <Building2 class="h-5 w-5" />
                     </div>
-                    <div class="text-3xl font-extrabold text-emerald-600 tabular-nums sm:text-4xl">{{ countUpValues.total_businesses.toLocaleString() }}</div>
+                    <div class="text-3xl font-extrabold text-brand-600 tabular-nums sm:text-4xl">{{ countUpValues.total_businesses.toLocaleString() }}</div>
                     <div class="text-sm text-gray-600 dark:text-gray-400">Stores Set Up</div>
                 </div>
             </div>
@@ -784,7 +785,7 @@ function declineCookies() {
                                             </div>
                                             <div class="flex items-center gap-4">
                                                 <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">{{ branch.sales }}</span>
-                                                <span class="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700 dark:bg-green-900/30 dark:text-green-400">{{ branch.status }}</span>
+                                                <span class="rounded-full bg-brand-100 px-2 py-0.5 text-xs font-medium text-brand-700 dark:bg-brand-900/30 dark:text-brand-400">{{ branch.status }}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -823,7 +824,7 @@ function declineCookies() {
                                         <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Kitchen Orders</span>
                                         <div class="flex gap-2">
                                             <span class="rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-medium text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400">3 Pending</span>
-                                            <span class="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">2 Preparing</span>
+                                            <span class="rounded-full bg-brand-100 px-2 py-0.5 text-xs font-medium text-brand-700 dark:bg-brand-900/30 dark:text-brand-400">2 Preparing</span>
                                         </div>
                                     </div>
                                     <div class="space-y-3">
@@ -843,8 +844,8 @@ function declineCookies() {
                                                 class="rounded-full px-2.5 py-0.5 text-xs font-medium"
                                                 :class="{
                                                     'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400': order.color === 'yellow',
-                                                    'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400': order.color === 'blue',
-                                                    'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400': order.color === 'green',
+                                                    'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300': order.color === 'blue',
+                                                    'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400': order.color === 'green',
                                                 }"
                                             >{{ order.status }}</span>
                                         </div>
@@ -862,8 +863,8 @@ function declineCookies() {
                                         ]" :key="i" class="rounded-lg border border-gray-200 bg-white px-4 py-3 dark:border-gray-700 dark:bg-gray-800">
                                             <div class="flex items-center justify-between">
                                                 <div class="flex items-center gap-3">
-                                                    <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/30">
-                                                        <Tag class="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                                                    <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-100 dark:bg-brand-900/30">
+                                                        <Tag class="h-4 w-4 text-brand-600 dark:text-brand-400" />
                                                     </div>
                                                     <div>
                                                         <div class="text-sm font-medium text-gray-800 dark:text-gray-200">{{ promo.name }}</div>
@@ -871,7 +872,7 @@ function declineCookies() {
                                                     </div>
                                                 </div>
                                                 <div class="text-right">
-                                                    <div class="text-sm font-bold text-purple-600 dark:text-purple-400">{{ promo.type }}</div>
+                                                    <div class="text-sm font-bold text-brand-600 dark:text-brand-400">{{ promo.type }}</div>
                                                     <div class="text-xs text-gray-400">{{ promo.usage }} used</div>
                                                 </div>
                                             </div>
@@ -900,8 +901,8 @@ function declineCookies() {
                                                 <span
                                                     class="rounded-full px-2 py-0.5 text-xs font-medium"
                                                     :class="{
-                                                        'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400': po.color === 'green',
-                                                        'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400': po.color === 'blue',
+                                                        'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400': po.color === 'green',
+                                                        'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300': po.color === 'blue',
                                                         'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400': po.color === 'gray',
                                                     }"
                                                 >{{ po.status }}</span>
@@ -931,7 +932,7 @@ function declineCookies() {
                                                 <span
                                                     class="rounded-full px-2 py-0.5 text-xs font-medium"
                                                     :class="{
-                                                        'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400': shift.color === 'green',
+                                                        'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400': shift.color === 'green',
                                                         'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400': shift.color === 'gray',
                                                     }"
                                                 >{{ shift.status }}</span>
@@ -971,7 +972,7 @@ function declineCookies() {
                                 <div class="flex gap-1.5">
                                     <div class="h-3 w-3 rounded-full bg-red-400"></div>
                                     <div class="h-3 w-3 rounded-full bg-yellow-400"></div>
-                                    <div class="h-3 w-3 rounded-full bg-green-400"></div>
+                                    <div class="h-3 w-3 rounded-full bg-brand-400"></div>
                                 </div>
                             </div>
                             <div class="flex gap-4 p-5">
@@ -1027,12 +1028,12 @@ function declineCookies() {
                                     <div class="text-xs text-gray-500">Revenue</div>
                                 </div>
                                 <div class="rounded-lg border border-gray-100 bg-gray-50 p-3 text-center dark:border-gray-800 dark:bg-gray-800/50">
-                                    <ShoppingCart class="mx-auto h-5 w-5 text-blue-600" />
+                                    <ShoppingCart class="mx-auto h-5 w-5 text-brand-600" />
                                     <div class="mt-2 text-lg font-bold">487</div>
                                     <div class="text-xs text-gray-500">Orders</div>
                                 </div>
                                 <div class="rounded-lg border border-gray-100 bg-gray-50 p-3 text-center dark:border-gray-800 dark:bg-gray-800/50">
-                                    <Activity class="mx-auto h-5 w-5 text-green-600" />
+                                    <Activity class="mx-auto h-5 w-5 text-brand-600" />
                                     <div class="mt-2 text-lg font-bold">+23%</div>
                                     <div class="text-xs text-gray-500">Growth</div>
                                 </div>
@@ -1051,14 +1052,14 @@ function declineCookies() {
                     </div>
                     <!-- Right: Text -->
                     <div>
-                        <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
+                        <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
                             <BarChart3 class="h-6 w-6" />
                         </div>
                         <h2 class="text-3xl font-bold">{{ showcases[1].title }}</h2>
                         <p class="mt-4 text-gray-600 dark:text-gray-400">{{ showcases[1].description }}</p>
                         <ul class="mt-6 space-y-3">
                             <li v-for="f in showcases[1].features" :key="f" class="flex items-center gap-3 text-sm text-gray-700 dark:text-gray-300">
-                                <Check class="h-4 w-4 shrink-0 text-blue-600" />
+                                <Check class="h-4 w-4 shrink-0 text-brand-600" />
                                 {{ f }}
                             </li>
                         </ul>
@@ -1112,7 +1113,7 @@ function declineCookies() {
                                         <span
                                             class="rounded-full px-2 py-0.5 text-xs font-medium"
                                             :class="{
-                                                'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400': item.color === 'green',
+                                                'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400': item.color === 'green',
                                                 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400': item.color === 'red',
                                                 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400': item.color === 'yellow',
                                             }"
@@ -1234,34 +1235,34 @@ function declineCookies() {
 
                     <!-- Column 2: Business Intelligence -->
                     <div class="rounded-2xl border border-gray-200 bg-white p-8 dark:border-gray-800 dark:bg-gray-900">
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
                             <TrendingUp class="h-6 w-6" />
                         </div>
                         <h3 class="mt-5 text-xl font-bold">Business Intelligence</h3>
                         <ul class="mt-6 space-y-4">
                             <li class="flex items-start gap-3 text-sm">
-                                <LineChart class="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+                                <LineChart class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
                                 <div>
                                     <span class="font-medium text-gray-900 dark:text-gray-100">End-of-Day Summary</span>
                                     <p class="mt-0.5 text-gray-500 dark:text-gray-400">Automated daily email reports</p>
                                 </div>
                             </li>
                             <li class="flex items-start gap-3 text-sm">
-                                <Star class="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+                                <Star class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
                                 <div>
                                     <span class="font-medium text-gray-900 dark:text-gray-100">Operator Performance Rankings</span>
                                     <p class="mt-0.5 text-gray-500 dark:text-gray-400">Track & compare staff metrics</p>
                                 </div>
                             </li>
                             <li class="flex items-start gap-3 text-sm">
-                                <PieChart class="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+                                <PieChart class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
                                 <div>
                                     <span class="font-medium text-gray-900 dark:text-gray-100">Branch Comparison Analytics</span>
                                     <p class="mt-0.5 text-gray-500 dark:text-gray-400">Side-by-side performance insights</p>
                                 </div>
                             </li>
                             <li class="flex items-start gap-3 text-sm">
-                                <FileSpreadsheet class="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+                                <FileSpreadsheet class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
                                 <div>
                                     <span class="font-medium text-gray-900 dark:text-gray-100">CSV/PDF Export</span>
                                     <p class="mt-0.5 text-gray-500 dark:text-gray-400">Export all reports instantly</p>
@@ -1272,34 +1273,34 @@ function declineCookies() {
 
                     <!-- Column 3: Enterprise Security -->
                     <div class="rounded-2xl border border-gray-200 bg-white p-8 dark:border-gray-800 dark:bg-gray-900">
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-100 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400">
                             <Lock class="h-6 w-6" />
                         </div>
                         <h3 class="mt-5 text-xl font-bold">Enterprise Security</h3>
                         <ul class="mt-6 space-y-4">
                             <li class="flex items-start gap-3 text-sm">
-                                <Fingerprint class="mt-0.5 h-4 w-4 shrink-0 text-purple-600" />
+                                <Fingerprint class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
                                 <div>
                                     <span class="font-medium text-gray-900 dark:text-gray-100">Two-Factor Authentication</span>
                                     <p class="mt-0.5 text-gray-500 dark:text-gray-400">TOTP-based 2FA for all users</p>
                                 </div>
                             </li>
                             <li class="flex items-start gap-3 text-sm">
-                                <ShieldCheck class="mt-0.5 h-4 w-4 shrink-0 text-purple-600" />
+                                <ShieldCheck class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
                                 <div>
                                     <span class="font-medium text-gray-900 dark:text-gray-100">50+ Granular Permissions</span>
                                     <p class="mt-0.5 text-gray-500 dark:text-gray-400">Fine-grained access control</p>
                                 </div>
                             </li>
                             <li class="flex items-start gap-3 text-sm">
-                                <Users class="mt-0.5 h-4 w-4 shrink-0 text-purple-600" />
+                                <Users class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
                                 <div>
                                     <span class="font-medium text-gray-900 dark:text-gray-100">Custom Role Creation</span>
                                     <p class="mt-0.5 text-gray-500 dark:text-gray-400">Build roles to fit your org</p>
                                 </div>
                             </li>
                             <li class="flex items-start gap-3 text-sm">
-                                <History class="mt-0.5 h-4 w-4 shrink-0 text-purple-600" />
+                                <History class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
                                 <div>
                                     <span class="font-medium text-gray-900 dark:text-gray-100">Complete Audit Trail</span>
                                     <p class="mt-0.5 text-gray-500 dark:text-gray-400">Track every action & change</p>
@@ -1522,7 +1523,7 @@ function declineCookies() {
                     <div>
                         <div class="flex items-center gap-2">
                             <BrandMark class="h-8 w-8 text-base" />
-                            <span class="font-bold">{{ brand.name }}</span>
+                            <BrandWordmark class="" />
                         </div>
                         <p class="mt-4 text-sm text-gray-500 dark:text-gray-400">
                             {{ brand.tagline }}. Manage, sell, and grow.
@@ -1631,7 +1632,7 @@ function declineCookies() {
 <style scoped>
 /* Hero gradient background */
 .hero-bg {
-    background: linear-gradient(135deg, #f0fdfa 0%, #ecfeff 50%, #f0f9ff 100%);
+    background: linear-gradient(135deg, #effaf3 0%, #effaf3 50%, #effaf3 100%);
 }
 
 :root.dark .hero-bg,

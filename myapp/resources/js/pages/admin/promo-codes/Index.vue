@@ -70,7 +70,7 @@ function formatDate(date: string | null): string {
                                 <div v-if="code.description" class="text-xs text-muted-foreground">{{ code.description }}</div>
                             </td>
                             <td class="px-4 py-3">
-                                <span class="inline-flex rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
+                                <span class="inline-flex rounded-full bg-brand-100 px-2 py-0.5 text-xs font-medium text-brand-700 dark:bg-brand-900/30 dark:text-brand-400">
                                     {{ formatDiscount(code) }} {{ code.discount_type === 'percentage' ? 'off' : 'off' }}
                                 </span>
                             </td>
@@ -85,7 +85,7 @@ function formatDate(date: string | null): string {
                                 <span
                                     class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium"
                                     :class="code.is_active
-                                        ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                                        ? 'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400'
                                         : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'"
                                 >
                                     {{ code.is_active ? 'Active' : 'Inactive' }}

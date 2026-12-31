@@ -44,16 +44,16 @@ const kpiCards = computed(() => [
         value: `${props.summary.order_change >= 0 ? '+' : ''}${props.summary.order_change}%`,
         positive: props.summary.order_change >= 0,
         icon: ShoppingCart,
-        gradient: 'from-sky-400/90 to-blue-600/90',
-        shadow: 'shadow-blue-500/20',
+        gradient: 'from-brand-400/90 to-brand-600/90',
+        shadow: 'shadow-brand-500/20',
     },
     {
         label: '7-Day Forecast',
         value: formatCurrency(props.summary.projected_revenue_7d),
         positive: true,
         icon: Target,
-        gradient: 'from-violet-400/90 to-purple-600/90',
-        shadow: 'shadow-violet-500/20',
+        gradient: 'from-brand-400/90 to-brand-600/90',
+        shadow: 'shadow-brand-500/20',
     },
     {
         label: 'Avg Order Change',
@@ -98,7 +98,7 @@ const forecastOptions = computed(() => ({
         background: 'transparent',
         animations: { enabled: true, easing: 'easeinout', speed: 600 },
     },
-    colors: ['#14b8a6', '#f59e0b', '#818cf8', '#f43f5e'],
+    colors: ['#26a85b', '#f59e0b', '#45bc77', '#dc2626'],
     stroke: { width: [3, 2, 2, 2], curve: 'smooth' as const, dashArray: [0, 6, 0, 0] },
     fill: {
         type: ['gradient', 'solid', 'solid', 'solid'],
@@ -117,7 +117,7 @@ const forecastOptions = computed(() => ({
         axisBorder: { show: false },
         axisTicks: { show: false },
         labels: {
-            style: { colors: isDark.value ? '#64748b' : '#9ca3af', fontSize: '10px' },
+            style: { colors: isDark.value ? '#737373' : '#a3a3a3', fontSize: '10px' },
             rotate: -45,
             rotateAlways: forecastLabels.value.length > 20,
             hideOverlappingLabels: true,
@@ -125,7 +125,7 @@ const forecastOptions = computed(() => ({
     },
     yaxis: {
         labels: {
-            style: { colors: isDark.value ? '#64748b' : '#9ca3af', fontSize: '11px' },
+            style: { colors: isDark.value ? '#737373' : '#a3a3a3', fontSize: '11px' },
             formatter: (val: number) => formatCurrencyShort(val),
         },
     },
@@ -134,7 +134,7 @@ const forecastOptions = computed(() => ({
         position: 'top' as const,
         horizontalAlign: 'right' as const,
         fontSize: '11px',
-        labels: { colors: isDark.value ? '#64748b' : '#9ca3af' },
+        labels: { colors: isDark.value ? '#737373' : '#a3a3a3' },
         markers: { size: 4 },
     },
     dataLabels: { enabled: false },
@@ -149,9 +149,9 @@ const forecastOptions = computed(() => ({
     annotations: {
         xaxis: props.forecast.historical.labels.length > 0 ? [{
             x: props.forecast.historical.labels[props.forecast.historical.labels.length - 1],
-            borderColor: isDark.value ? '#475569' : '#64748b',
+            borderColor: isDark.value ? '#525252' : '#737373',
             strokeDashArray: 4,
-            label: { text: 'Forecast Start', style: { color: '#fff', background: '#64748b', fontSize: '10px', padding: { left: 6, right: 6, top: 2, bottom: 2 } } },
+            label: { text: 'Forecast Start', style: { color: '#fff', background: '#737373', fontSize: '10px', padding: { left: 6, right: 6, top: 2, bottom: 2 } } },
         }] : [],
     },
 }));
@@ -164,7 +164,7 @@ const peakHoursSeries = computed(() => [{
 
 const peakHoursOptions = computed(() => ({
     chart: { type: 'bar' as const, height: 350, toolbar: { show: false }, fontFamily: 'inherit', background: 'transparent' },
-    colors: ['#8b5cf6'],
+    colors: ['#1b9e4b'],
     plotOptions: { bar: { borderRadius: 4, columnWidth: '60%' } },
     fill: {
         type: 'gradient',
@@ -176,8 +176,8 @@ const peakHoursOptions = computed(() => ({
             opacityTo: 0.85,
             stops: [0, 100],
             colorStops: [
-                { offset: 0, color: '#8b5cf6', opacity: 1 },
-                { offset: 100, color: '#a78bfa', opacity: 0.9 },
+                { offset: 0, color: '#1b9e4b', opacity: 1 },
+                { offset: 100, color: '#45bc77', opacity: 0.9 },
             ],
         },
     },
@@ -186,14 +186,14 @@ const peakHoursOptions = computed(() => ({
         axisBorder: { show: false },
         axisTicks: { show: false },
         labels: {
-            style: { colors: isDark.value ? '#64748b' : '#9ca3af', fontSize: '10px' },
+            style: { colors: isDark.value ? '#737373' : '#a3a3a3', fontSize: '10px' },
             rotate: -45,
             rotateAlways: true,
         },
     },
     yaxis: {
         labels: {
-            style: { colors: isDark.value ? '#64748b' : '#9ca3af', fontSize: '11px' },
+            style: { colors: isDark.value ? '#737373' : '#a3a3a3', fontSize: '11px' },
             formatter: (val: number) => val.toFixed(1),
         },
     },
@@ -207,15 +207,15 @@ const peakHoursOptions = computed(() => ({
 }));
 
 const insightBorderClass: Record<string, string> = {
-    positive: 'border-l-emerald-500',
+    positive: 'border-l-brand-500',
     negative: 'border-l-red-500',
-    neutral: 'border-l-slate-400 dark:border-l-slate-500',
+    neutral: 'border-l-gray-400 dark:border-l-gray-500',
 };
 
 const insightIconClass: Record<string, string> = {
-    positive: 'text-emerald-500',
+    positive: 'text-brand-500',
     negative: 'text-red-500',
-    neutral: 'text-slate-400',
+    neutral: 'text-gray-400',
 };
 </script>
 
@@ -246,7 +246,7 @@ const insightIconClass: Record<string, string> = {
                             <component :is="kpi.icon" class="h-4 w-4 text-white" />
                         </div>
                     </div>
-                    <p class="mt-2 text-2xl font-bold" :class="kpi.label.includes('Forecast') ? '' : (kpi.positive ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400')">
+                    <p class="mt-2 text-2xl font-bold" :class="kpi.label.includes('Forecast') ? '' : (kpi.positive ? 'text-brand-600 dark:text-brand-400' : 'text-red-600 dark:text-red-400')">
                         {{ kpi.value }}
                     </p>
                     <p class="mt-1 text-xs text-muted-foreground">vs last month</p>
@@ -272,9 +272,9 @@ const insightIconClass: Record<string, string> = {
                             v-if="insight.metric"
                             class="ml-3 shrink-0 rounded-full px-2 py-0.5 text-xs font-bold"
                             :class="{
-                                'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400': insight.type === 'positive',
+                                'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400': insight.type === 'positive',
                                 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400': insight.type === 'negative',
-                                'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400': insight.type === 'neutral',
+                                'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400': insight.type === 'neutral',
                             }"
                         >
                             {{ insight.metric }}
@@ -303,7 +303,7 @@ const insightIconClass: Record<string, string> = {
                 <!-- Peak Hours (1 col) -->
                 <Card class="gap-0 rounded-xl p-5">
                     <div class="mb-4 flex items-center gap-2">
-                        <Clock class="h-4 w-4 text-violet-500" />
+                        <Clock class="h-4 w-4 text-brand-500" />
                         <div>
                             <h3 class="font-semibold">Peak Hours</h3>
                             <p class="text-xs text-muted-foreground">Last 30 days</p>
@@ -348,7 +348,7 @@ const insightIconClass: Record<string, string> = {
                                     <span
                                         class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold"
                                         :class="product.change_percent >= 0
-                                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
+                                            ? 'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400'
                                             : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'"
                                     >
                                         <component :is="product.change_percent >= 0 ? TrendingUp : TrendingDown" class="h-3 w-3" />

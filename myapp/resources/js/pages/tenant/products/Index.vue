@@ -159,8 +159,8 @@ function handleAddProduct() {
             <!-- Stats Cards -->
             <div class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
                 <div class="flex items-center gap-3 rounded-xl border bg-card p-4">
-                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-100 dark:bg-indigo-900/40">
-                        <Package class="h-4.5 w-4.5 text-indigo-600 dark:text-indigo-400" />
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-100 dark:bg-brand-900/40">
+                        <Package class="h-4.5 w-4.5 text-brand-600 dark:text-brand-400" />
                     </div>
                     <div>
                         <p class="text-2xl font-bold">{{ stats.total }}</p>
@@ -168,8 +168,8 @@ function handleAddProduct() {
                     </div>
                 </div>
                 <div class="flex items-center gap-3 rounded-xl border bg-card p-4">
-                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-900/40">
-                        <CheckCircle class="h-4.5 w-4.5 text-emerald-600 dark:text-emerald-400" />
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-100 dark:bg-brand-900/40">
+                        <CheckCircle class="h-4.5 w-4.5 text-brand-600 dark:text-brand-400" />
                     </div>
                     <div>
                         <p class="text-2xl font-bold">{{ stats.active }}</p>
@@ -186,8 +186,8 @@ function handleAddProduct() {
                     </div>
                 </div>
                 <div class="flex items-center gap-3 rounded-xl border bg-card p-4">
-                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/40">
-                        <Layers class="h-4.5 w-4.5 text-purple-600 dark:text-purple-400" />
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-100 dark:bg-brand-900/40">
+                        <Layers class="h-4.5 w-4.5 text-brand-600 dark:text-brand-400" />
                     </div>
                     <div>
                         <p class="text-2xl font-bold">{{ stats.categories }}</p>
@@ -295,7 +295,7 @@ function handleAddProduct() {
                                 <td class="hidden px-3 py-3 font-mono text-xs md:table-cell sm:px-4">{{ product.sku || '—' }}</td>
                                 <!-- Category -->
                                 <td class="hidden px-3 py-3 lg:table-cell sm:px-4">
-                                    <span v-if="product.category?.name" class="inline-flex items-center rounded-md bg-purple-50 px-2 py-0.5 text-xs font-medium text-purple-700 ring-1 ring-inset ring-purple-200 dark:bg-purple-900/30 dark:text-purple-300 dark:ring-purple-800">
+                                    <span v-if="product.category?.name" class="inline-flex items-center rounded-md bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 ring-1 ring-inset ring-brand-200 dark:bg-brand-900/30 dark:text-brand-300 dark:ring-brand-800">
                                         {{ product.category.name }}
                                     </span>
                                     <span v-else class="text-muted-foreground">—</span>
@@ -310,12 +310,12 @@ function handleAddProduct() {
                                 <td class="px-3 py-3 text-center sm:px-4">
                                     <span
                                         :class="product.is_active
-                                            ? 'bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:ring-emerald-800'
+                                            ? 'bg-brand-50 text-brand-700 ring-brand-200 dark:bg-brand-900/30 dark:text-brand-300 dark:ring-brand-800'
                                             : 'bg-gray-50 text-gray-600 ring-gray-200 dark:bg-gray-900/30 dark:text-gray-400 dark:ring-gray-700'"
                                         class="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset"
                                     >
                                         <span
-                                            :class="product.is_active ? 'bg-emerald-500' : 'bg-gray-400'"
+                                            :class="product.is_active ? 'bg-brand-500' : 'bg-gray-400'"
                                             class="h-1.5 w-1.5 rounded-full"
                                         />
                                         {{ product.is_active ? 'Active' : 'Inactive' }}

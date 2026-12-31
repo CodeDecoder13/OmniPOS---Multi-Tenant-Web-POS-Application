@@ -82,7 +82,7 @@ function statusLabel(status: string) {
 
 function statusBadgeClasses(status: string) {
     const map: Record<string, string> = {
-        available: 'bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:ring-emerald-800',
+        available: 'bg-brand-50 text-brand-700 ring-brand-200 dark:bg-brand-900/30 dark:text-brand-300 dark:ring-brand-800',
         occupied: 'bg-red-50 text-red-700 ring-red-200 dark:bg-red-900/30 dark:text-red-300 dark:ring-red-800',
         reserved: 'bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:ring-amber-800',
         maintenance: 'bg-gray-50 text-gray-600 ring-gray-200 dark:bg-gray-900/30 dark:text-gray-400 dark:ring-gray-700',
@@ -92,7 +92,7 @@ function statusBadgeClasses(status: string) {
 
 function statusDotClass(status: string) {
     const map: Record<string, string> = {
-        available: 'bg-emerald-500',
+        available: 'bg-brand-500',
         occupied: 'bg-red-500',
         reserved: 'bg-amber-500',
         maintenance: 'bg-gray-400',
@@ -128,8 +128,8 @@ const breadcrumbs = [{ title: 'Tables', href: tenantUrl('tables') }];
             <!-- Stats Cards -->
             <div class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
                 <div class="flex items-center gap-3 rounded-xl border bg-card p-4">
-                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-100 dark:bg-indigo-900/40">
-                        <Grid3X3 class="h-4.5 w-4.5 text-indigo-600 dark:text-indigo-400" />
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-100 dark:bg-brand-900/40">
+                        <Grid3X3 class="h-4.5 w-4.5 text-brand-600 dark:text-brand-400" />
                     </div>
                     <div>
                         <p class="text-2xl font-bold">{{ stats.total }}</p>
@@ -137,8 +137,8 @@ const breadcrumbs = [{ title: 'Tables', href: tenantUrl('tables') }];
                     </div>
                 </div>
                 <div class="flex items-center gap-3 rounded-xl border bg-card p-4">
-                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-900/40">
-                        <CheckCircle class="h-4.5 w-4.5 text-emerald-600 dark:text-emerald-400" />
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-100 dark:bg-brand-900/40">
+                        <CheckCircle class="h-4.5 w-4.5 text-brand-600 dark:text-brand-400" />
                     </div>
                     <div>
                         <p class="text-2xl font-bold">{{ stats.available }}</p>
@@ -155,8 +155,8 @@ const breadcrumbs = [{ title: 'Tables', href: tenantUrl('tables') }];
                     </div>
                 </div>
                 <div class="flex items-center gap-3 rounded-xl border bg-card p-4">
-                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/40">
-                        <Users class="h-4.5 w-4.5 text-purple-600 dark:text-purple-400" />
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-100 dark:bg-brand-900/40">
+                        <Users class="h-4.5 w-4.5 text-brand-600 dark:text-brand-400" />
                     </div>
                     <div>
                         <p class="text-2xl font-bold">{{ stats.totalCapacity }}</p>
@@ -251,12 +251,12 @@ const breadcrumbs = [{ title: 'Tables', href: tenantUrl('tables') }];
                                 <td class="hidden px-3 py-3 text-center md:table-cell sm:px-4">
                                     <span
                                         :class="table.is_active
-                                            ? 'bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:ring-emerald-800'
+                                            ? 'bg-brand-50 text-brand-700 ring-brand-200 dark:bg-brand-900/30 dark:text-brand-300 dark:ring-brand-800'
                                             : 'bg-gray-50 text-gray-600 ring-gray-200 dark:bg-gray-900/30 dark:text-gray-400 dark:ring-gray-700'"
                                         class="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset"
                                     >
                                         <span
-                                            :class="table.is_active ? 'bg-emerald-500' : 'bg-gray-400'"
+                                            :class="table.is_active ? 'bg-brand-500' : 'bg-gray-400'"
                                             class="h-1.5 w-1.5 rounded-full"
                                         />
                                         {{ table.is_active ? 'Active' : 'Inactive' }}

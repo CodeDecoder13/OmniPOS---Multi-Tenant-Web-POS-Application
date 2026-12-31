@@ -15,11 +15,11 @@ const sorted = computed(() => [...props.data].sort((a, b) => b.total_revenue - a
 const maxRevenue = computed(() => sorted.value.length ? sorted.value[0].total_revenue : 1);
 
 const branchColors = [
-    { bg: 'rgba(20, 184, 166, 0.2)', border: '#14b8a6' },
-    { bg: 'rgba(99, 102, 241, 0.2)', border: '#6366f1' },
+    { bg: 'rgba(20, 184, 166, 0.2)', border: '#26a85b' },
+    { bg: 'rgba(99, 102, 241, 0.2)', border: '#26a85b' },
     { bg: 'rgba(245, 158, 11, 0.2)', border: '#f59e0b' },
-    { bg: 'rgba(244, 63, 94, 0.2)', border: '#f43f5e' },
-    { bg: 'rgba(139, 92, 246, 0.2)', border: '#8b5cf6' },
+    { bg: 'rgba(244, 63, 94, 0.2)', border: '#dc2626' },
+    { bg: 'rgba(139, 92, 246, 0.2)', border: '#1b9e4b' },
 ];
 
 const series = computed(() => [
@@ -45,7 +45,7 @@ const chartOptions = computed(() => ({
             speed: 500,
         },
     },
-    colors: ['#14b8a6', '#94a3b8'],
+    colors: ['#26a85b', '#a3a3a3'],
     plotOptions: {
         bar: {
             borderRadius: 6,
@@ -59,13 +59,13 @@ const chartOptions = computed(() => ({
         categories: props.data.map(i => i.branch_name),
         axisBorder: { show: false },
         axisTicks: { show: false },
-        labels: { style: { colors: '#94a3b8', fontSize: '11px' } },
+        labels: { style: { colors: '#a3a3a3', fontSize: '11px' } },
     },
     yaxis: [
         {
             title: { text: '' },
             labels: {
-                style: { colors: '#94a3b8', fontSize: '11px' },
+                style: { colors: '#a3a3a3', fontSize: '11px' },
                 formatter: (val: number) => val >= 1000 ? `${(val / 1000).toFixed(0)}K` : `${val}`,
             },
         },
@@ -73,7 +73,7 @@ const chartOptions = computed(() => ({
             opposite: true,
             title: { text: '' },
             labels: {
-                style: { colors: '#94a3b8', fontSize: '11px' },
+                style: { colors: '#a3a3a3', fontSize: '11px' },
                 formatter: (val: number) => `${Math.round(val)}`,
             },
         },
@@ -113,7 +113,7 @@ const chartOptions = computed(() => ({
                     <span class="text-sm text-muted-foreground">Revenue</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="h-3 w-3 rounded bg-slate-400/40" />
+                    <span class="h-3 w-3 rounded bg-gray-400/40" />
                     <span class="text-sm text-muted-foreground">Orders</span>
                 </div>
             </div>

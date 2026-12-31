@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="320" height="64" viewBox="0 0 320 64" role="img" aria-label="SociaMart POS">
-  <!-- PLACEHOLDER wordmark. Replace with the real SociaMart logo (see docs/branding.md). -->
-  <rect width="64" height="64" rx="14" fill="#4f46e5"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="64" viewBox="0 0 320 64" role="img" aria-label="SociaMart">
+  <rect width="64" height="64" rx="14" fill="#1b9e4b"/>
   <text x="32" y="44" font-family="Instrument Sans, system-ui, sans-serif" font-size="38" font-weight="700" fill="#ffffff" text-anchor="middle">S</text>
-  <text x="80" y="44" font-family="Instrument Sans, system-ui, sans-serif" font-size="32" font-weight="700" fill="#1e1b4b">SociaMart POS</text>
+  <text x="80" y="46" font-family="Instrument Sans, system-ui, sans-serif" font-size="36" font-weight="800" letter-spacing="-1"><tspan fill="#171717">Socia</tspan><tspan fill="#1b9e4b">mart</tspan></text>
 </svg>

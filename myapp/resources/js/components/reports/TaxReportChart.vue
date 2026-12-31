@@ -19,7 +19,7 @@ const trendSeries = computed(() => [{
 
 const trendOptions = computed(() => ({
     chart: { type: 'area' as const, height: 340, toolbar: { show: true, tools: { download: true, selection: false, zoom: false, zoomin: false, zoomout: false, pan: false, reset: false } }, fontFamily: 'inherit', animations: { enabled: true, easing: 'easeinout', speed: 600 } },
-    colors: ['#14b8a6'],
+    colors: ['#26a85b'],
     stroke: { width: 3, curve: 'smooth' as const },
     fill: {
         type: 'gradient',
@@ -29,11 +29,11 @@ const trendOptions = computed(() => ({
         categories: props.data.by_period.map(i => i.period),
         axisBorder: { show: false },
         axisTicks: { show: false },
-        labels: { style: { colors: '#94a3b8', fontSize: '11px' } },
+        labels: { style: { colors: '#a3a3a3', fontSize: '11px' } },
     },
     yaxis: {
         labels: {
-            style: { colors: '#94a3b8', fontSize: '11px' },
+            style: { colors: '#a3a3a3', fontSize: '11px' },
             formatter: (val: number) => val >= 1000 ? `${(val / 1000).toFixed(0)}K` : `${val}`,
         },
     },
@@ -46,7 +46,7 @@ const trendOptions = computed(() => ({
 
 // Donut chart — tax by order type
 const donutSeries = computed(() => props.data.by_order_type.map(i => i.tax_amount));
-const donutColors = ['#6366f1', '#f59e0b', '#f43f5e', '#22c55e'];
+const donutColors = ['#26a85b', '#f59e0b', '#dc2626', '#22c55e'];
 
 const donutOptions = computed(() => ({
     chart: { type: 'donut' as const, fontFamily: 'inherit', animations: { enabled: true, easing: 'easeinout', speed: 600 } },
@@ -59,9 +59,9 @@ const donutOptions = computed(() => ({
                 size: '72%',
                 labels: {
                     show: true,
-                    name: { show: true, fontSize: '12px', color: '#94a3b8', offsetY: -8 },
+                    name: { show: true, fontSize: '12px', color: '#a3a3a3', offsetY: -8 },
                     value: { show: true, fontSize: '18px', fontWeight: '700', offsetY: 4, formatter: (val: string) => formatCurrency(Number(val)) },
-                    total: { show: true, label: 'Total', fontSize: '12px', color: '#94a3b8', formatter: (w: any) => formatCurrency(w.globals.seriesTotals.reduce((a: number, b: number) => a + b, 0)) },
+                    total: { show: true, label: 'Total', fontSize: '12px', color: '#a3a3a3', formatter: (w: any) => formatCurrency(w.globals.seriesTotals.reduce((a: number, b: number) => a + b, 0)) },
                 },
             },
         },
@@ -77,7 +77,7 @@ const donutOptions = computed(() => ({
         <!-- Tax Summary Cards -->
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div class="group relative overflow-hidden rounded-2xl border bg-card p-5 transition-all hover:shadow-lg hover:-translate-y-0.5">
-                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-500 to-emerald-600 opacity-80" />
+                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-500 to-brand-600 opacity-80" />
                 <div class="flex items-start justify-between">
                     <div class="space-y-2">
                         <p class="text-sm font-medium text-muted-foreground">Tax Collected</p>
@@ -89,14 +89,14 @@ const donutOptions = computed(() => ({
                 </div>
             </div>
             <div class="group relative overflow-hidden rounded-2xl border bg-card p-5 transition-all hover:shadow-lg hover:-translate-y-0.5">
-                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-500 to-violet-600 opacity-80" />
+                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-500 to-brand-600 opacity-80" />
                 <div class="flex items-start justify-between">
                     <div class="space-y-2">
                         <p class="text-sm font-medium text-muted-foreground">Taxable Sales</p>
                         <p class="text-2xl font-bold tracking-tight">{{ formatCurrency(data.total_taxable) }}</p>
                     </div>
-                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/10">
-                        <ShoppingBag class="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500/10">
+                        <ShoppingBag class="h-5 w-5 text-brand-600 dark:text-brand-400" />
                     </div>
                 </div>
             </div>
@@ -113,7 +113,7 @@ const donutOptions = computed(() => ({
                 </div>
             </div>
             <div class="group relative overflow-hidden rounded-2xl border bg-card p-5 transition-all hover:shadow-lg hover:-translate-y-0.5">
-                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-alt-500 to-blue-600 opacity-80" />
+                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-alt-500 to-brand-600 opacity-80" />
                 <div class="flex items-start justify-between">
                     <div class="space-y-2">
                         <p class="text-sm font-medium text-muted-foreground">Tax Type</p>

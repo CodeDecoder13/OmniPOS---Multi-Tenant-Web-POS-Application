@@ -34,7 +34,7 @@ const regChartOptions = computed(() => ({
     xaxis: { categories: props.report.registrations_trend.map(r => r.period) },
     stroke: { curve: 'smooth' as const, width: 2 },
     fill: { type: 'gradient', gradient: { opacityFrom: 0.4, opacityTo: 0.05 } },
-    colors: ['#8b5cf6'],
+    colors: ['#1b9e4b'],
     dataLabels: { enabled: false },
 }));
 
@@ -61,11 +61,11 @@ const verifiedSeries = computed(() => [props.report.verified_users, props.report
                 <h1 class="text-2xl font-bold">Users Report</h1>
                 <div class="flex gap-4">
                     <div class="rounded-xl border bg-white px-4 py-2 text-center dark:border-gray-800 dark:bg-gray-900">
-                        <div class="text-2xl font-bold text-blue-600">{{ report.total_users }}</div>
+                        <div class="text-2xl font-bold text-brand-600">{{ report.total_users }}</div>
                         <div class="text-xs text-muted-foreground">Total</div>
                     </div>
                     <div class="rounded-xl border bg-white px-4 py-2 text-center dark:border-gray-800 dark:bg-gray-900">
-                        <div class="text-2xl font-bold text-green-600">{{ report.verified_users }}</div>
+                        <div class="text-2xl font-bold text-brand-600">{{ report.verified_users }}</div>
                         <div class="text-xs text-muted-foreground">Verified</div>
                     </div>
                     <div class="rounded-xl border bg-white px-4 py-2 text-center dark:border-gray-800 dark:bg-gray-900">

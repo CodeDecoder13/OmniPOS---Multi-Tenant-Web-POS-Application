@@ -50,7 +50,7 @@ const duration = computed(() => {
 const cashDifference = computed(() => Number(props.shift.cash_difference ?? 0));
 
 const differenceColor = computed(() => {
-    if (cashDifference.value > 0) return 'text-green-600 dark:text-green-400';
+    if (cashDifference.value > 0) return 'text-brand-600 dark:text-brand-400';
     if (cashDifference.value < 0) return 'text-red-600 dark:text-red-400';
     return 'text-muted-foreground';
 });

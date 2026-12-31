@@ -4,6 +4,7 @@ import { Crown, ExternalLink } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BrandMark from '@/components/BrandMark.vue';
+import BrandWordmark from '@/components/BrandWordmark.vue';
 import NavUser from '@/components/NavUser.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -65,7 +66,8 @@ const upgradeMailto = `mailto:${brand.supportEmail}?subject=${encodeURIComponent
                         <Link :href="tenantUrl('dashboard')">
                             <BrandMark class="size-8" />
                             <div class="ml-1 grid flex-1 text-left text-sm">
-                                <span class="mb-0.5 truncate leading-tight font-semibold">{{ tenant?.name }}</span>
+                                <BrandWordmark class="truncate text-base leading-tight" />
+                                <span class="mb-0.5 truncate text-xs leading-tight font-medium text-muted-foreground">{{ tenant?.name }}</span>
                                 <Badge v-if="tenant?.subscription?.plan" variant="outline" class="w-fit text-[10px] px-1.5 py-0">
                                     {{ tenant.subscription.plan.name }}
                                 </Badge>

@@ -62,7 +62,7 @@ function deleteTenant() {
                                 <span
                                     class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium"
                                     :class="tenant.is_active
-                                        ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                                        ? 'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400'
                                         : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'"
                                 >
                                     {{ tenant.is_active ? 'Active' : 'Inactive' }}
@@ -105,7 +105,7 @@ function deleteTenant() {
                         <div>
                             <dt class="text-sm text-muted-foreground">Status</dt>
                             <dd>
-                                <span class="inline-flex rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700 dark:bg-green-900/30 dark:text-green-400">
+                                <span class="inline-flex rounded-full bg-brand-100 px-2 py-0.5 text-xs font-medium text-brand-700 dark:bg-brand-900/30 dark:text-brand-400">
                                     {{ tenant.subscription.status }}
                                 </span>
                             </dd>

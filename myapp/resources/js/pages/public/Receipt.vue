@@ -112,7 +112,7 @@ function paymentMethodLabel(method: string) {
                         <span class="text-gray-500">Subtotal</span>
                         <span>{{ formatCurrency(order.subtotal) }}</span>
                     </div>
-                    <div v-if="Number(order.discount_amount) > 0" class="flex justify-between text-green-600">
+                    <div v-if="Number(order.discount_amount) > 0" class="flex justify-between text-brand-600">
                         <span>Discount</span>
                         <span>-{{ formatCurrency(order.discount_amount) }}</span>
                     </div>

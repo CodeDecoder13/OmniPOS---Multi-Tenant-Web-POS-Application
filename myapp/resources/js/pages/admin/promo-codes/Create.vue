@@ -69,9 +69,9 @@ const templates: Template[] = [
         key: 'beta',
         label: 'Beta Access',
         icon: Sparkles,
-        color: 'text-purple-600 dark:text-purple-400',
-        borderColor: 'border-purple-300 dark:border-purple-600',
-        bgColor: 'bg-purple-50 dark:bg-purple-950/30',
+        color: 'text-brand-600 dark:text-brand-400',
+        borderColor: 'border-brand-300 dark:border-brand-600',
+        bgColor: 'bg-brand-50 dark:bg-brand-950/30',
         description: '100% off, all plans',
     },
     {
@@ -87,9 +87,9 @@ const templates: Template[] = [
         key: 'partner',
         label: 'Partner Code',
         icon: Handshake,
-        color: 'text-blue-600 dark:text-blue-400',
-        borderColor: 'border-blue-300 dark:border-blue-600',
-        bgColor: 'bg-blue-50 dark:bg-blue-950/30',
+        color: 'text-brand-600 dark:text-brand-400',
+        borderColor: 'border-brand-300 dark:border-brand-600',
+        bgColor: 'bg-brand-50 dark:bg-brand-950/30',
         description: 'Fixed ₱500 off, unlimited',
     },
     {
@@ -303,7 +303,7 @@ const previewValidity = computed(() => {
                                                 <Tooltip>
                                                     <TooltipTrigger as-child>
                                                         <Button type="button" variant="outline" size="icon" @click="copyCode" :disabled="!form.code">
-                                                            <Check v-if="copied" class="size-4 text-green-600" />
+                                                            <Check v-if="copied" class="size-4 text-brand-600" />
                                                             <Copy v-else class="size-4" />
                                                         </Button>
                                                     </TooltipTrigger>

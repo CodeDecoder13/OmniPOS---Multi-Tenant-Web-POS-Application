@@ -120,7 +120,7 @@ onUnmounted(() => clearTwoFactorAuthData());
                                 leave-active-class="transition ease-in-out"
                                 leave-to-class="opacity-0"
                             >
-                                <p v-show="recentlySuccessful" class="text-sm text-green-600">
+                                <p v-show="recentlySuccessful" class="text-sm text-brand-600">
                                     Saved.
                                 </p>
                             </Transition>
@@ -133,8 +133,8 @@ onUnmounted(() => clearTwoFactorAuthData());
             <Card v-if="canManageTwoFactor">
                 <CardHeader>
                     <div class="flex items-center gap-3">
-                        <div class="flex h-9 w-9 items-center justify-center rounded-lg" :class="twoFactorEnabled ? 'bg-green-500/10' : 'bg-muted'">
-                            <ShieldCheck class="h-4.5 w-4.5" :class="twoFactorEnabled ? 'text-green-600 dark:text-green-400' : 'text-muted-foreground'" />
+                        <div class="flex h-9 w-9 items-center justify-center rounded-lg" :class="twoFactorEnabled ? 'bg-brand-500/10' : 'bg-muted'">
+                            <ShieldCheck class="h-4.5 w-4.5" :class="twoFactorEnabled ? 'text-brand-600 dark:text-brand-400' : 'text-muted-foreground'" />
                         </div>
                         <div class="flex-1">
                             <div class="flex items-center gap-2">
@@ -143,7 +143,7 @@ onUnmounted(() => clearTwoFactorAuthData());
                                     :class="[
                                         'inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium',
                                         twoFactorEnabled
-                                            ? 'bg-green-100 text-green-700 dark:bg-green-500/10 dark:text-green-400'
+                                            ? 'bg-brand-100 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400'
                                             : 'bg-muted text-muted-foreground',
                                     ]"
                                 >

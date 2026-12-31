@@ -26,10 +26,10 @@ return [
     // The only place the old product name may appear.
     'footer_credit' => 'OmniPOS, an in-house product of SociaMart',
 
-    // PLACEHOLDER palette for emails (inline styles cannot read CSS variables).
+    // Palette for emails (inline styles cannot read CSS variables).
     // Keep in step with the --brand-* scale in resources/css/app.css.
-    'color' => '#4f46e5',       // brand-600
-    'color_mid' => '#6366f1',   // brand-500
-    'color_light' => '#818cf8', // brand-400
-    'color_tint' => '#eef2ff',  // brand-50
+    'color' => '#1b9e4b',       // brand-600
+    'color_mid' => '#26a85b',   // brand-500
+    'color_light' => '#45bc77', // brand-400
+    'color_tint' => '#effaf3',  // brand-50
 ];

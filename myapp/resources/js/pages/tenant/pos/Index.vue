@@ -1250,7 +1250,7 @@ onUnmounted(() => {
                                 title="Click, then scan with your USB scanner"
                                 :class="[
                                     'flex items-center gap-2 rounded-full border px-2.5 py-2 lg:px-4 lg:py-2.5 text-xs font-medium transition-colors hover:border-primary/40 hover:text-primary',
-                                    scanStatus === 'scanned' ? 'border-green-300 text-green-600 bg-green-50 dark:bg-green-950' : scanStatus === 'not_found' ? 'border-red-300 text-red-600 bg-red-50 dark:bg-red-950' : 'text-muted-foreground',
+                                    scanStatus === 'scanned' ? 'border-brand-300 text-brand-600 bg-brand-50 dark:bg-brand-950' : scanStatus === 'not_found' ? 'border-red-300 text-red-600 bg-red-50 dark:bg-red-950' : 'text-muted-foreground',
                                 ]"
                             >
                                 <ScanBarcode class="h-4 w-4" />
@@ -1260,7 +1260,7 @@ onUnmounted(() => {
                                 @click="showDiscountModal = true"
                                 :class="[
                                     'flex items-center gap-2 rounded-full border px-2.5 py-2 lg:px-4 lg:py-2.5 text-xs font-medium transition-colors hover:border-primary/40 hover:text-primary',
-                                    hasActiveDiscount ? 'border-green-300 text-green-600 bg-green-50 dark:bg-green-950' : 'text-muted-foreground',
+                                    hasActiveDiscount ? 'border-brand-300 text-brand-600 bg-brand-50 dark:bg-brand-950' : 'text-muted-foreground',
                                 ]"
                             >
                                 <Tag class="h-4 w-4" />
@@ -1272,7 +1272,7 @@ onUnmounted(() => {
                                 title="Senior Citizen or PWD discount. Needs the customer's ID."
                                 :class="[
                                     'flex items-center gap-2 rounded-full border px-2.5 py-2 lg:px-4 lg:py-2.5 text-xs font-medium transition-colors hover:border-primary/40 hover:text-primary',
-                                    appliedPresetDiscount ? 'border-green-300 text-green-600 bg-green-50 dark:bg-green-950' : 'text-muted-foreground',
+                                    appliedPresetDiscount ? 'border-brand-300 text-brand-600 bg-brand-50 dark:bg-brand-950' : 'text-muted-foreground',
                                 ]"
                             >
                                 <IdCard class="h-4 w-4" />
@@ -1637,41 +1637,41 @@ onUnmounted(() => {
                 <!-- Applied discount/promo/notes badges -->
                 <div v-if="cart.length > 0 && (hasActiveDiscount || orderNotes)" class="border-t px-5 py-2 space-y-1.5">
                     <!-- Manual discount badge -->
-                    <div v-if="discountAmount > 0 && !appliedPresetDiscount && !appliedPromo" class="flex items-center justify-between rounded-md bg-green-50 dark:bg-green-950 px-2.5 py-1.5 border border-green-200 dark:border-green-800">
+                    <div v-if="discountAmount > 0 && !appliedPresetDiscount && !appliedPromo" class="flex items-center justify-between rounded-md bg-brand-50 dark:bg-brand-950 px-2.5 py-1.5 border border-brand-200 dark:border-brand-800">
                         <div class="flex items-center gap-1.5 min-w-0">
-                            <Percent class="h-3 w-3 text-green-600 dark:text-green-400 shrink-0" />
-                            <span class="text-xs font-medium text-green-700 dark:text-green-300 truncate">
+                            <Percent class="h-3 w-3 text-brand-600 dark:text-brand-400 shrink-0" />
+                            <span class="text-xs font-medium text-brand-700 dark:text-brand-300 truncate">
                                 Manual Discount: {{ discountType === 'percentage' ? `${discountAmount}% off` : formatCurrency(discountAmount) + ' off' }}
                             </span>
                         </div>
-                        <button class="ml-1 shrink-0 rounded p-0.5 hover:bg-green-100 dark:hover:bg-green-900" @click="discountAmount = 0">
-                            <X class="h-3 w-3 text-green-600" />
+                        <button class="ml-1 shrink-0 rounded p-0.5 hover:bg-brand-100 dark:hover:bg-brand-900" @click="discountAmount = 0">
+                            <X class="h-3 w-3 text-brand-600" />
                         </button>
                     </div>
 
                     <!-- Preset discount badge -->
-                    <div v-if="appliedPresetDiscount" class="flex items-center justify-between rounded-md bg-green-50 dark:bg-green-950 px-2.5 py-1.5 border border-green-200 dark:border-green-800">
+                    <div v-if="appliedPresetDiscount" class="flex items-center justify-between rounded-md bg-brand-50 dark:bg-brand-950 px-2.5 py-1.5 border border-brand-200 dark:border-brand-800">
                         <div class="flex items-center gap-1.5 min-w-0">
-                            <Tag class="h-3 w-3 text-green-600 dark:text-green-400 shrink-0" />
-                            <span class="text-xs font-medium text-green-700 dark:text-green-300 truncate">
+                            <Tag class="h-3 w-3 text-brand-600 dark:text-brand-400 shrink-0" />
+                            <span class="text-xs font-medium text-brand-700 dark:text-brand-300 truncate">
                                 {{ appliedPresetDiscount.name }} &mdash; {{ discountCustomer?.name }} &mdash; -{{ formatCurrency(promoDiscount) }}
                             </span>
                         </div>
-                        <button class="ml-1 shrink-0 rounded p-0.5 hover:bg-green-100 dark:hover:bg-green-900" @click="removePresetDiscount">
-                            <X class="h-3 w-3 text-green-600" />
+                        <button class="ml-1 shrink-0 rounded p-0.5 hover:bg-brand-100 dark:hover:bg-brand-900" @click="removePresetDiscount">
+                            <X class="h-3 w-3 text-brand-600" />
                         </button>
                     </div>
 
                     <!-- Promo code badge (non-preset) -->
-                    <div v-else-if="appliedPromo" class="flex items-center justify-between rounded-md bg-green-50 dark:bg-green-950 px-2.5 py-1.5 border border-green-200 dark:border-green-800">
+                    <div v-else-if="appliedPromo" class="flex items-center justify-between rounded-md bg-brand-50 dark:bg-brand-950 px-2.5 py-1.5 border border-brand-200 dark:border-brand-800">
                         <div class="flex items-center gap-1.5 min-w-0">
-                            <Tag class="h-3 w-3 text-green-600 dark:text-green-400 shrink-0" />
-                            <span class="text-xs font-medium text-green-700 dark:text-green-300 truncate">
+                            <Tag class="h-3 w-3 text-brand-600 dark:text-brand-400 shrink-0" />
+                            <span class="text-xs font-medium text-brand-700 dark:text-brand-300 truncate">
                                 {{ appliedPromo.code }} &mdash; {{ appliedPromo.name }} &mdash; -{{ formatCurrency(promoDiscount) }}
                             </span>
                         </div>
-                        <button class="ml-1 shrink-0 rounded p-0.5 hover:bg-green-100 dark:hover:bg-green-900" @click="removePromo">
-                            <X class="h-3 w-3 text-green-600" />
+                        <button class="ml-1 shrink-0 rounded p-0.5 hover:bg-brand-100 dark:hover:bg-brand-900" @click="removePromo">
+                            <X class="h-3 w-3 text-brand-600" />
                         </button>
                     </div>
 
@@ -1690,11 +1690,11 @@ onUnmounted(() => {
                         <span class="text-muted-foreground">Subtotal</span>
                         <span>{{ formatCurrency(subtotal) }}</span>
                     </div>
-                    <div v-if="discountValue > 0" class="flex justify-between text-green-600">
+                    <div v-if="discountValue > 0" class="flex justify-between text-brand-600">
                         <span>Discount</span>
                         <span>-{{ formatCurrency(discountValue) }}</span>
                     </div>
-                    <div v-if="promoDiscount > 0" class="flex justify-between text-green-600">
+                    <div v-if="promoDiscount > 0" class="flex justify-between text-brand-600">
                         <span>Promo ({{ appliedPromo?.code }})</span>
                         <span>-{{ formatCurrency(promoDiscount) }}</span>
                     </div>
@@ -1923,37 +1923,37 @@ onUnmounted(() => {
 
                 <!-- Applied discount/promo/notes badges -->
                 <div v-if="cart.length > 0 && (hasActiveDiscount || orderNotes)" class="border-t px-5 py-2 space-y-1.5">
-                    <div v-if="discountAmount > 0 && !appliedPresetDiscount && !appliedPromo" class="flex items-center justify-between rounded-md bg-green-50 dark:bg-green-950 px-2.5 py-1.5 border border-green-200 dark:border-green-800">
+                    <div v-if="discountAmount > 0 && !appliedPresetDiscount && !appliedPromo" class="flex items-center justify-between rounded-md bg-brand-50 dark:bg-brand-950 px-2.5 py-1.5 border border-brand-200 dark:border-brand-800">
                         <div class="flex items-center gap-1.5 min-w-0">
-                            <Percent class="h-3 w-3 text-green-600 dark:text-green-400 shrink-0" />
-                            <span class="text-xs font-medium text-green-700 dark:text-green-300 truncate">
+                            <Percent class="h-3 w-3 text-brand-600 dark:text-brand-400 shrink-0" />
+                            <span class="text-xs font-medium text-brand-700 dark:text-brand-300 truncate">
                                 Manual Discount: {{ discountType === 'percentage' ? `${discountAmount}% off` : formatCurrency(discountAmount) + ' off' }}
                             </span>
                         </div>
-                        <button class="ml-1 shrink-0 rounded p-0.5 hover:bg-green-100 dark:hover:bg-green-900" @click="discountAmount = 0">
-                            <X class="h-3 w-3 text-green-600" />
+                        <button class="ml-1 shrink-0 rounded p-0.5 hover:bg-brand-100 dark:hover:bg-brand-900" @click="discountAmount = 0">
+                            <X class="h-3 w-3 text-brand-600" />
                         </button>
                     </div>
-                    <div v-if="appliedPresetDiscount" class="flex items-center justify-between rounded-md bg-green-50 dark:bg-green-950 px-2.5 py-1.5 border border-green-200 dark:border-green-800">
+                    <div v-if="appliedPresetDiscount" class="flex items-center justify-between rounded-md bg-brand-50 dark:bg-brand-950 px-2.5 py-1.5 border border-brand-200 dark:border-brand-800">
                         <div class="flex items-center gap-1.5 min-w-0">
-                            <Tag class="h-3 w-3 text-green-600 dark:text-green-400 shrink-0" />
-                            <span class="text-xs font-medium text-green-700 dark:text-green-300 truncate">
+                            <Tag class="h-3 w-3 text-brand-600 dark:text-brand-400 shrink-0" />
+                            <span class="text-xs font-medium text-brand-700 dark:text-brand-300 truncate">
                                 {{ appliedPresetDiscount.name }} &mdash; {{ discountCustomer?.name }} &mdash; -{{ formatCurrency(promoDiscount) }}
                             </span>
                         </div>
-                        <button class="ml-1 shrink-0 rounded p-0.5 hover:bg-green-100 dark:hover:bg-green-900" @click="removePresetDiscount">
-                            <X class="h-3 w-3 text-green-600" />
+                        <button class="ml-1 shrink-0 rounded p-0.5 hover:bg-brand-100 dark:hover:bg-brand-900" @click="removePresetDiscount">
+                            <X class="h-3 w-3 text-brand-600" />
                         </button>
                     </div>
-                    <div v-else-if="appliedPromo" class="flex items-center justify-between rounded-md bg-green-50 dark:bg-green-950 px-2.5 py-1.5 border border-green-200 dark:border-green-800">
+                    <div v-else-if="appliedPromo" class="flex items-center justify-between rounded-md bg-brand-50 dark:bg-brand-950 px-2.5 py-1.5 border border-brand-200 dark:border-brand-800">
                         <div class="flex items-center gap-1.5 min-w-0">
-                            <Tag class="h-3 w-3 text-green-600 dark:text-green-400 shrink-0" />
-                            <span class="text-xs font-medium text-green-700 dark:text-green-300 truncate">
+                            <Tag class="h-3 w-3 text-brand-600 dark:text-brand-400 shrink-0" />
+                            <span class="text-xs font-medium text-brand-700 dark:text-brand-300 truncate">
                                 {{ appliedPromo.code }} &mdash; {{ appliedPromo.name }} &mdash; -{{ formatCurrency(promoDiscount) }}
                             </span>
                         </div>
-                        <button class="ml-1 shrink-0 rounded p-0.5 hover:bg-green-100 dark:hover:bg-green-900" @click="removePromo">
-                            <X class="h-3 w-3 text-green-600" />
+                        <button class="ml-1 shrink-0 rounded p-0.5 hover:bg-brand-100 dark:hover:bg-brand-900" @click="removePromo">
+                            <X class="h-3 w-3 text-brand-600" />
                         </button>
                     </div>
                     <div v-if="orderNotes" class="flex items-center justify-between rounded-md bg-muted/50 px-2.5 py-1.5 border">
@@ -1970,11 +1970,11 @@ onUnmounted(() => {
                         <span class="text-muted-foreground">Subtotal</span>
                         <span>{{ formatCurrency(subtotal) }}</span>
                     </div>
-                    <div v-if="discountValue > 0" class="flex justify-between text-green-600">
+                    <div v-if="discountValue > 0" class="flex justify-between text-brand-600">
                         <span>Discount</span>
                         <span>-{{ formatCurrency(discountValue) }}</span>
                     </div>
-                    <div v-if="promoDiscount > 0" class="flex justify-between text-green-600">
+                    <div v-if="promoDiscount > 0" class="flex justify-between text-brand-600">
                         <span>Promo ({{ appliedPromo?.code }})</span>
                         <span>-{{ formatCurrency(promoDiscount) }}</span>
                     </div>
@@ -2140,9 +2140,9 @@ onUnmounted(() => {
                                     {{ formatCurrency(amount) }}
                                 </Button>
                             </div>
-                            <div v-if="amountTendered >= amountDue" class="rounded-lg bg-green-50 dark:bg-green-950 p-3 text-center">
-                                <p class="text-sm text-green-600 dark:text-green-400">Change</p>
-                                <p class="text-2xl font-bold text-green-700 dark:text-green-300">{{ formatCurrency(changeAmount) }}</p>
+                            <div v-if="amountTendered >= amountDue" class="rounded-lg bg-brand-50 dark:bg-brand-950 p-3 text-center">
+                                <p class="text-sm text-brand-600 dark:text-brand-400">Change</p>
+                                <p class="text-2xl font-bold text-brand-700 dark:text-brand-300">{{ formatCurrency(changeAmount) }}</p>
                             </div>
                         </div>
 
@@ -2179,7 +2179,7 @@ onUnmounted(() => {
                             <div v-if="splitRemaining > 0" class="text-sm text-center text-destructive">
                                 Remaining: {{ formatCurrency(splitRemaining) }}
                             </div>
-                            <div v-else class="text-sm text-center text-green-600">
+                            <div v-else class="text-sm text-center text-brand-600">
                                 Fully covered
                             </div>
                         </div>
@@ -2346,27 +2346,27 @@ onUnmounted(() => {
 
                 <div class="space-y-4 py-2">
                     <!-- When promo/preset already applied: show badge with remove -->
-                    <div v-if="appliedPresetDiscount" class="flex items-center justify-between rounded-lg bg-green-50 dark:bg-green-950 px-3 py-3 border border-green-200 dark:border-green-800">
+                    <div v-if="appliedPresetDiscount" class="flex items-center justify-between rounded-lg bg-brand-50 dark:bg-brand-950 px-3 py-3 border border-brand-200 dark:border-brand-800">
                         <div class="flex items-center gap-2 min-w-0">
-                            <Tag class="h-4 w-4 text-green-600 dark:text-green-400 shrink-0" />
+                            <Tag class="h-4 w-4 text-brand-600 dark:text-brand-400 shrink-0" />
                             <div class="min-w-0">
-                                <p class="text-sm font-semibold text-green-700 dark:text-green-300">{{ appliedPresetDiscount.name }}</p>
-                                <p class="text-xs text-green-600 dark:text-green-400 truncate">
+                                <p class="text-sm font-semibold text-brand-700 dark:text-brand-300">{{ appliedPresetDiscount.name }}</p>
+                                <p class="text-xs text-brand-600 dark:text-brand-400 truncate">
                                     {{ discountCustomer?.name }} &mdash; -{{ formatCurrency(promoDiscount) }}
                                 </p>
                             </div>
                         </div>
-                        <Button variant="ghost" size="sm" class="shrink-0 text-xs text-green-600 hover:bg-green-100 dark:hover:bg-green-900" @click="removePresetDiscount">
+                        <Button variant="ghost" size="sm" class="shrink-0 text-xs text-brand-600 hover:bg-brand-100 dark:hover:bg-brand-900" @click="removePresetDiscount">
                             Remove
                         </Button>
                     </div>
 
-                    <div v-else-if="appliedPromo" class="flex items-center justify-between rounded-lg bg-green-50 dark:bg-green-950 px-3 py-3 border border-green-200 dark:border-green-800">
+                    <div v-else-if="appliedPromo" class="flex items-center justify-between rounded-lg bg-brand-50 dark:bg-brand-950 px-3 py-3 border border-brand-200 dark:border-brand-800">
                         <div class="min-w-0">
-                            <p class="text-sm font-semibold text-green-700 dark:text-green-300">{{ appliedPromo.code }}</p>
-                            <p class="text-xs text-green-600 dark:text-green-400">{{ appliedPromo.name }} &mdash; -{{ formatCurrency(promoDiscount) }}</p>
+                            <p class="text-sm font-semibold text-brand-700 dark:text-brand-300">{{ appliedPromo.code }}</p>
+                            <p class="text-xs text-brand-600 dark:text-brand-400">{{ appliedPromo.name }} &mdash; -{{ formatCurrency(promoDiscount) }}</p>
                         </div>
-                        <Button variant="ghost" size="sm" class="shrink-0 text-xs text-green-600 hover:bg-green-100 dark:hover:bg-green-900" @click="removePromo">
+                        <Button variant="ghost" size="sm" class="shrink-0 text-xs text-brand-600 hover:bg-brand-100 dark:hover:bg-brand-900" @click="removePromo">
                             Remove
                         </Button>
                     </div>

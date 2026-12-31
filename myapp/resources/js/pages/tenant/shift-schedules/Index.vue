@@ -48,14 +48,14 @@ const ALL_DAYS: { value: DayOfWeek; label: string; short: string }[] = [
 ];
 
 const SCHEDULE_COLORS = [
-    { bg: 'bg-blue-100 dark:bg-blue-900/40', text: 'text-blue-700 dark:text-blue-300', dot: 'bg-blue-500', border: 'border-blue-200 dark:border-blue-800' },
-    { bg: 'bg-emerald-100 dark:bg-emerald-900/40', text: 'text-emerald-700 dark:text-emerald-300', dot: 'bg-emerald-500', border: 'border-emerald-200 dark:border-emerald-800' },
-    { bg: 'bg-violet-100 dark:bg-violet-900/40', text: 'text-violet-700 dark:text-violet-300', dot: 'bg-violet-500', border: 'border-violet-200 dark:border-violet-800' },
+    { bg: 'bg-brand-100 dark:bg-brand-900/40', text: 'text-brand-700 dark:text-brand-300', dot: 'bg-brand-500', border: 'border-brand-200 dark:border-brand-800' },
+    { bg: 'bg-brand-100 dark:bg-brand-900/40', text: 'text-brand-700 dark:text-brand-300', dot: 'bg-brand-500', border: 'border-brand-200 dark:border-brand-800' },
+    { bg: 'bg-brand-100 dark:bg-brand-900/40', text: 'text-brand-700 dark:text-brand-300', dot: 'bg-brand-500', border: 'border-brand-200 dark:border-brand-800' },
     { bg: 'bg-amber-100 dark:bg-amber-900/40', text: 'text-amber-700 dark:text-amber-300', dot: 'bg-amber-500', border: 'border-amber-200 dark:border-amber-800' },
-    { bg: 'bg-rose-100 dark:bg-rose-900/40', text: 'text-rose-700 dark:text-rose-300', dot: 'bg-rose-500', border: 'border-rose-200 dark:border-rose-800' },
+    { bg: 'bg-red-100 dark:bg-red-900/40', text: 'text-red-700 dark:text-red-300', dot: 'bg-red-500', border: 'border-red-200 dark:border-red-800' },
     { bg: 'bg-brand-alt-100 dark:bg-brand-alt-900/40', text: 'text-brand-alt-700 dark:text-brand-alt-300', dot: 'bg-brand-alt-500', border: 'border-brand-alt-200 dark:border-brand-alt-800' },
     { bg: 'bg-orange-100 dark:bg-orange-900/40', text: 'text-orange-700 dark:text-orange-300', dot: 'bg-orange-500', border: 'border-orange-200 dark:border-orange-800' },
-    { bg: 'bg-pink-100 dark:bg-pink-900/40', text: 'text-pink-700 dark:text-pink-300', dot: 'bg-pink-500', border: 'border-pink-200 dark:border-pink-800' },
+    { bg: 'bg-brand-100 dark:bg-brand-900/40', text: 'text-brand-700 dark:text-brand-300', dot: 'bg-brand-500', border: 'border-brand-200 dark:border-brand-800' },
 ];
 
 function getUserColor(userId: number) {
@@ -353,8 +353,8 @@ function formatTimeShort(timeStr: string): string {
             <!-- Stats Cards -->
             <div class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
                 <div class="flex items-center gap-3 rounded-xl border bg-card p-4">
-                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-100 dark:bg-indigo-900/40">
-                        <CalendarDays class="h-4.5 w-4.5 text-indigo-600 dark:text-indigo-400" />
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-100 dark:bg-brand-900/40">
+                        <CalendarDays class="h-4.5 w-4.5 text-brand-600 dark:text-brand-400" />
                     </div>
                     <div>
                         <p class="text-2xl font-bold">{{ stats.total }}</p>
@@ -371,8 +371,8 @@ function formatTimeShort(timeStr: string): string {
                     </div>
                 </div>
                 <div class="flex items-center gap-3 rounded-xl border bg-card p-4">
-                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/40">
-                        <Building2 class="h-4.5 w-4.5 text-purple-600 dark:text-purple-400" />
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-100 dark:bg-brand-900/40">
+                        <Building2 class="h-4.5 w-4.5 text-brand-600 dark:text-brand-400" />
                     </div>
                     <div>
                         <p class="text-2xl font-bold">{{ stats.branches }}</p>
@@ -707,7 +707,7 @@ function formatTimeShort(timeStr: string): string {
                                         <span
                                             class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium"
                                             :class="schedule.branch
-                                                ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400'
+                                                ? 'bg-brand-100 text-brand-800 dark:bg-brand-900/30 dark:text-brand-400'
                                                 : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'"
                                         >
                                             {{ schedule.branch?.name ?? 'All Branches' }}

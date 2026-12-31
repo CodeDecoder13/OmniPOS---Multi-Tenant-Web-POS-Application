@@ -3,6 +3,7 @@ import { Head, Link } from '@inertiajs/vue3';
 import { Menu, X } from 'lucide-vue-next';
 import { ref, onMounted, onUnmounted } from 'vue';
 import BrandMark from '@/components/BrandMark.vue';
+import BrandWordmark from '@/components/BrandWordmark.vue';
 import { useBrand } from '@/composables/useBrand';
 
 const brand = useBrand();
@@ -38,7 +39,7 @@ onMounted(() => {
             <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
                 <Link href="/" class="flex items-center gap-2">
                     <BrandMark class="h-8 w-8 text-base" />
-                    <span class="text-lg font-bold">{{ brand.name }}</span>
+                    <BrandWordmark class="text-lg" />
                 </Link>
 
                 <div class="hidden items-center gap-6 md:flex">
@@ -196,7 +197,7 @@ onMounted(() => {
                     <div>
                         <Link href="/" class="flex items-center gap-2">
                             <BrandMark class="h-8 w-8 text-base" />
-                            <span class="font-bold">{{ brand.name }}</span>
+                            <BrandWordmark class="" />
                         </Link>
                         <p class="mt-4 text-sm text-gray-500 dark:text-gray-400">
                             {{ brand.tagline }}.

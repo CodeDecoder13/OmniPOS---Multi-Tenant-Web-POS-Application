@@ -23,7 +23,7 @@ const borderColor = computed(() => {
     switch (props.order.kitchen_status) {
         case 'new': return 'border-red-500';
         case 'preparing': return 'border-yellow-500';
-        case 'ready': return 'border-green-500';
+        case 'ready': return 'border-brand-500';
         default: return 'border-gray-500';
     }
 });
@@ -32,7 +32,7 @@ const statusBg = computed(() => {
     switch (props.order.kitchen_status) {
         case 'new': return 'bg-red-500/10 text-red-400';
         case 'preparing': return 'bg-yellow-500/10 text-yellow-400';
-        case 'ready': return 'bg-green-500/10 text-green-400';
+        case 'ready': return 'bg-brand-500/10 text-brand-400';
         default: return 'bg-gray-500/10 text-gray-400';
     }
 });

@@ -47,12 +47,12 @@ function clearFilters() {
 }
 
 const badgeClasses: Record<string, string> = {
-    login: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-    activity: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400',
-    shift_open: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+    login: 'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400',
+    activity: 'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400',
+    shift_open: 'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400',
     shift_close: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
     order: 'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400',
-    product_created: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400',
+    product_created: 'bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400',
 };
 
 const badgeLabels: Record<string, string> = {
@@ -94,13 +94,13 @@ function formatTime(dateStr: string): string {
             <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
                 <div class="rounded-xl border bg-white p-3 shadow-sm dark:border-gray-800 dark:bg-gray-900">
                     <div class="flex items-center gap-2.5">
-                        <div class="rounded-lg p-1.5 text-blue-600 bg-blue-100 dark:bg-blue-900/30"><LogIn class="h-3.5 w-3.5" /></div>
+                        <div class="rounded-lg p-1.5 text-brand-600 bg-brand-100 dark:bg-brand-900/30"><LogIn class="h-3.5 w-3.5" /></div>
                         <div><p class="text-[11px] text-muted-foreground">Logins Today</p><p class="text-base font-bold leading-tight">{{ stats.logins_today }}</p></div>
                     </div>
                 </div>
                 <div class="rounded-xl border bg-white p-3 shadow-sm dark:border-gray-800 dark:bg-gray-900">
                     <div class="flex items-center gap-2.5">
-                        <div class="rounded-lg p-1.5 text-green-600 bg-green-100 dark:bg-green-900/30"><Activity class="h-3.5 w-3.5" /></div>
+                        <div class="rounded-lg p-1.5 text-brand-600 bg-brand-100 dark:bg-brand-900/30"><Activity class="h-3.5 w-3.5" /></div>
                         <div><p class="text-[11px] text-muted-foreground">Active Users 24h</p><p class="text-base font-bold leading-tight">{{ stats.active_users_24h }}</p></div>
                     </div>
                 </div>

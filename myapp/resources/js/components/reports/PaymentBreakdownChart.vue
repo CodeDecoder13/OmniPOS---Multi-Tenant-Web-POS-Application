@@ -14,14 +14,14 @@ function formatCurrency(amount: number) {
 const totalAmount = computed(() => props.data.reduce((a, b) => a + b.total_amount, 0));
 
 const colorMap: Record<string, { color: string; icon: any; iconClass: string }> = {
-    cash: { color: '#14b8a6', icon: Banknote, iconClass: 'text-brand-500' },
-    card: { color: '#6366f1', icon: CreditCard, iconClass: 'text-indigo-500' },
+    cash: { color: '#26a85b', icon: Banknote, iconClass: 'text-brand-500' },
+    card: { color: '#26a85b', icon: CreditCard, iconClass: 'text-brand-500' },
     e_wallet: { color: '#f59e0b', icon: Wallet, iconClass: 'text-amber-500' },
-    bank_transfer: { color: '#f43f5e', icon: Building2, iconClass: 'text-rose-500' },
-    other: { color: '#8b5cf6', icon: MoreHorizontal, iconClass: 'text-violet-500' },
+    bank_transfer: { color: '#dc2626', icon: Building2, iconClass: 'text-red-500' },
+    other: { color: '#1b9e4b', icon: MoreHorizontal, iconClass: 'text-brand-500' },
 };
 
-const fallbackColors = ['#14b8a6', '#6366f1', '#f59e0b', '#f43f5e', '#8b5cf6'];
+const fallbackColors = ['#26a85b', '#26a85b', '#f59e0b', '#dc2626', '#1b9e4b'];
 
 function getColor(method: string, index: number) {
     return colorMap[method]?.color ?? fallbackColors[index % fallbackColors.length];
@@ -56,7 +56,7 @@ const chartOptions = computed(() => ({
                     name: {
                         show: true,
                         fontSize: '12px',
-                        color: '#94a3b8',
+                        color: '#a3a3a3',
                         offsetY: -8,
                     },
                     value: {
@@ -70,7 +70,7 @@ const chartOptions = computed(() => ({
                         show: true,
                         label: 'Total',
                         fontSize: '12px',
-                        color: '#94a3b8',
+                        color: '#a3a3a3',
                         formatter: (w: any) => formatCurrency(w.globals.seriesTotals.reduce((a: number, b: number) => a + b, 0)),
                     },
                 },

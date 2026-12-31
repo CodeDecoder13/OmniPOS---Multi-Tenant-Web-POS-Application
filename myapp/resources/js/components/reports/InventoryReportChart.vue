@@ -11,7 +11,7 @@ function formatCurrency(amount: number) {
     return new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(amount);
 }
 
-const movementColors = ['#14b8a6', '#6366f1', '#f59e0b', '#f43f5e', '#8b5cf6', '#0ea5e9', '#84cc16', '#ec4899'];
+const movementColors = ['#26a85b', '#26a85b', '#f59e0b', '#dc2626', '#1b9e4b', '#167d3d', '#45bc77', '#7dd3a1'];
 
 const movementSeries = computed(() => [{
     name: 'Quantity',
@@ -26,12 +26,12 @@ const movementOptions = computed(() => ({
     },
     xaxis: {
         categories: props.data.stock_movement.map(i => i.label),
-        labels: { style: { colors: '#94a3b8', fontSize: '11px' } },
+        labels: { style: { colors: '#a3a3a3', fontSize: '11px' } },
         axisBorder: { show: false },
         axisTicks: { show: false },
     },
     yaxis: {
-        labels: { style: { colors: '#94a3b8', fontSize: '11px' } },
+        labels: { style: { colors: '#a3a3a3', fontSize: '11px' } },
     },
     grid: { borderColor: 'rgba(148,163,184,0.08)', strokeDashArray: 4 },
     legend: { show: false },
@@ -67,14 +67,14 @@ const stockBarOptions = computed(() => ({
         bar: { horizontal: true, borderRadius: 4, barHeight: '60%' },
     },
     xaxis: {
-        labels: { style: { colors: '#94a3b8', fontSize: '11px' } },
+        labels: { style: { colors: '#a3a3a3', fontSize: '11px' } },
         axisBorder: { show: false },
     },
     yaxis: {
-        labels: { style: { colors: '#94a3b8', fontSize: '11px' } },
+        labels: { style: { colors: '#a3a3a3', fontSize: '11px' } },
     },
     grid: { borderColor: 'rgba(148,163,184,0.08)', strokeDashArray: 4, xaxis: { lines: { show: true } }, yaxis: { lines: { show: false } } },
-    legend: { position: 'top' as const, horizontalAlign: 'right' as const, fontSize: '12px', labels: { colors: '#94a3b8' } },
+    legend: { position: 'top' as const, horizontalAlign: 'right' as const, fontSize: '12px', labels: { colors: '#a3a3a3' } },
     dataLabels: { enabled: false },
     tooltip: { theme: 'dark', style: { fontSize: '12px' } },
 }));
@@ -85,7 +85,7 @@ const stockBarOptions = computed(() => ({
         <!-- Summary Cards -->
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div class="group relative overflow-hidden rounded-2xl border bg-card p-5 transition-all hover:shadow-lg hover:-translate-y-0.5">
-                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-500 to-emerald-600 opacity-80" />
+                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-500 to-brand-600 opacity-80" />
                 <div class="flex items-start justify-between">
                     <div class="space-y-2">
                         <p class="text-sm font-medium text-muted-foreground">Total Stock Value</p>
@@ -97,14 +97,14 @@ const stockBarOptions = computed(() => ({
                 </div>
             </div>
             <div class="group relative overflow-hidden rounded-2xl border bg-card p-5 transition-all hover:shadow-lg hover:-translate-y-0.5">
-                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-500 to-violet-600 opacity-80" />
+                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-500 to-brand-600 opacity-80" />
                 <div class="flex items-start justify-between">
                     <div class="space-y-2">
                         <p class="text-sm font-medium text-muted-foreground">Total Products</p>
                         <p class="text-2xl font-bold tracking-tight">{{ data.stock_levels.length.toLocaleString() }}</p>
                     </div>
-                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/10">
-                        <Package class="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500/10">
+                        <Package class="h-5 w-5 text-brand-600 dark:text-brand-400" />
                     </div>
                 </div>
             </div>
@@ -121,7 +121,7 @@ const stockBarOptions = computed(() => ({
                 </div>
             </div>
             <div class="group relative overflow-hidden rounded-2xl border bg-card p-5 transition-all hover:shadow-lg hover:-translate-y-0.5">
-                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-alt-500 to-blue-600 opacity-80" />
+                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-alt-500 to-brand-600 opacity-80" />
                 <div class="flex items-start justify-between">
                     <div class="space-y-2">
                         <p class="text-sm font-medium text-muted-foreground">Movement Types</p>

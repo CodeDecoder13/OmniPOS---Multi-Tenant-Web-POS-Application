@@ -33,7 +33,7 @@ function applyFilters() {
 const signupsChartOptions = computed(() => ({
     chart: { type: 'bar' as const, toolbar: { show: false }, fontFamily: 'inherit' },
     xaxis: { categories: props.report.signups_trend.map(r => r.period) },
-    colors: ['#3b82f6'],
+    colors: ['#1b9e4b'],
     dataLabels: { enabled: false },
     plotOptions: { bar: { borderRadius: 4 } },
 }));
@@ -45,7 +45,7 @@ const signupsSeries = computed(() => ([
 const typeChartOptions = computed(() => ({
     chart: { type: 'donut' as const, fontFamily: 'inherit' },
     labels: props.report.business_types.map(t => t.type),
-    colors: ['#0d9488', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16', '#f97316', '#6366f1'],
+    colors: ['#167d3d', '#1b9e4b', '#f59e0b', '#ef4444', '#1b9e4b', '#7dd3a1', '#26a85b', '#45bc77', '#f97316', '#26a85b'],
     legend: { position: 'bottom' as const },
 }));
 
@@ -74,7 +74,7 @@ const statusSeries = computed(() => [props.report.active_count, props.report.ina
                         <div class="text-xs text-muted-foreground">Total</div>
                     </div>
                     <div class="rounded-xl border bg-white px-4 py-2 text-center dark:border-gray-800 dark:bg-gray-900">
-                        <div class="text-2xl font-bold text-green-600">{{ report.active_count }}</div>
+                        <div class="text-2xl font-bold text-brand-600">{{ report.active_count }}</div>
                         <div class="text-xs text-muted-foreground">Active</div>
                     </div>
                     <div class="rounded-xl border bg-white px-4 py-2 text-center dark:border-gray-800 dark:bg-gray-900">

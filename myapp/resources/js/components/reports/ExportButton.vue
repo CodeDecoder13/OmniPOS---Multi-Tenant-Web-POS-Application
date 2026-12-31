@@ -53,7 +53,7 @@ function closeDropdown() {
                 @click="exportReport('csv')"
                 class="flex w-full items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-muted"
             >
-                <FileSpreadsheet class="h-4 w-4 text-emerald-500" />
+                <FileSpreadsheet class="h-4 w-4 text-brand-500" />
                 Export CSV
             </button>
             <button

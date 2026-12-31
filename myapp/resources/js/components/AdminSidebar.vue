@@ -17,6 +17,7 @@ import {
     Users2,
 } from 'lucide-vue-next';
 import BrandMark from '@/components/BrandMark.vue';
+import BrandWordmark from '@/components/BrandWordmark.vue';
 import {
     Sidebar,
     SidebarContent,
@@ -80,7 +81,7 @@ function isActive(href: string): boolean {
                         <Link href="/admin">
                             <BrandMark class="size-8" />
                             <div class="ml-1 grid flex-1 text-left text-sm">
-                                <span class="mb-0.5 truncate leading-tight font-semibold">{{ brand.name }}</span>
+                                <BrandWordmark class="mb-0.5 truncate text-base leading-tight" />
                                 <span class="truncate text-xs text-muted-foreground">Admin Panel</span>
                             </div>
                         </Link>

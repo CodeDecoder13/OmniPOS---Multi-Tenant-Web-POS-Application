@@ -77,8 +77,8 @@ onUnmounted(() => {
             <div v-if="isAuthenticated" class="flex items-center gap-1.5 md:gap-3">
                 <!-- Shift info -->
                 <div v-if="hasActiveShift" class="hidden md:flex items-center gap-2 rounded-full bg-muted px-3 py-1.5">
-                    <Clock class="h-3.5 w-3.5 text-green-600" />
-                    <span class="text-xs font-medium text-green-600">{{ shiftDuration }}</span>
+                    <Clock class="h-3.5 w-3.5 text-brand-600" />
+                    <span class="text-xs font-medium text-brand-600">{{ shiftDuration }}</span>
                     <div class="h-3 w-px bg-border" />
                     <span class="hidden lg:inline text-xs text-muted-foreground">{{ shiftSummary?.total_orders ?? 0 }} orders | ₱{{ (shiftSummary?.total_sales ?? 0).toLocaleString('en-PH', { minimumFractionDigits: 2 }) }}</span>
                 </div>

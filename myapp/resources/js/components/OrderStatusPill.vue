@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { statusMeta } from '@/lib/orderPresentation';
 
 const props = defineProps<{ status: string }>();
-const meta = computed(() => statusMeta[props.status] ?? { label: props.status, pill: 'bg-slate-100 text-slate-600 ring-slate-200', dot: 'bg-slate-400' });
+const meta = computed(() => statusMeta[props.status] ?? { label: props.status, pill: 'bg-gray-100 text-gray-600 ring-gray-200', dot: 'bg-gray-400' });
 </script>
 
 <template>

@@ -70,7 +70,7 @@ onMounted(() => {
                     <Badge v-if="preparingOrders.length > 0" class="bg-yellow-500/20 text-yellow-400 border-yellow-500/50">
                         {{ preparingOrders.length }} Preparing
                     </Badge>
-                    <Badge v-if="readyOrders.length > 0" class="bg-green-500/20 text-green-400 border-green-500/50">
+                    <Badge v-if="readyOrders.length > 0" class="bg-brand-500/20 text-brand-400 border-brand-500/50">
                         {{ readyOrders.length }} Ready
                     </Badge>
                     <Badge variant="outline" class="text-gray-400 border-gray-600">
@@ -82,7 +82,7 @@ onMounted(() => {
                     variant="ghost"
                     size="icon"
                     class="size-11"
-                    :class="audioEnabled ? 'text-green-400 hover:text-green-300' : 'text-gray-500 hover:text-gray-400'"
+                    :class="audioEnabled ? 'text-brand-400 hover:text-brand-300' : 'text-gray-500 hover:text-gray-400'"
                     @click="toggleAudio"
                     :title="audioEnabled ? 'Mute alerts' : 'Enable alerts'"
                     :aria-label="audioEnabled ? 'Mute alerts' : 'Enable alerts'"

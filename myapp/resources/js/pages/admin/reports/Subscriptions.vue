@@ -22,7 +22,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 const planChartOptions = computed(() => ({
     chart: { type: 'donut' as const, fontFamily: 'inherit' },
     labels: props.report.plan_distribution.map(p => p.name),
-    colors: ['#0d9488', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6'],
+    colors: ['#167d3d', '#1b9e4b', '#f59e0b', '#ef4444', '#1b9e4b'],
     legend: { position: 'bottom' as const },
 }));
 
@@ -31,7 +31,7 @@ const planSeries = computed(() => props.report.plan_distribution.map(p => p.coun
 const statusChartOptions = computed(() => ({
     chart: { type: 'bar' as const, toolbar: { show: false }, fontFamily: 'inherit' },
     xaxis: { categories: props.report.status_breakdown.map(s => s.status) },
-    colors: ['#3b82f6'],
+    colors: ['#1b9e4b'],
     dataLabels: { enabled: true },
     plotOptions: { bar: { borderRadius: 4, horizontal: true } },
 }));
@@ -56,7 +56,7 @@ const statusSeries = computed(() => ([
                 </div>
                 <div class="rounded-xl border bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
                     <p class="text-sm text-muted-foreground">Trial Conversions</p>
-                    <p class="mt-1 text-2xl font-bold text-green-600">{{ report.trial_conversions }}</p>
+                    <p class="mt-1 text-2xl font-bold text-brand-600">{{ report.trial_conversions }}</p>
                 </div>
                 <div class="rounded-xl border bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
                     <p class="text-sm text-muted-foreground">Conversion Rate</p>

@@ -44,7 +44,7 @@ const chartOptions = computed(() => ({
             dynamicAnimation: { enabled: true, speed: 300 },
         },
     },
-    colors: ['#14b8a6', '#818cf8'],
+    colors: ['#26a85b', '#45bc77'],
     stroke: {
         width: [3, 0],
         curve: 'smooth' as const,
@@ -72,14 +72,14 @@ const chartOptions = computed(() => ({
         axisBorder: { show: false },
         axisTicks: { show: false },
         labels: {
-            style: { colors: '#94a3b8', fontSize: '11px' },
+            style: { colors: '#a3a3a3', fontSize: '11px' },
         },
     },
     yaxis: [
         {
             title: { text: '' },
             labels: {
-                style: { colors: '#94a3b8', fontSize: '11px' },
+                style: { colors: '#a3a3a3', fontSize: '11px' },
                 formatter: (val: number) => val >= 1000 ? `${(val / 1000).toFixed(0)}K` : `${val}`,
             },
         },
@@ -87,7 +87,7 @@ const chartOptions = computed(() => ({
             opposite: true,
             title: { text: '' },
             labels: {
-                style: { colors: '#94a3b8', fontSize: '11px' },
+                style: { colors: '#a3a3a3', fontSize: '11px' },
                 formatter: (val: number) => `${Math.round(val)}`,
             },
         },
@@ -131,7 +131,7 @@ const chartOptions = computed(() => ({
                     <span class="text-sm text-muted-foreground">Revenue</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="h-3 w-3 rounded bg-indigo-400/40" />
+                    <span class="h-3 w-3 rounded bg-brand-400/40" />
                     <span class="text-sm text-muted-foreground">Orders</span>
                 </div>
             </div>
@@ -149,8 +149,8 @@ const chartOptions = computed(() => ({
                 </div>
             </div>
             <div class="flex items-center gap-3">
-                <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10">
-                    <BarChart3 class="h-4 w-4 text-indigo-500" />
+                <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-500/10">
+                    <BarChart3 class="h-4 w-4 text-brand-500" />
                 </div>
                 <div>
                     <p class="text-xs text-muted-foreground">Period Orders</p>

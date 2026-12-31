@@ -27,13 +27,13 @@
 
     {{-- Body --}}
     <tr>
-    <td style="background-color: #ffffff; padding: 32px 40px; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0;">
+    <td style="background-color: #ffffff; padding: 32px 40px; border-left: 1px solid #e5e5e5; border-right: 1px solid #e5e5e5;">
 
-        <h2 style="margin: 0 0 20px; color: #0f172a; font-size: 20px; font-weight: 600;">Shift Started</h2>
+        <h2 style="margin: 0 0 20px; color: #171717; font-size: 20px; font-weight: 600;">Shift Started</h2>
 
-        <p style="margin: 0 0 16px; color: #334155; font-size: 15px; line-height: 1.6;">Hello {{ $ownerName }},</p>
+        <p style="margin: 0 0 16px; color: #404040; font-size: 15px; line-height: 1.6;">Hello {{ $ownerName }},</p>
 
-        <p style="margin: 0 0 24px; color: #334155; font-size: 15px; line-height: 1.6;">
+        <p style="margin: 0 0 24px; color: #404040; font-size: 15px; line-height: 1.6;">
             <strong>{{ $operatorName }}</strong> has started their shift at <strong>{{ $branchName }}</strong>.
         </p>
 
@@ -44,19 +44,19 @@
                 <span style="color: {{ config('brand.color') }}; font-size: 14px; font-weight: 600; display: block; margin-bottom: 12px;">Shift Details</span>
                 <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
                 <tr>
-                    <td style="padding-bottom: 6px; color: #64748b; font-size: 13px;">Shift In:</td>
-                    <td style="padding-bottom: 6px; color: #0f172a; font-size: 13px; font-weight: 600; text-align: right;">{{ $openedAt }}</td>
+                    <td style="padding-bottom: 6px; color: #737373; font-size: 13px;">Shift In:</td>
+                    <td style="padding-bottom: 6px; color: #171717; font-size: 13px; font-weight: 600; text-align: right;">{{ $openedAt }}</td>
                 </tr>
                 <tr>
-                    <td style="color: #64748b; font-size: 13px;">Starting Cash:</td>
-                    <td style="color: #0f172a; font-size: 13px; font-weight: 600; text-align: right;">&#8369;{{ number_format($startingCash, 2) }}</td>
+                    <td style="color: #737373; font-size: 13px;">Starting Cash:</td>
+                    <td style="color: #171717; font-size: 13px; font-weight: 600; text-align: right;">&#8369;{{ number_format($startingCash, 2) }}</td>
                 </tr>
                 </table>
             </td>
         </tr>
         </table>
 
-        <p style="margin: 0 0 16px; color: #334155; font-size: 15px; line-height: 1.6;">
+        <p style="margin: 0 0 16px; color: #404040; font-size: 15px; line-height: 1.6;">
             You can view shift details in your {{ config('brand.name') }} dashboard.
         </p>
 
@@ -65,9 +65,9 @@
 
     {{-- Footer --}}
     <tr>
-    <td style="background-color: #f8fafc; padding: 20px 40px; text-align: center; border-radius: 0 0 8px 8px; border: 1px solid #e2e8f0; border-top: none;">
-        <p style="margin: 0; color: #94a3b8; font-size: 13px;">&copy; {{ date('Y') }} {{ config('brand.name') }}. All rights reserved.</p>
-        <p style="margin: 6px 0 0; color: #94a3b8; font-size: 12px;">{{ config('brand.footer_credit') }}</p>
+    <td style="background-color: #fafafa; padding: 20px 40px; text-align: center; border-radius: 0 0 8px 8px; border: 1px solid #e5e5e5; border-top: none;">
+        <p style="margin: 0; color: #a3a3a3; font-size: 13px;">&copy; {{ date('Y') }} {{ config('brand.name') }}. All rights reserved.</p>
+        <p style="margin: 6px 0 0; color: #a3a3a3; font-size: 12px;">{{ config('brand.footer_credit') }}</p>
     </td>
     </tr>
 

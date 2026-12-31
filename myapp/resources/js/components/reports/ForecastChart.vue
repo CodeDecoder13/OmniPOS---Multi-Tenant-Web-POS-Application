@@ -41,7 +41,7 @@ const forecastLabels = computed(() => [
 
 const forecastOptions = computed(() => ({
     chart: { type: 'line' as const, height: 400, toolbar: { show: true, tools: { download: true, selection: false, zoom: false, zoomin: false, zoomout: false, pan: false, reset: false } }, fontFamily: 'inherit', animations: { enabled: true, easing: 'easeinout', speed: 600 } },
-    colors: ['#14b8a6', '#f59e0b', '#818cf8', '#f43f5e'],
+    colors: ['#26a85b', '#f59e0b', '#45bc77', '#dc2626'],
     stroke: {
         width: [3, 2, 2, 2],
         curve: 'smooth' as const,
@@ -57,7 +57,7 @@ const forecastOptions = computed(() => ({
         axisBorder: { show: false },
         axisTicks: { show: false },
         labels: {
-            style: { colors: '#94a3b8', fontSize: '10px' },
+            style: { colors: '#a3a3a3', fontSize: '10px' },
             rotate: -45,
             rotateAlways: forecastLabels.value.length > 20,
             hideOverlappingLabels: true,
@@ -65,7 +65,7 @@ const forecastOptions = computed(() => ({
     },
     yaxis: {
         labels: {
-            style: { colors: '#94a3b8', fontSize: '11px' },
+            style: { colors: '#a3a3a3', fontSize: '11px' },
             formatter: (val: number) => val >= 1000 ? `${(val / 1000).toFixed(0)}K` : `${Math.round(val)}`,
         },
     },
@@ -74,7 +74,7 @@ const forecastOptions = computed(() => ({
         position: 'top' as const,
         horizontalAlign: 'right' as const,
         fontSize: '12px',
-        labels: { colors: '#94a3b8' },
+        labels: { colors: '#a3a3a3' },
         markers: { size: 4 },
     },
     dataLabels: { enabled: false },
@@ -89,9 +89,9 @@ const forecastOptions = computed(() => ({
     annotations: {
         xaxis: props.data.historical.labels.length > 0 ? [{
             x: props.data.historical.labels[props.data.historical.labels.length - 1],
-            borderColor: '#64748b',
+            borderColor: '#737373',
             strokeDashArray: 4,
-            label: { text: 'Forecast Start', style: { color: '#fff', background: '#64748b', fontSize: '10px', padding: { left: 6, right: 6, top: 2, bottom: 2 } } },
+            label: { text: 'Forecast Start', style: { color: '#fff', background: '#737373', fontSize: '10px', padding: { left: 6, right: 6, top: 2, bottom: 2 } } },
         }] : [],
     },
 }));
@@ -104,17 +104,17 @@ const dowSeries = computed(() => [{
 
 const dowOptions = computed(() => ({
     chart: { type: 'bar' as const, height: 260, toolbar: { show: false }, fontFamily: 'inherit' },
-    colors: ['#6366f1'],
+    colors: ['#26a85b'],
     plotOptions: { bar: { borderRadius: 6, columnWidth: '55%' } },
     xaxis: {
         categories: props.data.day_of_week_pattern.map(i => i.day),
-        labels: { style: { colors: '#94a3b8', fontSize: '12px' } },
+        labels: { style: { colors: '#a3a3a3', fontSize: '12px' } },
         axisBorder: { show: false },
         axisTicks: { show: false },
     },
     yaxis: {
         labels: {
-            style: { colors: '#94a3b8', fontSize: '11px' },
+            style: { colors: '#a3a3a3', fontSize: '11px' },
             formatter: (val: number) => val >= 1000 ? `${(val / 1000).toFixed(1)}K` : `${Math.round(val)}`,
         },
     },
@@ -131,28 +131,28 @@ const isPositiveGrowth = computed(() => props.data.growth_rate >= 0);
         <!-- Projection Cards -->
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div class="group relative overflow-hidden rounded-2xl border bg-card p-5 transition-all hover:shadow-lg hover:-translate-y-0.5">
-                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r opacity-80" :class="isPositiveGrowth ? 'from-emerald-500 to-brand-600' : 'from-red-500 to-rose-600'" />
+                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r opacity-80" :class="isPositiveGrowth ? 'from-brand-500 to-brand-600' : 'from-red-500 to-red-600'" />
                 <div class="flex items-start justify-between">
                     <div class="space-y-2">
                         <p class="text-sm font-medium text-muted-foreground">Growth Rate</p>
-                        <p class="text-2xl font-bold tracking-tight" :class="isPositiveGrowth ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'">
+                        <p class="text-2xl font-bold tracking-tight" :class="isPositiveGrowth ? 'text-brand-600 dark:text-brand-400' : 'text-red-600 dark:text-red-400'">
                             {{ isPositiveGrowth ? '+' : '' }}{{ data.growth_rate }}%
                         </p>
                     </div>
-                    <div class="flex h-10 w-10 items-center justify-center rounded-xl" :class="isPositiveGrowth ? 'bg-emerald-500/10' : 'bg-red-500/10'">
-                        <component :is="isPositiveGrowth ? TrendingUp : TrendingDown" class="h-5 w-5" :class="isPositiveGrowth ? 'text-emerald-500' : 'text-red-500'" />
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl" :class="isPositiveGrowth ? 'bg-brand-500/10' : 'bg-red-500/10'">
+                        <component :is="isPositiveGrowth ? TrendingUp : TrendingDown" class="h-5 w-5" :class="isPositiveGrowth ? 'text-brand-500' : 'text-red-500'" />
                     </div>
                 </div>
             </div>
             <div class="group relative overflow-hidden rounded-2xl border bg-card p-5 transition-all hover:shadow-lg hover:-translate-y-0.5">
-                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-500 to-violet-600 opacity-80" />
+                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-500 to-brand-600 opacity-80" />
                 <div class="flex items-start justify-between">
                     <div class="space-y-2">
                         <p class="text-sm font-medium text-muted-foreground">Next 7 Days</p>
                         <p class="text-2xl font-bold tracking-tight">{{ formatCurrency(data.projected_revenue_7d) }}</p>
                     </div>
-                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/10">
-                        <Target class="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500/10">
+                        <Target class="h-5 w-5 text-brand-600 dark:text-brand-400" />
                     </div>
                 </div>
             </div>
@@ -169,14 +169,14 @@ const isPositiveGrowth = computed(() => props.data.growth_rate >= 0);
                 </div>
             </div>
             <div class="group relative overflow-hidden rounded-2xl border bg-card p-5 transition-all hover:shadow-lg hover:-translate-y-0.5">
-                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-rose-500 to-pink-600 opacity-80" />
+                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-red-500 to-brand-600 opacity-80" />
                 <div class="flex items-start justify-between">
                     <div class="space-y-2">
                         <p class="text-sm font-medium text-muted-foreground">Next 30 Days</p>
                         <p class="text-2xl font-bold tracking-tight">{{ formatCurrency(data.projected_revenue_30d) }}</p>
                     </div>
-                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/10">
-                        <Calendar class="h-5 w-5 text-rose-600 dark:text-rose-400" />
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-red-500/10">
+                        <Calendar class="h-5 w-5 text-red-600 dark:text-red-400" />
                     </div>
                 </div>
             </div>
