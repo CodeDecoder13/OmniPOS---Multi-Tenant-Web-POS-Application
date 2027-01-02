@@ -1,4 +1,4 @@
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
@@ -30,3 +30,12 @@ createInertiaApp({
 
 // This will set light / dark mode on page load...
 initializeTheme();
+
+// Keep the colour palette (SMART-63) in step with the signed-in user after sign-in and when they change it.
+router.on('navigate', (event) => {
+    const palette = (event.detail.page.props as { auth?: { user?: { color_palette?: string } | null } }).auth?.user
+        ?.color_palette;
+    if (palette) {
+        document.documentElement.dataset.palette = palette;
+    }
+});

@@ -225,6 +225,60 @@
     --sidebar: hsl(0 0% 7%);
 }
 
+/*
+  SMART-63: palettes a user can choose. SociaMart Green is the default (the scales in @theme above). The other two
+  swap the brand scales only, selected by <html data-palette="...">, so every page, the sidebar and the login follow.
+*/
+html[data-palette='green-dark'] {
+    --color-brand-50: #eef7f1;
+    --color-brand-100: #d6ebdd;
+    --color-brand-200: #aed6bc;
+    --color-brand-300: #7fba95;
+    --color-brand-400: #4f9a6c;
+    --color-brand-500: #2f8452;
+    --color-brand-600: #176b3c;
+    --color-brand-700: #12562f;
+    --color-brand-800: #0f4527;
+    --color-brand-900: #0c3920;
+    --color-brand-950: #06210f;
+    --color-brand-alt-50: #f1f8f4;
+    --color-brand-alt-100: #dcefe3;
+    --color-brand-alt-200: #bddfca;
+    --color-brand-alt-300: #8cc5a2;
+    --color-brand-alt-400: #57a679;
+    --color-brand-alt-500: #1f7a46;
+    --color-brand-alt-600: #166534;
+    --color-brand-alt-700: #14532d;
+    --color-brand-alt-800: #0f3f22;
+    --color-brand-alt-900: #0b2f1a;
+    --color-brand-alt-950: #051a0e;
+}
+
+html[data-palette='brown'] {
+    --color-brand-50: #faf5f0;
+    --color-brand-100: #f1e6da;
+    --color-brand-200: #e1ccb4;
+    --color-brand-300: #cdab86;
+    --color-brand-400: #b6875a;
+    --color-brand-500: #9a6a40;
+    --color-brand-600: #7f5330;
+    --color-brand-700: #66422a;
+    --color-brand-800: #523524;
+    --color-brand-900: #442d20;
+    --color-brand-950: #261710;
+    --color-brand-alt-50: #fbf7f2;
+    --color-brand-alt-100: #f3e9dc;
+    --color-brand-alt-200: #e6d2b8;
+    --color-brand-alt-300: #d3b38a;
+    --color-brand-alt-400: #bf9463;
+    --color-brand-alt-500: #a77a4c;
+    --color-brand-alt-600: #8d643c;
+    --color-brand-alt-700: #735032;
+    --color-brand-alt-800: #5d4129;
+    --color-brand-alt-900: #4d3623;
+    --color-brand-alt-950: #2b1d12;
+}
+
 @layer base {
     * {
         @apply border-border outline-ring/50;

@@ -29,6 +29,10 @@ class User extends Authenticatable implements MustVerifyEmail
         'last_seen_release_note_id',
     ];
 
+    /** Colour palettes a user can choose (SMART-63). The first is the default. */
+    public const PALETTES = ['green', 'green-dark', 'brown'];
+
+
     /**
      * The attributes that should be hidden for serialization.
      *
